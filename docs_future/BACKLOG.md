@@ -14,3 +14,5 @@
   does not repeat them.
 - Split the routes of src/app.ts by page group: sign-in, volunteers,
   members.
+- Measures: record the number of tests per level, and add it to the
+  existing measures files, counted at each measured commit.
