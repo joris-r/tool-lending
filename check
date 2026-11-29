@@ -20,6 +20,7 @@ echo "== frontend"
   npx eslint .
   npx prettier --check .
   npx vitest run
+  ./scripts/api-types.sh --check
   npm audit --audit-level=high
 )
 

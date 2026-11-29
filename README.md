@@ -9,7 +9,28 @@ The specification is in [docs/](docs/README.md); planned work is in
 
 ## Run
 
-Not implemented yet: the stack is a FastAPI backend in `backend/` and
-a React frontend in `frontend/`, shipped as one Docker image. The
-commands to run the app and its tests come with the first
-implementation.
+With Docker, the database kept in the `tool-lending-data` volume:
+
+```sh
+docker build -t tool-lending .
+docker run -p 127.0.0.1:8000:8000 -v tool-lending-data:/data tool-lending
+# http://localhost:8000
+```
+
+In development, in two terminals:
+
+```sh
+cd backend && uv run python -m tool_lending.main   # API on :8000, database in tool-lending.db
+cd frontend && npm install && npm run dev          # http://localhost:5173, /api proxied
+```
+
+After a change of the API, regenerate the frontend's types:
+`cd frontend && npm run api:types`.
+
+## Check
+
+`./check` runs every check that must pass before a commit: linters,
+type checks, the API, component and browser tests (the latter build
+the Docker image), and the dependency audits. It needs uv, Node.js and
+Docker; the browser tests need Playwright's Chromium
+(`cd e2e && npm install && npx playwright install chromium`).
