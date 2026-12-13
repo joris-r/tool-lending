@@ -6,8 +6,8 @@
 - [security.md](security.md): what is defended, from whom.
 - [_design/](_design/): mockups of the look, checked by eye.
 - [model.md](model.md): what is stored, sets the vocabulary.
-- [operations.md](operations.md): what each action does to it, and
-  its HTTP interface.
+- [operations.md](operations.md): what each action does to it.
+- [api.md](api.md): the HTTP interface the frontend calls.
 - [ui.md](ui.md): the pages and their actions.
 - [contents.md](contents.md): the authored texts, in French and
   English.

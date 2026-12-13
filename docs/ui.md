@@ -4,7 +4,11 @@
 
 - [display-language] Every page is in the **display language**, and
   its `html` element carries it in its `lang` attribute.
+- [frontend] `GET /`, `GET /signup` and `GET /signin` answer 200 with
+  the frontend, as HTML.
 - [navigation] Moving between pages does not reload the frontend.
+- [unknown-language] A language kept by the browser that is not a
+  /model/language is read as no `language`.
 
 ## Header
 
@@ -37,7 +41,7 @@ Actions:
 
 ## Home page
 
-At `/`, run by /operations/show-app.
+At `/`.
 
 Shows:
 - [title] as its document title, the app name of /contents/home-page;
@@ -55,7 +59,7 @@ then, top to bottom:
 
 ## Sign-up page
 
-At `/signup`, run by /operations/show-app.
+At `/signup`.
 
 Shows:
 - [title] as its document title, `Créer un compte` in French,
@@ -88,7 +92,7 @@ Actions:
 
 ## Sign-in page
 
-At `/signin`, run by /operations/show-app.
+At `/signin`.
 
 Shows:
 - [title] as its document title, `Se connecter` in French, `Sign in`
@@ -114,6 +118,11 @@ Actions:
 - [submit] The form submitted: runs /operations/sign-in with the
   login and the password; once it answers 200, the Home page opens.
 - [sign-up] `Créer un compte` clicked: opens the Sign-up page.
+
+## Choose language
+
+/operations/choose-language runs in the browser, without a request,
+with `visitor` the visitor of that browser.
 
 ## Credentials form
 

@@ -50,6 +50,7 @@ def fail(client: TestClient, login: str, times: int) -> None:
 # /operations/initial-state/no-accounts
 # /operations/initial-state/new-visitor
 # /operations/get-account/signed-out
+# /api/get-account/signed-out
 def test_a_fresh_installation_has_no_account(client: TestClient) -> None:
     assert signed_in_login(client) is None
     answer = sign_in(client, "alice")
@@ -61,7 +62,10 @@ def test_a_fresh_installation_has_no_account(client: TestClient) -> None:
 
 
 # /operations/sign-up/created
+# /api/sign-up/created
+# /operations/start-session/started
 # /operations/get-account/signed-in
+# /api/get-account/signed-in
 # /model/visitor/signed-in-account
 # /model/account/lower-case
 def test_sign_up_creates_an_account_and_signs_in(browser: Browser) -> None:
@@ -77,6 +81,8 @@ def test_sign_up_creates_an_account_and_signs_in(browser: Browser) -> None:
 
 
 # /operations/sign-up/created
+# /api/sign-up/created
+# /operations/start-session/started
 def test_sign_up_keeps_the_other_accounts(browser: Browser) -> None:
     stored(browser, "alice")
     client = browser()
@@ -89,8 +95,9 @@ def test_sign_up_keeps_the_other_accounts(browser: Browser) -> None:
 
 
 # /operations/sign-up/taken
+# /api/sign-up/taken
 # /model/account/unique
-# /operations/general/refused
+# /api/general/refused
 @pytest.mark.parametrize("login", ["alice", "ALICE", "Alice"])
 def test_sign_up_with_a_taken_login_is_refused(browser: Browser, login: str) -> None:
     stored(browser, "alice")
@@ -114,7 +121,7 @@ def test_sign_up_with_a_valid_login(client: TestClient, login: str) -> None:
 
 
 # /model/login/form
-# /operations/general/malformed
+# /api/general/malformed
 @pytest.mark.parametrize(
     "login",
     ["", "ab", "a" * 33, "andré", "a b", "alice@home", " alice", "alice\n", "ａｂｃ"],
@@ -136,7 +143,7 @@ def test_sign_up_with_a_valid_password(browser: Browser, password: str) -> None:
 
 
 # /model/password/length
-# /operations/general/malformed
+# /api/general/malformed
 @pytest.mark.parametrize("password", ["", "a" * 7, "é" * 4, "x" * 257])
 def test_sign_up_with_an_invalid_password_is_refused(
     browser: Browser, password: str
@@ -147,7 +154,7 @@ def test_sign_up_with_an_invalid_password_is_refused(
     assert sign_up(browser(), "alice").status_code == 201
 
 
-# /operations/general/malformed
+# /api/general/malformed
 @pytest.mark.parametrize(
     "body",
     [
@@ -169,7 +176,7 @@ def test_a_missing_or_mistyped_input_is_refused(
 # --- General: JSON bodies only
 
 
-# /operations/general/json
+# /api/general/json
 @pytest.mark.parametrize(
     ("path", "body"),
     [
@@ -202,6 +209,8 @@ def test_a_post_not_declared_as_json_is_refused(
 
 
 # /operations/sign-in/signed-in
+# /api/sign-in/signed-in
+# /operations/start-session/started
 # /model/visitor/signed-in-account
 @pytest.mark.parametrize("login", ["alice", "ALICE", "Alice"])
 def test_sign_in_ignores_the_case_of_the_login(browser: Browser, login: str) -> None:
@@ -215,6 +224,8 @@ def test_sign_in_ignores_the_case_of_the_login(browser: Browser, login: str) -> 
 
 
 # /operations/sign-in/signed-in
+# /api/sign-in/signed-in
+# /operations/start-session/started
 def test_sign_in_on_several_browsers(browser: Browser) -> None:
     stored(browser, "alice")
     stored(browser, "bob")
@@ -229,7 +240,8 @@ def test_sign_in_on_several_browsers(browser: Browser) -> None:
 
 
 # /operations/sign-in/unknown
-# /operations/general/refused
+# /api/sign-in/unknown
+# /api/general/refused
 @pytest.mark.parametrize("login", ["bob", "alic", "alice2", "", "andré", "a" * 300])
 def test_sign_in_with_an_unknown_login_is_refused(browser: Browser, login: str) -> None:
     stored(browser, "alice")
@@ -242,6 +254,7 @@ def test_sign_in_with_an_unknown_login_is_refused(browser: Browser, login: str) 
 
 
 # /operations/sign-in/wrong
+# /api/sign-in/wrong
 @pytest.mark.parametrize("password", [WRONG, "Correct horse", PASSWORD + " ", "", "x"])
 def test_sign_in_with_a_wrong_password_is_refused(
     browser: Browser, password: str
@@ -256,7 +269,10 @@ def test_sign_in_with_a_wrong_password_is_refused(
 
 
 # /operations/sign-in/wrong
+# /api/sign-in/wrong
+# /operations/start-session/started
 # /operations/sign-in/signed-in
+# /api/sign-in/signed-in
 # /model/account/failures
 def test_nine_failures_do_not_lock(browser: Browser) -> None:
     stored(browser, "alice")
@@ -268,6 +284,7 @@ def test_nine_failures_do_not_lock(browser: Browser) -> None:
 
 
 # /operations/sign-in/signed-in
+# /api/sign-in/signed-in
 # /model/account/failures
 def test_a_sign_in_resets_the_failures(browser: Browser) -> None:
     stored(browser, "alice")
@@ -280,9 +297,13 @@ def test_a_sign_in_resets_the_failures(browser: Browser) -> None:
 
 
 # /operations/sign-in/wrong
+# /api/sign-in/wrong
+# /operations/sign-in/lock
+# /api/sign-in/lock
 # /operations/sign-in/locked
+# /api/sign-in/locked
 # /model/account/locked
-# /operations/general/refused
+# /api/general/refused
 def test_ten_failures_lock_the_sign_in_for_15_minutes(
     browser: Browser, clock: Clock
 ) -> None:
@@ -310,6 +331,9 @@ def test_ten_failures_lock_the_sign_in_for_15_minutes(
 
 
 # /operations/sign-in/wrong
+# /api/sign-in/wrong
+# /operations/sign-in/lock
+# /api/sign-in/lock
 # /model/account/failures
 def test_a_lock_resets_the_failures(browser: Browser, clock: Clock) -> None:
     stored(browser, "alice")
@@ -328,6 +352,7 @@ def test_a_lock_resets_the_failures(browser: Browser, clock: Clock) -> None:
 
 
 # /operations/sign-in/locked
+# /api/sign-in/locked
 def test_failures_while_locked_do_not_extend_the_lock(
     browser: Browser, clock: Clock
 ) -> None:
@@ -346,6 +371,7 @@ def test_failures_while_locked_do_not_extend_the_lock(
 
 
 # /operations/sign-out/ended
+# /api/sign-out/ended
 def test_sign_out_ends_the_session_of_its_browser_only(browser: Browser) -> None:
     stored(browser, "alice")
     here, there = browser(), browser()
@@ -359,13 +385,15 @@ def test_sign_out_ends_the_session_of_its_browser_only(browser: Browser) -> None
 
 
 # /operations/sign-out/ended
+# /api/sign-out/ended
 def test_sign_out_when_signed_out(client: TestClient) -> None:
     assert sign_out(client).status_code == 204
     assert signed_in_login(client) is None
 
 
 # /operations/sign-out/ended
-# /operations/general/unknown-session
+# /api/sign-out/ended
+# /model/visitor/signed-in-account
 def test_a_session_signed_out_is_no_longer_stored(browser: Browser) -> None:
     stored(browser, "alice")
     client = browser()
@@ -382,7 +410,7 @@ def test_a_session_signed_out_is_no_longer_stored(browser: Browser) -> None:
 # --- Sessions
 
 
-# /operations/general/unknown-session
+# /model/visitor/signed-in-account
 def test_an_unknown_session_is_read_as_none(browser: Browser) -> None:
     stored(browser, "alice")
     client = browser()
@@ -396,7 +424,7 @@ def test_an_unknown_session_is_read_as_none(browser: Browser) -> None:
 
 
 # /model/session/active
-# /operations/general/unknown-session
+# /model/visitor/signed-in-account
 @pytest.mark.parametrize("start", ["sign-up", "sign-in"])
 def test_a_session_lasts_30_days(browser: Browser, clock: Clock, start: str) -> None:
     client = browser()
@@ -432,7 +460,10 @@ def test_a_session_is_not_extended_by_use(browser: Browser, clock: Clock) -> Non
 
 
 # /operations/sign-up/created
+# /api/sign-up/created
+# /operations/start-session/started
 # /operations/sign-in/signed-in
+# /api/sign-in/signed-in
 @pytest.mark.parametrize("start", ["sign-up", "sign-in"])
 def test_a_new_session_replaces_the_signed_in_account(
     browser: Browser, start: str
@@ -448,11 +479,17 @@ def test_a_new_session_replaces_the_signed_in_account(
         assert signed_in_login(client) == "bob"
 
 
-# /operations/general/refused
+# /api/general/refused
 # /operations/sign-up/taken
+# /api/sign-up/taken
 # /operations/sign-in/unknown
+# /api/sign-in/unknown
 # /operations/sign-in/wrong
+# /api/sign-in/wrong
+# /operations/sign-in/lock
+# /api/sign-in/lock
 # /operations/sign-in/locked
+# /api/sign-in/locked
 def test_a_refusal_keeps_the_signed_in_account(browser: Browser) -> None:
     stored(browser, "bob")
     client = browser()
@@ -469,7 +506,8 @@ def test_a_refusal_keeps_the_signed_in_account(browser: Browser) -> None:
 
 
 # /operations/sign-in/locked
-# /operations/general/refused
+# /api/sign-in/locked
+# /api/general/refused
 def test_attempts_while_locked_are_not_failures(browser: Browser, clock: Clock) -> None:
     stored(browser, "alice")
     client = browser()

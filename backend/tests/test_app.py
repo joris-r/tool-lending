@@ -14,8 +14,7 @@ ANSWERS = [
 ]
 
 
-# /operations/show-app/result
-# /operations/general/public
+# /ui/general/frontend
 @pytest.mark.parametrize("path", ["/", "/signup", "/signin"])
 def test_show_app(client: TestClient, path: str) -> None:
     answer = client.get(path)
@@ -41,19 +40,19 @@ def post_answers(client: TestClient) -> list[Response]:
     return answers
 
 
-# /operations/general/framing
+# /api/general/framing
 @pytest.mark.parametrize("path", ANSWERS)
 def test_answers_forbid_framing(client: TestClient, path: str) -> None:
     assert_forbids_framing(client.get(path))
 
 
-# /operations/general/framing
+# /api/general/framing
 def test_post_answers_forbid_framing(client: TestClient) -> None:
     for answer in post_answers(client):
         assert_forbids_framing(answer)
 
 
-# /operations/general/nosniff
+# /api/general/nosniff
 def test_post_answers_forbid_type_sniffing(client: TestClient) -> None:
     for answer in post_answers(client):
         assert answer.headers.get("x-content-type-options") == "nosniff"
@@ -66,7 +65,7 @@ def assert_forbids_framing(answer: Response) -> None:
     assert frame_options == "DENY" or "frame-ancestors 'none'" in policy
 
 
-# /operations/general/nosniff
+# /api/general/nosniff
 @pytest.mark.parametrize("path", ANSWERS)
 def test_answers_forbid_type_sniffing(client: TestClient, path: str) -> None:
     assert client.get(path).headers.get("x-content-type-options") == "nosniff"

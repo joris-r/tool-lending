@@ -149,7 +149,7 @@ test("the language switch shows the Home page in English, then in French", async
   expect(screen.getByRole("button", { name: "English" })).toBeInTheDocument();
 });
 
-// /operations/choose-language/kept
+// /operations/choose-language/chosen
 test("the chosen language stays for the next visit", async () => {
   apiAnswering();
   const user = userEvent.setup();
@@ -165,7 +165,7 @@ test("the chosen language stays for the next visit", async () => {
   expect(screen.getByRole("button", { name: "Français" })).toBeInTheDocument();
 });
 
-// /operations/general/unknown-language
+// /ui/general/unknown-language
 test("a kept language that is not a language of the app is read as none", async () => {
   apiAnswering();
   localStorage.setItem("language", "de");

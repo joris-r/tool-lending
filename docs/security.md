@@ -26,11 +26,11 @@
 - [framing] A foreign page shows the app's pages in a frame, to make a
   visitor click them unknowingly.
   - Mitigated: answers forbid framing.
-    - /operations/general/framing
+    - /api/general/framing
 - [sniffing] A foreign page has a visitor's browser read an answer of
   the app as another type than it declares, such as a script.
   - Mitigated: answers forbid type sniffing.
-    - /operations/general/nosniff
+    - /api/general/nosniff
 - [injection] An anonymous client gets its input rendered as markup
   in a page.
   - Mitigated: React's escaping, no raw HTML.
@@ -52,11 +52,12 @@
   - Mitigated: the session cookie is not sent from other sites, and
     the API takes only JSON bodies.
     - /technical/stack/session-cookie
-    - /operations/general/json
+    - /api/general/json
 - [password-guessing] An anonymous client guesses the password of an
   account by trying many.
   - Mitigated: 10 failures in a row lock the account's sign-in for 15
     minutes.
+    - /operations/sign-in/lock
     - /operations/sign-in/wrong
     - /operations/sign-in/locked
   - Accepted: anyone can lock an account's sign-in, 15 minutes at a
