@@ -1,6 +1,6 @@
 # Model
 
-## Installation
+## State
 
 The state: everything the app stores.
 
