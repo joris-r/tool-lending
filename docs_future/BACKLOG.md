@@ -13,8 +13,6 @@
 ## Tooling
 
 - Run ./check in CI on every push.
-- Shorten the browser tests, which rebuild the Docker image on each
-  run.
 
 ## Dependencies
 
