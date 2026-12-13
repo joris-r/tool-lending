@@ -27,7 +27,7 @@
   text exists in French and English.
 - The specification states the exact texts only in
   [contents.md](contents.md) and as quoted in `ui.md`; other messages
-  are free, in the display language.
+  are free, in the **display language**.
 - Backend dependencies managed by uv, with `uv.lock` committed;
   frontend and browser tests by npm, with `package-lock.json`
   committed.
