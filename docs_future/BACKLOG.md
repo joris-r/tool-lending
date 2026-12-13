@@ -15,8 +15,6 @@
 - Run ./check in CI on every push.
 - Shorten the browser tests, which rebuild the Docker image on each
   run.
-- ./check: run every stage and list all failures at the end; install
-  the Playwright browser if missing.
 
 ## Dependencies
 
