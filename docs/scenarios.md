@@ -11,3 +11,39 @@ A browser that never used the app.
 - The Home page shows `Tool Lending` and the welcome text, in English,
   with a button `Français`.
 - They reload the page: it is still in English.
+
+## Signing up and in
+
+No account is stored; two browsers that never used the app.
+
+- In the first browser, the visitor opens `/`: the Header shows
+  `Se connecter` and `Créer un compte`.
+- They click `Créer un compte`, type `Alice` as login and
+  `correct horse` as password, and click `Créer le compte`.
+- The Home page shows, in its Header, `alice` and `Se déconnecter`.
+- In the second browser, they open `/signin`, type `alice` and
+  `correct horse`, and click `Se connecter`.
+- The Home page shows `alice` in its Header.
+- They click `Se déconnecter`: the Header shows `Se connecter`.
+- They reload the page: the Header still shows `Se connecter`.
+- In the first browser, they reload the page: the Header still shows
+  `alice`.
+
+## Taken login
+
+An account `alice` is stored.
+
+- The visitor opens `/signup`, types `ALICE` and `another password`,
+  and clicks `Créer le compte`.
+- The Sign-up page stays open, with a message that the login is
+  taken; the Header shows `Se connecter`.
+
+## Password guessing
+
+Plays /security/threats/the-http-interface/password-guessing. An
+account `alice` is stored, with the password `correct horse`.
+
+- An anonymous client sends `POST /api/signin` with login `alice` and
+  a wrong password, ten times: each is refused, 401.
+- It sends `POST /api/signin` with login `alice` and
+  `correct horse`: refused, 429.

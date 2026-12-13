@@ -3,17 +3,21 @@
 ## Assets
 
 - The integrity of the pages and answers the app serves.
+- The accounts: their passwords, and the sessions that act as them.
 
 ## Actors
 
 - An anonymous client: anyone on the internet, sending any request.
 - A foreign page: a page of another site, open in a visitor's
   browser.
+- A database reader: anyone who gets a copy of the database, such as
+  a backup.
 
 ## Boundaries
 
 - The HTTP interface, open to the internet: visitors, anonymous
   clients and foreign pages.
+- The database file: database readers.
 
 ## Threats
 
@@ -36,5 +40,39 @@
   - Mitigated: dependency audit before every commit.
     - /technical/test-and-quality-policy
 - [flood] An anonymous client floods the server with requests.
-  - Accepted: the server's availability, left to the host's reverse
-    proxy.
+  - Accepted: the server's availability, password hashing included,
+    left to the host's reverse proxy.
+- [session-theft] An anonymous client gets a visitor's session, and
+  acts as their account.
+  - Mitigated: an unguessable token, in a cookie that scripts cannot
+    read and that travels only over HTTPS.
+    - /technical/stack/session-cookie
+- [cross-site] A foreign page has a visitor's browser sign up, sign in
+  or sign out, or reads the login it is signed in as.
+  - Mitigated: the session cookie is not sent from other sites, and
+    the API takes only JSON bodies.
+    - /technical/stack/session-cookie
+    - /operations/general/json
+- [password-guessing] An anonymous client guesses the password of an
+  account by trying many.
+  - Mitigated: 10 failures in a row lock the account's sign-in for 15
+    minutes.
+    - /operations/sign-in/wrong
+    - /operations/sign-in/locked
+  - Accepted: anyone can lock an account's sign-in, 15 minutes at a
+    time; a few common passwords tried on many logins.
+- [enumeration] An anonymous client learns whether a login exists.
+  - Accepted: every login, through sign-up.
+- [mass-sign-up] An anonymous client creates many accounts.
+  - Accepted: accounts without limit, bounded by the reverse proxy's
+    flood limits.
+
+### The database file
+
+- [password-leak] A database reader recovers passwords, or uses
+  sessions.
+  - Mitigated: passwords and session tokens are stored only as
+    hashes.
+    - /technical/stack/password-hash
+    - /technical/stack/session-cookie
+  - Accepted: the logins, and offline guesses at weak passwords.

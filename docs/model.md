@@ -5,6 +5,8 @@
 The state: everything the app stores.
 
 - `greeting: /model/greeting`, in the database.
+- `accounts: set of /model/account`, in the database.
+- `sessions: set of /model/session`, in the database.
 - `visitors: set of /model/visitor`, each kept by its own browser.
 
 ## Language
@@ -23,10 +25,14 @@ A browser using the app.
 Entity:
 - `language: optional /model/language`, the language the visitor
   chose; absent until they choose one.
+- `session: optional /model/session`, the session its browser keeps;
+  absent while signed out.
 
 Definitions:
 - [display-language] The **display language** of a visitor: its
   `language`, or `fr` when absent.
+- [signed-in-account] The **signed-in account** of a visitor: the
+  account of its `session`; none when it has no `session`.
 
 ## Greeting
 
@@ -38,3 +44,53 @@ The welcome text of the Home page.
 Invariants:
 - [every-language] `texts` holds a text for each language.
 - [not-empty] No text is empty.
+
+## Login
+
+The name an account signs in with.
+
+- A `string`.
+
+Invariants:
+- [form] 3 to 32 characters, each an ASCII letter, a digit, `.`, `_`
+  or `-`.
+
+## Password
+
+- A `string`.
+
+Invariants:
+- [length] 8 to 256 characters.
+
+## Account
+
+Someone who signed up.
+
+Entity:
+- `login: /model/login`
+- `password: /model/password`, held as in
+  /technical/stack/password-hash.
+- `failures: integer`, the failed sign-ins since its last sign-in or
+  lock.
+- `locked_until: optional time`, when its last lock ends.
+
+Invariants:
+- [lower-case] Its `login` is in lower case.
+- [unique] No two accounts have the same `login`.
+- [failures] `failures` is 0 to 9.
+
+Definitions:
+- [locked] A **locked** account: one whose `locked_until` is after
+  now.
+
+## Session
+
+A sign-in, held by one browser.
+
+Entity:
+- `account: /model/account`, the account it acts as.
+- `started: time`, when it was created.
+
+Definitions:
+- [active] An **active** session: one `started` less than 30 days
+  ago.
