@@ -17,7 +17,6 @@
   run.
 - ./check: run every stage and list all failures at the end; install
   the Playwright browser if missing.
-- Pin prettier as a dev dependency of e2e/.
 
 ## Dependencies
 
