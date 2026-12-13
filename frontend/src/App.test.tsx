@@ -66,6 +66,7 @@ afterEach(() => {
 });
 
 // /operations/initial-state/new-visitor
+// /model/visitor/display-language
 // /ui/general/display-language
 // /ui/home-page/title
 // /ui/home-page/header
@@ -137,6 +138,7 @@ describe("when the welcome text cannot be answered", () => {
 
 // /ui/home-page/switch
 // /operations/choose-language/chosen
+// /model/visitor/display-language
 // /ui/general/display-language
 // /ui/home-page/title
 // /ui/home-page/header

@@ -15,9 +15,14 @@
 - Run ./check in CI on every push.
 - Shorten the browser tests, which rebuild the Docker image on each
   run.
+- ./check: run every stage and list all failures at the end; install
+  the Playwright browser if missing.
+- Pin prettier as a dev dependency of e2e/.
 
 ## Dependencies
 
+- Fix the frontend npm audit (cross-spawn through
+  @hey-api/openapi-ts, minimatch).
 - Drop the js-yaml override once @hey-api/openapi-ts depends on
   js-yaml 5.
 - Move to TypeScript 7 once typescript-eslint supports it.
