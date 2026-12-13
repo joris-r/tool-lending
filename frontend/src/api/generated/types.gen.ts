@@ -5,6 +5,26 @@ export type ClientOptions = {
 };
 
 /**
+ * AccountAnswer
+ */
+export type AccountAnswer = {
+  /**
+   * Login
+   */
+  login: string | null;
+};
+
+/**
+ * ErrorAnswer
+ */
+export type ErrorAnswer = {
+  /**
+   * Error
+   */
+  error: string;
+};
+
+/**
  * GreetingAnswer
  */
 export type GreetingAnswer = {
@@ -22,6 +42,32 @@ export type HttpValidationError = {
    * Detail
    */
   detail?: Array<ValidationError>;
+};
+
+export type Login = string;
+
+export type Password = string;
+
+/**
+ * SignInInput
+ */
+export type SignInInput = {
+  /**
+   * Login
+   */
+  login: string;
+  /**
+   * Password
+   */
+  password: string;
+};
+
+/**
+ * SignUpInput
+ */
+export type SignUpInput = {
+  login: Login;
+  password: Password;
 };
 
 /**
@@ -83,3 +129,103 @@ export type GetGreetingApiGreetingGetResponses = {
 
 export type GetGreetingApiGreetingGetResponse =
   GetGreetingApiGreetingGetResponses[keyof GetGreetingApiGreetingGetResponses];
+
+export type GetAccountApiAccountGetData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/api/account";
+};
+
+export type GetAccountApiAccountGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: AccountAnswer;
+};
+
+export type GetAccountApiAccountGetResponse =
+  GetAccountApiAccountGetResponses[keyof GetAccountApiAccountGetResponses];
+
+export type SignUpApiSignupPostData = {
+  body: SignUpInput;
+  path?: never;
+  query?: never;
+  url: "/api/signup";
+};
+
+export type SignUpApiSignupPostErrors = {
+  /**
+   * Conflict
+   */
+  409: ErrorAnswer;
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type SignUpApiSignupPostError =
+  SignUpApiSignupPostErrors[keyof SignUpApiSignupPostErrors];
+
+export type SignUpApiSignupPostResponses = {
+  /**
+   * Successful Response
+   */
+  201: AccountAnswer;
+};
+
+export type SignUpApiSignupPostResponse =
+  SignUpApiSignupPostResponses[keyof SignUpApiSignupPostResponses];
+
+export type SignInApiSigninPostData = {
+  body: SignInInput;
+  path?: never;
+  query?: never;
+  url: "/api/signin";
+};
+
+export type SignInApiSigninPostErrors = {
+  /**
+   * Unauthorized
+   */
+  401: ErrorAnswer;
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+  /**
+   * Too Many Requests
+   */
+  429: ErrorAnswer;
+};
+
+export type SignInApiSigninPostError =
+  SignInApiSigninPostErrors[keyof SignInApiSigninPostErrors];
+
+export type SignInApiSigninPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: AccountAnswer;
+};
+
+export type SignInApiSigninPostResponse =
+  SignInApiSigninPostResponses[keyof SignInApiSigninPostResponses];
+
+export type SignOutApiSignoutPostData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/api/signout";
+};
+
+export type SignOutApiSignoutPostResponses = {
+  /**
+   * Successful Response
+   */
+  204: void;
+};
+
+export type SignOutApiSignoutPostResponse =
+  SignOutApiSignoutPostResponses[keyof SignOutApiSignoutPostResponses];

@@ -1,5 +1,18 @@
 {
   "appName": "Prêt d'outils",
   "otherLanguage": "English",
-  "unavailable": "Le texte d'accueil ne peut pas être affiché pour le moment. Réessayez plus tard."
+  "unavailable": "Le texte d'accueil ne peut pas être affiché pour le moment. Réessayez plus tard.",
+  "signIn": "Se connecter",
+  "signUp": "Créer un compte",
+  "signOut": "Se déconnecter",
+  "createAccount": "Créer le compte",
+  "login": "Identifiant",
+  "password": "Mot de passe",
+  "invalidLogin": "L'identifiant doit avoir de 3 à 32 caractères : lettres sans accent, chiffres, « . », « _ » ou « - ».",
+  "invalidPassword": "Le mot de passe doit avoir de 8 à 256 caractères.",
+  "loginTaken": "Cet identifiant est déjà pris.",
+  "signUpFailed": "Le compte ne peut pas être créé pour le moment. Réessayez plus tard.",
+  "wrongCredentials": "Identifiant ou mot de passe incorrect.",
+  "locked": "Trop de tentatives échouées. Réessayez dans quelques minutes.",
+  "signInFailed": "La connexion n'est pas possible pour le moment. Réessayez plus tard."
 }

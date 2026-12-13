@@ -10,6 +10,10 @@
 - Anyone browses the catalogue.
 - Demo mode with sample data and a "reset demo" button.
 
+## Maintenance
+
+- Purge expired sessions from the database.
+
 ## Tooling
 
 - Threat model: the CI supply chain (actions and packages run in

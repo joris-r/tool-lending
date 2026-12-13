@@ -1,38 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { fetchGreeting } from "./api/greeting";
-import { otherLanguage, type Language } from "./language";
+import type { Language } from "./language";
+import { useDocumentTitle } from "./useDocumentTitle";
 
-interface Props {
-  language: Language;
-  onChooseLanguage: (language: Language) => void;
-}
-
-export function HomePage({ language, onChooseLanguage }: Props) {
+export function HomePage({ language }: { language: Language }) {
   const { t } = useTranslation();
-  const appName = t("appName");
-
-  useEffect(() => {
-    document.title = appName;
-  }, [appName]);
+  useDocumentTitle(t("appName"));
 
   return (
-    <>
-      <header className="site-header">
-        <h1>{appName}</h1>
-        <button
-          type="button"
-          className="language-switch"
-          onClick={() => onChooseLanguage(otherLanguage(language))}
-        >
-          {t("otherLanguage")}
-        </button>
-      </header>
-      <main>
-        <Welcome language={language} />
-      </main>
-    </>
+    <main>
+      <Welcome language={language} />
+    </main>
   );
 }
 

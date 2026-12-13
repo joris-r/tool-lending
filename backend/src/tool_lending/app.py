@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException
 from starlette.types import Scope
 
+from tool_lending.accounts import accounts_router
 from tool_lending.database import Greeting, connect, migrate
 
 type Language = Literal["fr", "en"]
@@ -26,6 +27,11 @@ SECURITY_HEADERS = {
 
 class GreetingAnswer(BaseModel):
     text: str
+
+
+def is_json(content_type: str | None) -> bool:
+    media_type = (content_type or "").split(";")[0].strip().lower()
+    return media_type == "application/json"
 
 
 class Frontend(StaticFiles):
@@ -68,6 +74,19 @@ def create_app(
     )
 
     @app.middleware("http")
+    async def json_bodies_only(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        if (
+            request.method == "POST"
+            and request.url.path.startswith("/api/")
+            and not is_json(request.headers.get("content-type"))
+        ):
+            return PlainTextResponse("Unsupported Media Type", status_code=415)
+        return await call_next(request)
+
+    # Added last, so it wraps every other answer.
+    @app.middleware("http")
     async def security_headers(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
@@ -90,5 +109,6 @@ def create_app(
             ).one()
         return GreetingAnswer(text=text)
 
+    app.include_router(accounts_router(engine, now))
     app.mount("/", Frontend(directory=frontend_dir, html=True), name="frontend")
     return app

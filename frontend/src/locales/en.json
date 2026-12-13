@@ -1,5 +1,18 @@
 {
   "appName": "Tool Lending",
   "otherLanguage": "Français",
-  "unavailable": "The welcome text cannot be shown for now. Please try again later."
+  "unavailable": "The welcome text cannot be shown for now. Please try again later.",
+  "signIn": "Sign in",
+  "signUp": "Sign up",
+  "signOut": "Sign out",
+  "createAccount": "Create account",
+  "login": "Login",
+  "password": "Password",
+  "invalidLogin": "The login must have 3 to 32 characters: unaccented letters, digits, \".\", \"_\" or \"-\".",
+  "invalidPassword": "The password must have 8 to 256 characters.",
+  "loginTaken": "This login is already taken.",
+  "signUpFailed": "The account cannot be created for now. Please try again later.",
+  "wrongCredentials": "Wrong login or password.",
+  "locked": "Too many failed attempts. Please try again in a few minutes.",
+  "signInFailed": "Signing in is not possible for now. Please try again later."
 }
