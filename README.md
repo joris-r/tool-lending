@@ -32,5 +32,6 @@ After a change of the API, regenerate the frontend's types:
 `./check` runs every check that must pass before a commit: linters,
 type checks, the API, component and browser tests (the latter build
 the Docker image), and the dependency audits. It needs uv, Node.js and
-Docker; the browser tests need Playwright's Chromium
-(`cd e2e && npm install && npx playwright install chromium`).
+Docker, and the browser tests' packages (`cd e2e && npm install`); it
+installs Playwright's Chromium when missing. GitHub Actions runs it on
+every push.

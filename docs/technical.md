@@ -48,3 +48,4 @@
     the API types check, and `npm audit --audit-level=high` as the
     dependency audit;
   - the browser tests.
+- GitHub Actions runs `./check` on every push.

@@ -12,7 +12,8 @@
 
 ## Tooling
 
-- Run ./check in CI on every push.
+- Threat model: the CI supply chain (actions and packages run in
+  CI).
 
 ## Dependencies
 
