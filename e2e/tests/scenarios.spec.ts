@@ -12,13 +12,11 @@ declare global {
 }
 
 // /scenarios/switching-language
-// /ui/home-page/switch
+// /ui/header/switch
 test("Switching language", async ({ page }) => {
   await page.goto("/");
 
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Prêt d'outils" }),
-  ).toBeVisible();
+  await expect(page.getByRole("banner")).toContainText("Prêt d'outils");
   await expect(page.getByText(FRENCH_WELCOME)).toBeVisible();
   await expect(page.getByRole("button", { name: "English" })).toBeVisible();
 
@@ -27,9 +25,7 @@ test("Switching language", async ({ page }) => {
   });
   await page.getByRole("button", { name: "English" }).click();
 
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Tool Lending" }),
-  ).toBeVisible();
+  await expect(page.getByRole("banner")).toContainText("Tool Lending");
   await expect(page.getByText(ENGLISH_WELCOME)).toBeVisible();
   await expect(page.getByRole("button", { name: "Français" })).toBeVisible();
   // Without reloading.
@@ -37,9 +33,7 @@ test("Switching language", async ({ page }) => {
 
   await page.reload();
 
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Tool Lending" }),
-  ).toBeVisible();
+  await expect(page.getByRole("banner")).toContainText("Tool Lending");
   await expect(page.getByText(ENGLISH_WELCOME)).toBeVisible();
   await expect(page.getByRole("button", { name: "Français" })).toBeVisible();
 });

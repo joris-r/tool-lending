@@ -1,0 +1,482 @@
+import json
+from datetime import timedelta
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+
+from .conftest import Browser, Clock
+
+PASSWORD = "correct horse"
+WRONG = "wrong horse"
+CREDENTIALS = {"login": "alice", "password": PASSWORD}
+
+
+def sign_up(client: TestClient, login: str, password: str = PASSWORD) -> Any:
+    return client.post("/api/signup", json={"login": login, "password": password})
+
+
+def sign_in(client: TestClient, login: str, password: str = PASSWORD) -> Any:
+    return client.post("/api/signin", json={"login": login, "password": password})
+
+
+def sign_out(client: TestClient) -> Any:
+    return client.post("/api/signout", json={})
+
+
+def signed_in_login(client: TestClient) -> str | None:
+    answer = client.get("/api/account")
+    assert answer.status_code == 200
+    login = answer.json()["login"]
+    assert login is None or isinstance(login, str)
+    return login
+
+
+def stored(browser: Browser, login: str, password: str = PASSWORD) -> None:
+    """Signs `login` up from a browser of its own, then forgets it."""
+    assert sign_up(browser(), login, password).status_code == 201
+
+
+def fail(client: TestClient, login: str, times: int) -> None:
+    for _ in range(times):
+        answer = sign_in(client, login, WRONG)
+        assert answer.status_code == 401
+        assert answer.json() == {"error": "wrong-credentials"}
+
+
+# --- Initial state and Get account
+
+
+# /operations/initial-state/no-accounts
+# /operations/initial-state/new-visitor
+# /operations/get-account/signed-out
+def test_a_fresh_installation_has_no_account(client: TestClient) -> None:
+    assert signed_in_login(client) is None
+    answer = sign_in(client, "alice")
+    assert answer.status_code == 401
+    assert answer.json() == {"error": "wrong-credentials"}
+
+
+# --- Sign up
+
+
+# /operations/sign-up/created
+# /operations/get-account/signed-in
+# /model/visitor/signed-in-account
+# /model/account/lower-case
+def test_sign_up_creates_an_account_and_signs_in(browser: Browser) -> None:
+    client = browser()
+    answer = sign_up(client, "Alice")
+    assert answer.status_code == 201
+    assert answer.json() == {"login": "alice"}
+    assert signed_in_login(client) == "alice"
+
+    elsewhere = browser()
+    assert signed_in_login(elsewhere) is None
+    assert sign_in(elsewhere, "alice").json() == {"login": "alice"}
+
+
+# /operations/sign-up/created
+def test_sign_up_keeps_the_other_accounts(browser: Browser) -> None:
+    stored(browser, "alice")
+    client = browser()
+    assert sign_up(client, "bob", "battery staple").status_code == 201
+    assert signed_in_login(client) == "bob"
+
+    assert sign_in(browser(), "alice").status_code == 200
+    assert sign_in(browser(), "bob", "battery staple").status_code == 200
+    assert sign_in(browser(), "bob").status_code == 401
+
+
+# /operations/sign-up/taken
+# /model/account/unique
+# /operations/general/refused
+@pytest.mark.parametrize("login", ["alice", "ALICE", "Alice"])
+def test_sign_up_with_a_taken_login_is_refused(browser: Browser, login: str) -> None:
+    stored(browser, "alice")
+    client = browser()
+
+    answer = sign_up(client, login, "another password")
+    assert answer.status_code == 409
+    assert answer.json() == {"error": "login-taken"}
+
+    assert signed_in_login(client) is None
+    assert sign_in(browser(), "alice").status_code == 200
+    assert sign_in(browser(), "alice", "another password").status_code == 401
+
+
+# /model/login/form
+@pytest.mark.parametrize("login", ["abc", "a" * 32, "a.b_c-D9", "0-9", "ABC"])
+def test_sign_up_with_a_valid_login(client: TestClient, login: str) -> None:
+    answer = sign_up(client, login)
+    assert answer.status_code == 201
+    assert answer.json() == {"login": login.lower()}
+
+
+# /model/login/form
+# /operations/general/malformed
+@pytest.mark.parametrize(
+    "login",
+    ["", "ab", "a" * 33, "andré", "a b", "alice@home", " alice", "alice\n", "ａｂｃ"],
+)
+def test_sign_up_with_an_invalid_login_is_refused(
+    client: TestClient, login: str
+) -> None:
+    assert sign_up(client, login).status_code == 422
+    assert signed_in_login(client) is None
+
+
+# /model/password/length
+@pytest.mark.parametrize(
+    "password", ["a" * 8, "é" * 8, "é" * 200, "x" * 256, "  spaced  "]
+)
+def test_sign_up_with_a_valid_password(browser: Browser, password: str) -> None:
+    assert sign_up(browser(), "alice", password).status_code == 201
+    assert sign_in(browser(), "alice", password).status_code == 200
+
+
+# /model/password/length
+# /operations/general/malformed
+@pytest.mark.parametrize("password", ["", "a" * 7, "é" * 4, "x" * 257])
+def test_sign_up_with_an_invalid_password_is_refused(
+    browser: Browser, password: str
+) -> None:
+    client = browser()
+    assert sign_up(client, "alice", password).status_code == 422
+    assert signed_in_login(client) is None
+    assert sign_up(browser(), "alice").status_code == 201
+
+
+# /operations/general/malformed
+@pytest.mark.parametrize(
+    "body",
+    [
+        {},
+        {"login": "alice"},
+        {"password": PASSWORD},
+        {"login": 12345, "password": PASSWORD},
+        {"login": "alice", "password": None},
+    ],
+)
+@pytest.mark.parametrize("path", ["/api/signup", "/api/signin"])
+def test_a_missing_or_mistyped_input_is_refused(
+    client: TestClient, path: str, body: dict[str, Any]
+) -> None:
+    assert client.post(path, json=body).status_code == 422
+    assert signed_in_login(client) is None
+
+
+# --- General: JSON bodies only
+
+
+# /operations/general/json
+@pytest.mark.parametrize(
+    ("path", "body"),
+    [
+        ("/api/signup", CREDENTIALS),
+        ("/api/signin", CREDENTIALS),
+        ("/api/signout", {}),
+    ],
+)
+@pytest.mark.parametrize(
+    "content_type",
+    [None, "text/plain", "application/x-www-form-urlencoded", "multipart/form-data"],
+)
+def test_a_post_not_declared_as_json_is_refused(
+    browser: Browser, path: str, body: dict[str, str], content_type: str | None
+) -> None:
+    stored(browser, "alice")
+    client = browser()
+    assert sign_in(client, "alice").status_code == 200
+    headers = {} if content_type is None else {"Content-Type": content_type}
+    answer = client.post(path, content=json.dumps(body), headers=headers)
+    assert answer.status_code == 415
+
+    # Nothing changed: the visitor is still signed in as alice, and no
+    # other account exists.
+    assert signed_in_login(client) == "alice"
+    assert sign_up(browser(), "alice").status_code == 409
+
+
+# --- Sign in
+
+
+# /operations/sign-in/signed-in
+# /model/visitor/signed-in-account
+@pytest.mark.parametrize("login", ["alice", "ALICE", "Alice"])
+def test_sign_in_ignores_the_case_of_the_login(browser: Browser, login: str) -> None:
+    stored(browser, "alice")
+    client = browser()
+
+    answer = sign_in(client, login)
+    assert answer.status_code == 200
+    assert answer.json() == {"login": "alice"}
+    assert signed_in_login(client) == "alice"
+
+
+# /operations/sign-in/signed-in
+def test_sign_in_on_several_browsers(browser: Browser) -> None:
+    stored(browser, "alice")
+    stored(browser, "bob")
+    first, second, third = browser(), browser(), browser()
+    assert sign_in(first, "alice").status_code == 200
+    assert sign_in(second, "alice").status_code == 200
+    assert sign_in(third, "bob").status_code == 200
+
+    assert signed_in_login(first) == "alice"
+    assert signed_in_login(second) == "alice"
+    assert signed_in_login(third) == "bob"
+
+
+# /operations/sign-in/unknown
+# /operations/general/refused
+@pytest.mark.parametrize("login", ["bob", "alic", "alice2", "", "andré", "a" * 300])
+def test_sign_in_with_an_unknown_login_is_refused(browser: Browser, login: str) -> None:
+    stored(browser, "alice")
+    client = browser()
+
+    answer = sign_in(client, login)
+    assert answer.status_code == 401
+    assert answer.json() == {"error": "wrong-credentials"}
+    assert signed_in_login(client) is None
+
+
+# /operations/sign-in/wrong
+@pytest.mark.parametrize("password", [WRONG, "Correct horse", PASSWORD + " ", "", "x"])
+def test_sign_in_with_a_wrong_password_is_refused(
+    browser: Browser, password: str
+) -> None:
+    stored(browser, "alice")
+    client = browser()
+
+    answer = sign_in(client, "alice", password)
+    assert answer.status_code == 401
+    assert answer.json() == {"error": "wrong-credentials"}
+    assert signed_in_login(client) is None
+
+
+# /operations/sign-in/wrong
+# /operations/sign-in/signed-in
+# /model/account/failures
+def test_nine_failures_do_not_lock(browser: Browser) -> None:
+    stored(browser, "alice")
+    client = browser()
+    fail(client, "alice", 9)
+
+    assert sign_in(client, "alice").status_code == 200
+    assert signed_in_login(client) == "alice"
+
+
+# /operations/sign-in/signed-in
+# /model/account/failures
+def test_a_sign_in_resets_the_failures(browser: Browser) -> None:
+    stored(browser, "alice")
+    client = browser()
+    fail(client, "alice", 9)
+    assert sign_in(client, "alice").status_code == 200
+
+    fail(browser(), "alice", 9)
+    assert sign_in(browser(), "alice").status_code == 200
+
+
+# /operations/sign-in/wrong
+# /operations/sign-in/locked
+# /model/account/locked
+# /operations/general/refused
+def test_ten_failures_lock_the_sign_in_for_15_minutes(
+    browser: Browser, clock: Clock
+) -> None:
+    stored(browser, "alice")
+    stored(browser, "bob")
+    attacker = browser()
+    fail(attacker, "alice", 10)
+
+    for password in (PASSWORD, WRONG):
+        answer = sign_in(attacker, "alice", password)
+        assert answer.status_code == 429
+        assert answer.json() == {"error": "locked"}
+    owner = browser()
+    assert sign_in(owner, "alice").status_code == 429
+    assert signed_in_login(owner) is None
+    # Only alice is locked.
+    assert sign_in(browser(), "bob").status_code == 200
+
+    clock.advance(timedelta(minutes=15) - timedelta(seconds=1))
+    assert sign_in(owner, "alice").status_code == 429
+
+    clock.advance(timedelta(seconds=1))
+    assert sign_in(owner, "alice").status_code == 200
+    assert signed_in_login(owner) == "alice"
+
+
+# /operations/sign-in/wrong
+# /model/account/failures
+def test_a_lock_resets_the_failures(browser: Browser, clock: Clock) -> None:
+    stored(browser, "alice")
+    client = browser()
+    fail(client, "alice", 10)
+    clock.advance(timedelta(minutes=15))
+
+    # Nine more failures after the lock do not lock again.
+    fail(client, "alice", 9)
+    assert sign_in(client, "alice").status_code == 200
+
+    # Ten do.
+    clock.advance(timedelta(minutes=1))
+    fail(client, "alice", 10)
+    assert sign_in(client, "alice").status_code == 429
+
+
+# /operations/sign-in/locked
+def test_failures_while_locked_do_not_extend_the_lock(
+    browser: Browser, clock: Clock
+) -> None:
+    stored(browser, "alice")
+    client = browser()
+    fail(client, "alice", 10)
+    clock.advance(timedelta(minutes=10))
+    for _ in range(5):
+        assert sign_in(client, "alice", WRONG).status_code == 429
+
+    clock.advance(timedelta(minutes=5))
+    assert sign_in(client, "alice").status_code == 200
+
+
+# --- Sign out
+
+
+# /operations/sign-out/ended
+def test_sign_out_ends_the_session_of_its_browser_only(browser: Browser) -> None:
+    stored(browser, "alice")
+    here, there = browser(), browser()
+    assert sign_in(here, "alice").status_code == 200
+    assert sign_in(there, "alice").status_code == 200
+
+    answer = sign_out(here)
+    assert answer.status_code == 204
+    assert signed_in_login(here) is None
+    assert signed_in_login(there) == "alice"
+
+
+# /operations/sign-out/ended
+def test_sign_out_when_signed_out(client: TestClient) -> None:
+    assert sign_out(client).status_code == 204
+    assert signed_in_login(client) is None
+
+
+# /operations/sign-out/ended
+# /operations/general/unknown-session
+def test_a_session_signed_out_is_no_longer_stored(browser: Browser) -> None:
+    stored(browser, "alice")
+    client = browser()
+    assert sign_in(client, "alice").status_code == 200
+    kept = dict(client.cookies)
+    assert kept
+    assert sign_out(client).status_code == 204
+
+    replay = browser()
+    replay.cookies.update(kept)
+    assert signed_in_login(replay) is None
+
+
+# --- Sessions
+
+
+# /operations/general/unknown-session
+def test_an_unknown_session_is_read_as_none(browser: Browser) -> None:
+    stored(browser, "alice")
+    client = browser()
+    assert sign_in(client, "alice").status_code == 200
+    names = list(dict(client.cookies))
+
+    forged = browser()
+    for name in names:
+        forged.cookies.set(name, "not-a-session-token")
+    assert signed_in_login(forged) is None
+
+
+# /model/session/active
+# /operations/general/unknown-session
+@pytest.mark.parametrize("start", ["sign-up", "sign-in"])
+def test_a_session_lasts_30_days(browser: Browser, clock: Clock, start: str) -> None:
+    client = browser()
+    if start == "sign-up":
+        assert sign_up(client, "alice").status_code == 201
+    else:
+        stored(browser, "alice")
+        assert sign_in(client, "alice").status_code == 200
+
+    clock.advance(timedelta(days=30) - timedelta(seconds=1))
+    assert signed_in_login(client) == "alice"
+
+    clock.advance(timedelta(seconds=1))
+    assert signed_in_login(client) is None
+    # The account itself remains.
+    assert sign_in(client, "alice").status_code == 200
+    assert signed_in_login(client) == "alice"
+
+
+# /model/session/active
+def test_a_session_is_not_extended_by_use(browser: Browser, clock: Clock) -> None:
+    client = browser()
+    assert sign_up(client, "alice").status_code == 201
+    for _ in range(29):
+        clock.advance(timedelta(days=1))
+        assert signed_in_login(client) == "alice"
+
+    clock.advance(timedelta(days=1))
+    assert signed_in_login(client) is None
+
+
+# --- A browser already signed in
+
+
+# /operations/sign-up/created
+# /operations/sign-in/signed-in
+@pytest.mark.parametrize("start", ["sign-up", "sign-in"])
+def test_a_new_session_replaces_the_signed_in_account(
+    browser: Browser, start: str
+) -> None:
+    stored(browser, "bob")
+    client = browser()
+    assert sign_up(client, "alice").status_code == 201
+    if start == "sign-up":
+        assert sign_up(client, "carol").status_code == 201
+        assert signed_in_login(client) == "carol"
+    else:
+        assert sign_in(client, "bob").status_code == 200
+        assert signed_in_login(client) == "bob"
+
+
+# /operations/general/refused
+# /operations/sign-up/taken
+# /operations/sign-in/unknown
+# /operations/sign-in/wrong
+# /operations/sign-in/locked
+def test_a_refusal_keeps_the_signed_in_account(browser: Browser) -> None:
+    stored(browser, "bob")
+    client = browser()
+    assert sign_up(client, "alice").status_code == 201
+
+    assert sign_up(client, "bob").status_code == 409
+    assert signed_in_login(client) == "alice"
+    assert sign_in(client, "nobody").status_code == 401
+    assert signed_in_login(client) == "alice"
+    fail(client, "bob", 10)
+    assert signed_in_login(client) == "alice"
+    assert sign_in(client, "bob").status_code == 429
+    assert signed_in_login(client) == "alice"
+
+
+# /operations/sign-in/locked
+# /operations/general/refused
+def test_attempts_while_locked_are_not_failures(browser: Browser, clock: Clock) -> None:
+    stored(browser, "alice")
+    client = browser()
+    fail(client, "alice", 10)
+    for _ in range(5):
+        assert sign_in(client, "alice", WRONG).status_code == 429
+
+    clock.advance(timedelta(minutes=15))
+    fail(client, "alice", 5)
+    assert sign_in(client, "alice").status_code == 200

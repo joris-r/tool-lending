@@ -1,32 +1,21 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-
-// Welcome texts answered by the mocked API, distinct from the real ones,
-// so that the page is seen to show the answer.
-const ANSWERED = { fr: "Texte d'accueil du test", en: "Test welcome text" };
+import {
+  ANSWERED,
+  expectNoUnexpectedRequest,
+  greetingAnswered,
+  json,
+  networkFailure,
+  never,
+  signedOut,
+  stubApi,
+  visit,
+  type ApiRequest,
+} from "./test-api";
 
 // The browser's slowest path to the unavailable message (retries included)
 // must fit in this delay.
 const UNAVAILABLE_DELAY = 15_000;
-
-type Language = "fr" | "en";
-
-function requestedLanguage(input: RequestInfo | URL): string | null {
-  const url = new URL(
-    input instanceof Request ? input.url : String(input),
-    "http://localhost",
-  );
-  expect(url.pathname).toBe("/api/greeting");
-  return url.searchParams.get("language");
-}
-
-// A visit: the app loaded afresh, as on a new page load of the same
-// browser; only the browser's storage carries over.
-async function visit() {
-  vi.resetModules();
-  const { App } = await import("./App");
-  return render(<App />);
-}
 
 // The unavailable message: what <main> shows, other than a welcome text.
 function expectUnavailableMessage() {
@@ -37,21 +26,16 @@ function expectUnavailableMessage() {
 }
 
 function apiAnswering() {
-  const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
-    const language = requestedLanguage(input) as Language;
-    return new Response(JSON.stringify({ text: ANSWERED[language] }), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
-    });
+  return stubApi({
+    "GET /api/greeting": greetingAnswered,
+    "GET /api/account": signedOut,
   });
-  vi.stubGlobal("fetch", fetchMock);
-  return fetchMock;
 }
 
-function requestedLanguages(fetchMock: ReturnType<typeof vi.fn>) {
-  return fetchMock.mock.calls.map(([input]) =>
-    requestedLanguage(input as RequestInfo | URL),
-  );
+function requestedLanguages(requests: ApiRequest[]) {
+  return requests
+    .filter((request) => request.path === "/api/greeting")
+    .map((request) => request.search.get("language"));
 }
 
 beforeEach(() => {
@@ -62,6 +46,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  expectNoUnexpectedRequest();
   vi.unstubAllGlobals();
 });
 
@@ -71,31 +56,29 @@ afterEach(() => {
 // /ui/home-page/title
 // /ui/home-page/header
 // /ui/home-page/welcome
+// /ui/header/app-name
+// /ui/header/language-switch
 test("a new visitor sees the Home page in French", async () => {
-  const fetchMock = apiAnswering();
+  const requests = apiAnswering();
   await visit();
 
   expect(await screen.findByText(ANSWERED.fr)).toBeInTheDocument();
-  expect(requestedLanguages(fetchMock)).toContain("fr");
-  expect(requestedLanguages(fetchMock)).not.toContain("en");
+  expect(requestedLanguages(requests)).toContain("fr");
+  expect(requestedLanguages(requests)).not.toContain("en");
   expect(document.documentElement.lang).toBe("fr");
   expect(document.title).toBe("Prêt d'outils");
-  expect(
-    screen.getByRole("heading", { level: 1, name: "Prêt d'outils" }),
-  ).toBeInTheDocument();
+  const banner = screen.getByRole("banner");
+  expect(banner).toHaveTextContent("Prêt d'outils");
   expect(screen.getByRole("button", { name: "English" })).toBeInTheDocument();
 });
 
 // /ui/home-page/loading
 test("while the welcome text is not answered, nothing is in its place", async () => {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(() => new Promise<Response>(() => {})),
-  );
+  stubApi({ "GET /api/greeting": never, "GET /api/account": signedOut });
   await visit();
 
-  const heading = await screen.findByRole("heading", { level: 1 });
-  expect(heading).toHaveTextContent("Prêt d'outils");
+  await screen.findByRole("link", { name: "Se connecter" });
+  expect(screen.getByRole("banner")).toHaveTextContent("Prêt d'outils");
   const main = screen.getByRole("main");
   expect(main).toHaveTextContent(/^$/);
 });
@@ -108,10 +91,10 @@ describe("when the welcome text cannot be answered", () => {
   ])(
     "%s shows the unavailable message",
     async (_label, status) => {
-      vi.stubGlobal(
-        "fetch",
-        vi.fn(async () => new Response("{}", { status })),
-      );
+      stubApi({
+        "GET /api/greeting": () => json({}, status),
+        "GET /api/account": signedOut,
+      });
       await visit();
 
       await waitFor(expectUnavailableMessage, { timeout: UNAVAILABLE_DELAY });
@@ -122,12 +105,10 @@ describe("when the welcome text cannot be answered", () => {
   test(
     "a network failure shows the unavailable message",
     async () => {
-      vi.stubGlobal(
-        "fetch",
-        vi.fn(async () => {
-          throw new TypeError("Failed to fetch");
-        }),
-      );
+      stubApi({
+        "GET /api/greeting": networkFailure,
+        "GET /api/account": signedOut,
+      });
       await visit();
 
       await waitFor(expectUnavailableMessage, { timeout: UNAVAILABLE_DELAY });
@@ -136,15 +117,16 @@ describe("when the welcome text cannot be answered", () => {
   );
 });
 
-// /ui/home-page/switch
+// /ui/header/switch
 // /operations/choose-language/chosen
 // /model/visitor/display-language
 // /ui/general/display-language
 // /ui/home-page/title
-// /ui/home-page/header
 // /ui/home-page/welcome
+// /ui/header/app-name
+// /ui/header/language-switch
 test("the language switch shows the Home page in English, then in French", async () => {
-  const fetchMock = apiAnswering();
+  const requests = apiAnswering();
   const user = userEvent.setup();
   await visit();
   await screen.findByText(ANSWERED.fr);
@@ -152,13 +134,11 @@ test("the language switch shows the Home page in English, then in French", async
   await user.click(screen.getByRole("button", { name: "English" }));
 
   expect(await screen.findByText(ANSWERED.en)).toBeInTheDocument();
-  expect(requestedLanguages(fetchMock)).toContain("en");
+  expect(requestedLanguages(requests)).toContain("en");
   expect(screen.queryByText(ANSWERED.fr)).not.toBeInTheDocument();
   expect(document.documentElement.lang).toBe("en");
   await waitFor(() => expect(document.title).toBe("Tool Lending"));
-  expect(
-    screen.getByRole("heading", { level: 1, name: "Tool Lending" }),
-  ).toBeInTheDocument();
+  expect(screen.getByRole("banner")).toHaveTextContent("Tool Lending");
   expect(screen.getByRole("button", { name: "Français" })).toBeInTheDocument();
 
   await user.click(screen.getByRole("button", { name: "Français" }));

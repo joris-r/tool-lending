@@ -1,5 +1,6 @@
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 
@@ -40,9 +41,17 @@ class Frontend(StaticFiles):
             return await super().get_response("index.html", scope)
 
 
-def create_app(database_path: Path, frontend_dir: Path) -> FastAPI:
+def utc_now() -> datetime:
+    return datetime.now(UTC)
+
+
+def create_app(
+    database_path: Path,
+    frontend_dir: Path,
+    now: Callable[[], datetime] = utc_now,
+) -> FastAPI:
     """Build the app on the SQLite file at `database_path`, serving the
-    frontend's build from `frontend_dir`."""
+    frontend's build from `frontend_dir`, telling the time by `now`."""
     engine = connect(database_path)
 
     @asynccontextmanager
