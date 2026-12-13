@@ -21,8 +21,8 @@
 
 ## Dependencies
 
-- Fix the frontend npm audit (cross-spawn through
-  @hey-api/openapi-ts, minimatch).
+- Drop the cross-spawn override once @hey-api/shared depends on
+  cross-spawn 7.1.2 or later.
 - Drop the js-yaml override once @hey-api/openapi-ts depends on
   js-yaml 5.
 - Move to TypeScript 7 once typescript-eslint supports it.
