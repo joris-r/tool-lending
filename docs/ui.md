@@ -14,26 +14,35 @@
 
 At `/`.
 
+### View
+
 1. [title] Document title: the app name of /contents/home-page.
 2. [header] Component Header.
 3. [welcome] The welcome text; initially empty.
 
-Events:
-- [arrive] Runs /operations/get-greeting with:
-  - `language`: the **display language** of `visitor`.
-- [language] After /ui/component-header/language-switch:chosen:
-  ./welcome empty; runs /operations/get-greeting with:
-  - `language`: the **display language** of `visitor`.
-- [data:result] ./welcome shows its text.
-- [data:no-answer] ./welcome shows the unavailable message of
-  /contents/home-page.
-- [language:result] ./welcome shows its text.
-- [language:no-answer] ./welcome shows the unavailable message of
-  /contents/home-page.
+### Events
+
+- [greet] On any of:
+  - arrival
+  - /ui/component-header/events/language-switch/chosen
+
+  Does:
+  - ./view/welcome empty
+  - runs /operations/get-greeting with `language` from the
+    **display language** of `visitor`
+
+  Outcomes:
+  - [result]
+    - ./view/welcome shows its text
+  - [no-answer]
+    - ./view/welcome shows the unavailable message of
+      /contents/home-page
 
 ## Page Sign-up
 
 At `/signup`.
+
+### View
 
 1. [title] Document title: `Créer un compte` in French, `Sign up` in
    English.
@@ -43,23 +52,34 @@ At `/signup`.
 4. [form] Component Credentials form, given `label`: `Créer le
    compte` in French, `Create account` in English.
 5. [message] Message; initially hidden; free while a run of
-   ./form:submit waits for its answer.
+   ./events/form waits for its answer.
 6. [other] Link `Se connecter` in French, `Sign in` in English.
 
-Events:
-- [form:submit] Runs /operations/sign-up.
-- [form:invalid-login] ./message shows the rule of /model/login/form.
-- [form:invalid-password] ./message shows the rule of
-  /model/password/length.
-- [form:taken] ./message shows that the login is taken.
-- [form:created] Goes to Page Home.
-- [form:no-answer] ./message shows that the account cannot be
-  created for now.
-- [other:click] Goes to Page Sign-in.
+### Events
+
+- [form] On submit from ./view/form:
+  - runs /operations/sign-up
+
+  Outcomes:
+  - [invalid-login]
+    - ./view/message shows the rule of /model/login/form
+  - [invalid-password]
+    - ./view/message shows the rule of /model/password/length
+  - [taken]
+    - ./view/message shows that the login is taken
+  - [created]
+    - goes to Page Home
+  - [no-answer]
+    - ./view/message shows that the account cannot be created for now
+
+- [other] On click on ./view/other:
+  - goes to Page Sign-in
 
 ## Page Sign-in
 
 At `/signin`.
+
+### View
 
 1. [title] Document title: `Se connecter` in French, `Sign in` in
    English.
@@ -68,67 +88,101 @@ At `/signin`.
 4. [form] Component Credentials form, given `label`: `Se connecter`
    in French, `Sign in` in English.
 5. [message] Message; initially hidden; free while a run of
-   ./form:submit waits for its answer.
+   ./events/form waits for its answer.
 6. [other] Link `Créer un compte` in French, `Sign up` in English.
 
-Events:
-- [form:submit] Runs /operations/sign-in.
-- [form:unknown] ./message shows that the login or the password is
-  wrong.
-- [form:locked] ./message shows that there were too many failed
-  attempts, to try again later.
-- [form:lock] ./message shows that the login or the password is
-  wrong.
-- [form:wrong] ./message shows that the login or the password is
-  wrong.
-- [form:signed-in] Goes to Page Home.
-- [form:no-answer] ./message shows that signing in is not possible
-  for now.
-- [other:click] Goes to Page Sign-up.
+### Events
+
+- [form] On submit from ./view/form:
+  - runs /operations/sign-in
+
+  Outcomes:
+  - [unknown]
+    - ./view/message shows that the login or the password is wrong
+  - [locked]
+    - ./view/message shows that there were too many failed attempts,
+      to try again later
+  - [lock]
+    - ./view/message shows that the login or the password is wrong
+  - [wrong]
+    - ./view/message shows that the login or the password is wrong
+  - [signed-in]
+    - goes to Page Home
+  - [no-answer]
+    - ./view/message shows that signing in is not possible for now
+
+- [other] On click on ./view/other:
+  - goes to Page Sign-up
 
 ## Component Header
 
 Kept across pages.
+
+### View
 
 1. [app-name] Link: the app name of /contents/home-page.
 2. [account] Account area; initially empty.
    1. [sign-in] Link `Se connecter` in French, `Sign in` in English.
    2. [sign-up] Link `Créer un compte` in French, `Sign up` in
       English.
-   3. [login] The login of the last ./data:signed-in or
-      ./read:signed-in.
+   3. [login] The login of the last ./events/account/signed-in.
    4. [sign-out] Button `Se déconnecter` in French, `Sign out` in
       English.
 3. [language-switch] Button for the language that is not the
    **display language**: `English` for `en`, `Français` for `fr`.
 
-Events:
-- [arrive] Runs /operations/get-account.
-- [read] ./account empty; runs /operations/get-account after any of:
-  - /ui/page-sign-up/form:created;
-  - /ui/page-sign-in/form:signed-in;
-  - ./sign-out:ended;
-  - ./sign-out:no-answer.
-- [data:signed-in] ./account shows ./login, then ./sign-out.
-- [data:signed-out] ./account shows ./sign-in, then ./sign-up.
-- [data:no-answer] ./account shows ./sign-in, then ./sign-up.
-- [read:signed-in] ./account shows ./login, then ./sign-out.
-- [read:signed-out] ./account shows ./sign-in, then ./sign-up.
-- [read:no-answer] ./account shows ./sign-in, then ./sign-up.
-- [app-name:click] Goes to Page Home.
-- [sign-in:click] Goes to Page Sign-in.
-- [sign-up:click] Goes to Page Sign-up.
-- [sign-out:click] Runs /operations/sign-out.
-- [sign-out:ended] The page stays open.
-- [sign-out:no-answer] The page stays open.
-- [language-switch:click] Runs /operations/choose-language with:
-  - `language`: the language ./language-switch is for.
-- [language-switch:chosen] The page shows in the **display
-  language**, without reloading.
+### Events
+
+- [account] On any of:
+  - arrival
+  - /ui/page-sign-up/events/form/created
+  - /ui/page-sign-in/events/form/signed-in
+  - ./events/sign-out/ended
+  - ./events/sign-out/no-answer
+
+  Does:
+  - ./view/account empty
+  - runs /operations/get-account
+
+  Outcomes:
+  - [signed-in]
+    - ./view/account shows ./view/login, then ./view/sign-out
+  - [signed-out]
+    - ./view/account shows ./view/sign-in, then ./view/sign-up
+  - [no-answer]
+    - ./view/account shows ./view/sign-in, then ./view/sign-up
+
+- [app-name] On click on ./view/app-name:
+  - goes to Page Home
+
+- [sign-in] On click on ./view/sign-in:
+  - goes to Page Sign-in
+
+- [sign-up] On click on ./view/sign-up:
+  - goes to Page Sign-up
+
+- [sign-out] On click on ./view/sign-out:
+  - runs /operations/sign-out
+
+  Outcomes:
+  - [ended]
+    - the page stays open
+  - [no-answer]
+    - the page stays open
+
+- [language-switch] On click on ./view/language-switch:
+  - runs /operations/choose-language with `language` from the language
+    ./view/language-switch is for
+
+  Outcomes:
+  - [chosen]
+    - the page shows in the **display language**, without reloading
 
 ## Component Credentials form
 
 Given `label: string`, the text of its button.
+
+### View
 
 1. [login] Text field labelled `Identifiant` in French, `Login` in
    English; initially empty.
@@ -136,7 +190,12 @@ Given `label: string`, the text of its button.
    `Password` in English; initially empty.
 3. [button] Button: `label`.
 
-Events:
-- [button:click] Raises submit with ./login, ./password.
-- [login:enter] Raises submit with ./login, ./password.
-- [password:enter] Raises submit with ./login, ./password.
+### Events
+
+- [submit] On any of:
+  - click on ./view/button
+  - enter on ./view/login
+  - enter on ./view/password
+
+  Does:
+  - raises submit with ./view/login, ./view/password
