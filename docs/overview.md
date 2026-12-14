@@ -11,8 +11,8 @@ The interface is in French by default, and in English at the
 visitor's choice. Member records will hold personal data under
 Quebec's Law 25.
 
-This version holds the home page and the accounts: sign-up, sign-in
-and sign-out.
+This version holds the home page, the accounts (sign-up, sign-in and
+sign-out), and the creation of associations by their first manager.
 
 ## Non-goals
 

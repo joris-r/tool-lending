@@ -54,3 +54,21 @@ horse"}` runs /operations/sign-in.
 `POST /api/signout` with `{}` runs /operations/sign-out.
 
 - [ended] 204.
+
+## List associations
+
+`GET /api/associations` runs /operations/list-associations.
+
+- [signed-out] 401, error `signed-out`.
+- [result] 200 with `{"associations": [{"name": "<name>"}]}`, one
+  object per name, in its order.
+
+## Create association
+
+`POST /api/associations` with `{"name": "Outils partagés"}` runs
+/operations/create-association.
+
+- [signed-out] 401, error `signed-out`.
+- [invalid-name] 422, error `invalid-name`.
+- [taken] 409, error `name-taken`.
+- [created] 201 with `{"name": "<name>"}`.

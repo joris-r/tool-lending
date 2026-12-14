@@ -7,6 +7,7 @@ The state: everything the app stores.
 - `greeting: /model/greeting`, in the database.
 - `accounts: set of /model/account`, in the database.
 - `sessions: set of /model/session`, in the database.
+- `associations: set of /model/association`, in the database.
 - `visitors: set of /model/visitor`, each kept by its own browser.
 
 ## Language
@@ -95,3 +96,24 @@ Entity:
 Definitions:
 - [active] A session **active** at a time `t`: one `started` less
   than 30 days before `t`.
+
+## Association name
+
+- A `string`.
+
+Invariants:
+- [form] 1 to 100 characters, with no Unicode whitespace at its start
+  or end.
+
+## Association
+
+A neighbourhood association that lends tools to its members.
+
+Entity:
+- `name: /model/association-name`
+- `managers: set of /model/account`, the accounts that manage it.
+
+Invariants:
+- [unique] No two associations have the same `name`, ignoring case by
+  Unicode case folding.
+- [managed] `managers` is not empty.

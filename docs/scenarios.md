@@ -38,6 +38,22 @@ An account `alice` is stored.
 - The Sign-up page stays open, with a message that the login is
   taken; the Header shows `Se connecter`.
 
+## Creating an association
+
+An account `alice` is stored, signed in in the visitor's browser; no
+association is stored.
+
+- The visitor opens `/`, and clicks `Mes associations` in the Header.
+- The My associations page shows that alice manages no association
+  yet.
+- They type `Outils partagés` and click `Créer l'association`.
+- The page lists `Outils partagés`, and the name field is empty.
+- They type `OUTILS PARTAGÉS` and click `Créer l'association`.
+- A message shows that the name is taken; the page still lists only
+  `Outils partagés`.
+- They click `Se déconnecter`: the page shows that signing in is
+  needed, in place of the list.
+
 ## Password guessing
 
 Plays /security/threats/the-http-interface/password-guessing. An

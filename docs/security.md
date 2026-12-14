@@ -4,6 +4,7 @@
 
 - The integrity of the pages and answers the app serves.
 - The accounts: their passwords, and the sessions that act as them.
+- The associations, and who manages them.
 
 ## Actors
 
@@ -47,8 +48,9 @@
   - Mitigated: an unguessable token, in a cookie that scripts cannot
     read and that travels only over HTTPS.
     - /technical/stack/session-cookie
-- [cross-site] A foreign page has a visitor's browser sign up, sign in
-  or sign out, or reads the login it is signed in as.
+- [cross-site] A foreign page has a visitor's browser sign up, sign
+  in, sign out or create an association, or reads the login it is
+  signed in as or its associations.
   - Mitigated: the session cookie is not sent from other sites, and
     the API takes only JSON bodies.
     - /technical/stack/session-cookie
@@ -64,6 +66,23 @@
     time; a few common passwords tried on many logins.
 - [enumeration] An anonymous client learns whether a login exists.
   - Accepted: every login, through sign-up.
+- [unsigned] An anonymous client lists an account's associations, or
+  creates one, without being signed in as an account.
+  - Mitigated: both are refused without a signed-in account.
+    - /operations/list-associations/signed-out
+    - /operations/create-association/signed-out
+- [foreign-list] An anonymous client, signed in as its own account,
+  lists the associations another account manages.
+  - Mitigated: the list holds only the associations of the signed-in
+    account.
+    - /operations/list-associations/result
+- [name-probing] An anonymous client learns whether an association
+  name is taken.
+  - Accepted: every association name, through creation.
+- [name-squatting] An anonymous client creates many associations, to
+  take names others want.
+  - Accepted: any free name, without limit, until the operator removes
+    it from the database.
 - [mass-sign-up] An anonymous client creates many accounts.
   - Accepted: accounts without limit, bounded by the reverse proxy's
     flood limits.
@@ -76,4 +95,5 @@
     hashes.
     - /technical/stack/password-hash
     - /technical/stack/session-cookie
-  - Accepted: the logins, and offline guesses at weak passwords.
+  - Accepted: the logins, the associations and their managers, and
+    offline guesses at weak passwords.

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mes associations — mockup</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <section class="frame" lang="fr">
+    <div class="frame-label">Page opened, waiting for the list</div>
+    <header class="site-header">
+      <a class="app-name" href="#">Prêt d'outils</a>
+      <nav class="account">
+        <a href="#">Mes associations</a>
+        <span class="login">alice</span>
+        <button class="sign-out">Se déconnecter</button>
+      </nav>
+      <button class="language-switch">English</button>
+    </header>
+    <main class="form-page">
+      <h1>Mes associations</h1>
+    </main>
+  </section>
+
+  <section class="frame" lang="fr">
+    <div class="frame-label">Signed out</div>
+    <header class="site-header">
+      <a class="app-name" href="#">Prêt d'outils</a>
+      <nav class="account">
+        <a href="#">Se connecter</a>
+        <a href="#">Créer un compte</a>
+      </nav>
+      <button class="language-switch">English</button>
+    </header>
+    <main class="form-page">
+      <h1>Mes associations</h1>
+      <p class="content-note">Connectez-vous pour voir vos associations.</p>
+      <a class="other" href="#">Se connecter</a>
+    </main>
+  </section>
+
+  <section class="frame" lang="fr">
+    <div class="frame-label">No association yet</div>
+    <header class="site-header">
+      <a class="app-name" href="#">Prêt d'outils</a>
+      <nav class="account">
+        <a href="#">Mes associations</a>
+        <span class="login">alice</span>
+        <button class="sign-out">Se déconnecter</button>
+      </nav>
+      <button class="language-switch">English</button>
+    </header>
+    <main class="form-page">
+      <h1>Mes associations</h1>
+      <p class="content-note">Vous ne gérez encore aucune association.</p>
+      <form class="association-form">
+        <label>Nom de l'association <input type="text" value=""></label>
+        <button type="button">Créer l'association</button>
+      </form>
+    </main>
+  </section>
+
+  <section class="frame" lang="fr">
+    <div class="frame-label">Two associations</div>
+    <header class="site-header">
+      <a class="app-name" href="#">Prêt d'outils</a>
+      <nav class="account">
+        <a href="#">Mes associations</a>
+        <span class="login">alice</span>
+        <button class="sign-out">Se déconnecter</button>
+      </nav>
+      <button class="language-switch">English</button>
+    </header>
+    <main class="form-page">
+      <h1>Mes associations</h1>
+      <ul class="association-list">
+        <li>Atelier Rosemont</li>
+        <li>Outils partagés</li>
+      </ul>
+      <form class="association-form">
+        <label>Nom de l'association <input type="text" value=""></label>
+        <button type="button">Créer l'association</button>
+      </form>
+    </main>
+  </section>
+
+  <section class="frame" lang="fr">
+    <div class="frame-label">Invalid name</div>
+    <header class="site-header">
+      <a class="app-name" href="#">Prêt d'outils</a>
+      <nav class="account">
+        <a href="#">Mes associations</a>
+        <span class="login">alice</span>
+        <button class="sign-out">Se déconnecter</button>
+      </nav>
+      <button class="language-switch">English</button>
+    </header>
+    <main class="form-page">
+      <h1>Mes associations</h1>
+      <p class="content-note">Vous ne gérez encore aucune association.</p>
+      <form class="association-form">
+        <label>Nom de l'association <input type="text" value="   "></label>
+        <button type="button">Créer l'association</button>
+      </form>
+      <p class="form-message">Le nom doit avoir de 1 à 100 caractères.</p>
+    </main>
+  </section>
+
+  <section class="frame" lang="fr">
+    <div class="frame-label">Name taken</div>
+    <header class="site-header">
+      <a class="app-name" href="#">Prêt d'outils</a>
+      <nav class="account">
+        <a href="#">Mes associations</a>
+        <span class="login">alice</span>
+        <button class="sign-out">Se déconnecter</button>
+      </nav>
+      <button class="language-switch">English</button>
+    </header>
+    <main class="form-page">
+      <h1>Mes associations</h1>
+      <ul class="association-list">
+        <li>Atelier Rosemont</li>
+        <li>Outils partagés</li>
+      </ul>
+      <form class="association-form">
+        <label>Nom de l'association <input type="text" value="OUTILS PARTAGÉS"></label>
+        <button type="button">Créer l'association</button>
+      </form>
+      <p class="form-message">Ce nom d'association est déjà pris.</p>
+    </main>
+  </section>
+
+  <section class="frame" lang="fr">
+    <div class="frame-label">Create failed</div>
+    <header class="site-header">
+      <a class="app-name" href="#">Prêt d'outils</a>
+      <nav class="account">
+        <a href="#">Mes associations</a>
+        <span class="login">alice</span>
+        <button class="sign-out">Se déconnecter</button>
+      </nav>
+      <button class="language-switch">English</button>
+    </header>
+    <main class="form-page">
+      <h1>Mes associations</h1>
+      <ul class="association-list">
+        <li>Atelier Rosemont</li>
+        <li>Outils partagés</li>
+      </ul>
+      <form class="association-form">
+        <label>Nom de l'association <input type="text" value="Atelier Villeray"></label>
+        <button type="button">Créer l'association</button>
+      </form>
+      <p class="form-message">L'association ne peut pas être créée pour le moment. Réessayez plus tard.</p>
+    </main>
+  </section>
+
+  <section class="frame" lang="fr">
+    <div class="frame-label">List unavailable</div>
+    <header class="site-header">
+      <a class="app-name" href="#">Prêt d'outils</a>
+      <nav class="account">
+        <a href="#">Mes associations</a>
+        <span class="login">alice</span>
+        <button class="sign-out">Se déconnecter</button>
+      </nav>
+      <button class="language-switch">English</button>
+    </header>
+    <main class="form-page">
+      <h1>Mes associations</h1>
+      <p class="unavailable">Vos associations ne peuvent pas être affichées pour le moment. Réessayez plus tard.</p>
+    </main>
+  </section>
+
+</body>
+</html>

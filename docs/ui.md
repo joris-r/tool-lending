@@ -114,6 +114,77 @@ At `/signin`.
 - [other] On click on ./view/other:
   - goes to Page Sign-up
 
+## Page My associations
+
+At `/associations`.
+
+### View
+
+1. [title] Document title: `Mes associations` in French,
+   `My associations` in English.
+2. [header] Component Header.
+3. [heading] Heading `Mes associations` in French, `My associations`
+   in English.
+4. [content] Content area; initially empty.
+   1. [sign-in-needed] Text that signing in is needed to see one's
+      associations.
+   2. [sign-in] Link `Se connecter` in French, `Sign in` in English.
+   3. [list] The names, one per line, in their order.
+   4. [none] Text that the account manages no association yet.
+   5. [unavailable] Text that the associations cannot be shown for
+      now.
+   6. [name] Text field labelled `Nom de l'association` in French,
+      `Association name` in English; initially empty.
+   7. [create] Button `Créer l'association` in French,
+      `Create association` in English.
+   8. [message] Message; initially hidden; free while a run of
+      ./events/create waits for its answer.
+
+### Events
+
+- [list] On any of:
+  - arrival
+  - /ui/component-header/events/sign-out/ended
+  - /ui/component-header/events/sign-out/no-answer
+  - ./events/create/created
+
+  Does:
+  - runs /operations/list-associations
+
+  Outcomes:
+  - [signed-out]
+    - ./view/content shows ./view/sign-in-needed, then ./view/sign-in
+  - [result]
+    - ./view/content shows ./view/list when it holds a name,
+      ./view/none otherwise, then ./view/name, ./view/create and
+      ./view/message
+  - [no-answer]
+    - ./view/content shows ./view/unavailable
+
+- [create] On any of:
+  - click on ./view/create
+  - enter on ./view/name
+
+  Does:
+  - runs /operations/create-association with `name` from ./view/name
+
+  Outcomes:
+  - [signed-out]
+    - ./view/content shows ./view/sign-in-needed, then ./view/sign-in
+  - [invalid-name]
+    - ./view/message shows the rule of /model/association-name/form
+  - [taken]
+    - ./view/message shows that the name is taken
+  - [created]
+    - ./view/name empty
+    - ./view/message hidden
+  - [no-answer]
+    - ./view/message shows that the association cannot be created for
+      now
+
+- [sign-in] On click on ./view/sign-in:
+  - goes to Page Sign-in
+
 ## Component Header
 
 Kept across pages.
@@ -125,8 +196,10 @@ Kept across pages.
    1. [sign-in] Link `Se connecter` in French, `Sign in` in English.
    2. [sign-up] Link `Créer un compte` in French, `Sign up` in
       English.
-   3. [login] The login of the last ./events/account/signed-in.
-   4. [sign-out] Button `Se déconnecter` in French, `Sign out` in
+   3. [associations] Link `Mes associations` in French,
+      `My associations` in English.
+   4. [login] The login of the last ./events/account/signed-in.
+   5. [sign-out] Button `Se déconnecter` in French, `Sign out` in
       English.
 3. [language-switch] Button for the language that is not the
    **display language**: `English` for `en`, `Français` for `fr`.
@@ -139,6 +212,8 @@ Kept across pages.
   - /ui/page-sign-in/events/form/signed-in
   - ./events/sign-out/ended
   - ./events/sign-out/no-answer
+  - /ui/page-my-associations/events/list/signed-out
+  - /ui/page-my-associations/events/create/signed-out
 
   Does:
   - ./view/account empty
@@ -146,7 +221,8 @@ Kept across pages.
 
   Outcomes:
   - [signed-in]
-    - ./view/account shows ./view/login, then ./view/sign-out
+    - ./view/account shows ./view/associations, ./view/login, then
+      ./view/sign-out
   - [signed-out]
     - ./view/account shows ./view/sign-in, then ./view/sign-up
   - [no-answer]
@@ -160,6 +236,9 @@ Kept across pages.
 
 - [sign-up] On click on ./view/sign-up:
   - goes to Page Sign-up
+
+- [associations] On click on ./view/associations:
+  - goes to Page My associations
 
 - [sign-out] On click on ./view/sign-out:
   - runs /operations/sign-out
