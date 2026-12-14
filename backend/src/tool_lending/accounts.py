@@ -61,13 +61,35 @@ def refused(status: int, error: str) -> JSONResponse:
     return JSONResponse({"error": error}, status_code=status)
 
 
+def stored_time(time: datetime) -> datetime:
+    """`time` as naive UTC, the form stored."""
+    return time.astimezone(UTC).replace(tzinfo=None)
+
+
+def signed_in_account(
+    session: Session, request: Request, now: datetime
+) -> Account | None:
+    """The account of the request's session, when it is stored and active
+    at `now`."""
+    token = request.cookies.get(SESSION_COOKIE)
+    if not token:
+        return None
+    return session.scalars(
+        select(Account)
+        .join(SignInSession, SignInSession.account_id == Account.id)
+        .where(
+            SignInSession.token_hash == token_hash(token),
+            SignInSession.started > stored_time(now) - SESSION_LIFETIME,
+        )
+    ).one_or_none()
+
+
 def accounts_router(engine: Engine, now: Callable[[], datetime]) -> APIRouter:
     router = APIRouter(prefix="/api")
     hasher = password_hasher()
 
     def utc_now() -> datetime:
-        """The current time, as naive UTC, the form stored."""
-        return now().astimezone(UTC).replace(tzinfo=None)
+        return stored_time(now())
 
     def start_session(session: Session, account: Account, response: Response) -> None:
         token = secrets.token_urlsafe(32)
@@ -86,23 +108,10 @@ def accounts_router(engine: Engine, now: Callable[[], datetime]) -> APIRouter:
             samesite="strict",
         )
 
-    def signed_in_account(session: Session, request: Request) -> Account | None:
-        token = request.cookies.get(SESSION_COOKIE)
-        if not token:
-            return None
-        return session.scalars(
-            select(Account)
-            .join(SignInSession, SignInSession.account_id == Account.id)
-            .where(
-                SignInSession.token_hash == token_hash(token),
-                SignInSession.started > utc_now() - SESSION_LIFETIME,
-            )
-        ).one_or_none()
-
     @router.get("/account")
     def get_account(request: Request) -> AccountAnswer:
         with Session(engine) as session:
-            account = signed_in_account(session, request)
+            account = signed_in_account(session, request, now())
             return AccountAnswer(login=account.login if account else None)
 
     @router.post(

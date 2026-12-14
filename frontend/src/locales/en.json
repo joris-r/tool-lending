@@ -14,5 +14,14 @@
   "signUpFailed": "The account cannot be created for now. Please try again later.",
   "wrongCredentials": "Wrong login or password.",
   "locked": "Too many failed attempts. Please try again in a few minutes.",
-  "signInFailed": "Signing in is not possible for now. Please try again later."
+  "signInFailed": "Signing in is not possible for now. Please try again later.",
+  "myAssociations": "My associations",
+  "associationName": "Association name",
+  "createAssociation": "Create association",
+  "noAssociation": "You do not manage any association yet.",
+  "signInNeeded": "Sign in to see your associations.",
+  "associationsUnavailable": "Your associations cannot be shown for now. Please try again later.",
+  "invalidName": "The name must have 1 to 100 characters.",
+  "nameTaken": "This association name is already taken.",
+  "createFailed": "The association cannot be created for now. Please try again later."
 }

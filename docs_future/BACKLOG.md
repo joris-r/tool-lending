@@ -2,8 +2,8 @@
 
 ## Features
 
-- A signed-in user creates an association and becomes its first
-  manager.
+- Managers rename their association.
+- Managers delete their association.
 - Managers manage the managers of their association.
 - Managers register the members of their association.
 - Managers add tools to the catalogue (name, category, condition).

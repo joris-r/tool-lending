@@ -48,6 +48,30 @@ class SignInSession(Base):
     started: Mapped[datetime] = mapped_column(DateTime())
 
 
+class Association(Base):
+    """A neighbourhood association; `name_key` is its name case folded,
+    unique."""
+
+    __tablename__ = "association"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(100))
+    name_key: Mapped[str] = mapped_column(unique=True)
+
+
+class AssociationManager(Base):
+    """An account that manages an association."""
+
+    __tablename__ = "association_manager"
+
+    association_id: Mapped[int] = mapped_column(
+        ForeignKey("association.id", ondelete="CASCADE"), primary_key=True
+    )
+    account_id: Mapped[int] = mapped_column(
+        ForeignKey("account.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
+
+
 def connect(database_path: Path) -> Engine:
     return create_engine(f"sqlite:///{database_path}")
 

@@ -5,6 +5,7 @@ import { fetchAccount, signOut } from "./api/accounts";
 import { otherLanguage, type Language } from "./language";
 
 export const ACCOUNT_QUERY = ["account"];
+export const ASSOCIATIONS_QUERY = ["associations"];
 
 interface Props {
   language: Language;
@@ -38,7 +39,10 @@ function AccountArea() {
 
   async function onSignOut() {
     await signOut();
-    await queryClient.invalidateQueries({ queryKey: ACCOUNT_QUERY });
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ACCOUNT_QUERY }),
+      queryClient.invalidateQueries({ queryKey: ASSOCIATIONS_QUERY }),
+    ]);
   }
 
   if (account.isFetching) {
@@ -54,6 +58,7 @@ function AccountArea() {
   }
   return (
     <nav className="account">
+      <Link to="/associations">{t("myAssociations")}</Link>
       <span className="login">{account.data}</span>
       <button
         type="button"

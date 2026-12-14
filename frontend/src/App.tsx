@@ -6,6 +6,7 @@ import { Header } from "./Header";
 import { HomePage } from "./HomePage";
 import { createI18n } from "./i18n";
 import { keepLanguage, readLanguage, type Language } from "./language";
+import { MyAssociationsPage } from "./MyAssociationsPage";
 import { SignInPage } from "./SignInPage";
 import { SignUpPage } from "./SignUpPage";
 
@@ -40,6 +41,7 @@ export function App() {
             <Route path="/" element={<HomePage language={language} />} />
             <Route path="/signup" element={<SignUpPage />} />
             <Route path="/signin" element={<SignInPage />} />
+            <Route path="/associations" element={<MyAssociationsPage />} />
           </Routes>
         </BrowserRouter>
       </I18nextProvider>

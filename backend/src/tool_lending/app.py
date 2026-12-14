@@ -14,6 +14,7 @@ from starlette.exceptions import HTTPException
 from starlette.types import Scope
 
 from tool_lending.accounts import accounts_router
+from tool_lending.associations import associations_router
 from tool_lending.database import Greeting, connect, migrate
 
 type Language = Literal["fr", "en"]
@@ -110,5 +111,6 @@ def create_app(
         return GreetingAnswer(text=text)
 
     app.include_router(accounts_router(engine, now))
+    app.include_router(associations_router(engine, now))
     app.mount("/", Frontend(directory=frontend_dir, html=True), name="frontend")
     return app

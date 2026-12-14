@@ -15,6 +15,36 @@ export type AccountAnswer = {
 };
 
 /**
+ * AssociationAnswer
+ */
+export type AssociationAnswer = {
+  /**
+   * Name
+   */
+  name: string;
+};
+
+/**
+ * AssociationsAnswer
+ */
+export type AssociationsAnswer = {
+  /**
+   * Associations
+   */
+  associations: Array<AssociationAnswer>;
+};
+
+/**
+ * CreateAssociationInput
+ */
+export type CreateAssociationInput = {
+  /**
+   * Name
+   */
+  name: string;
+};
+
+/**
  * ErrorAnswer
  */
 export type ErrorAnswer = {
@@ -229,3 +259,65 @@ export type SignOutApiSignoutPostResponses = {
 
 export type SignOutApiSignoutPostResponse =
   SignOutApiSignoutPostResponses[keyof SignOutApiSignoutPostResponses];
+
+export type ListAssociationsApiAssociationsGetData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/api/associations";
+};
+
+export type ListAssociationsApiAssociationsGetErrors = {
+  /**
+   * Unauthorized
+   */
+  401: ErrorAnswer;
+};
+
+export type ListAssociationsApiAssociationsGetError =
+  ListAssociationsApiAssociationsGetErrors[keyof ListAssociationsApiAssociationsGetErrors];
+
+export type ListAssociationsApiAssociationsGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: AssociationsAnswer;
+};
+
+export type ListAssociationsApiAssociationsGetResponse =
+  ListAssociationsApiAssociationsGetResponses[keyof ListAssociationsApiAssociationsGetResponses];
+
+export type CreateAssociationApiAssociationsPostData = {
+  body: CreateAssociationInput;
+  path?: never;
+  query?: never;
+  url: "/api/associations";
+};
+
+export type CreateAssociationApiAssociationsPostErrors = {
+  /**
+   * Unauthorized
+   */
+  401: ErrorAnswer;
+  /**
+   * Conflict
+   */
+  409: ErrorAnswer;
+  /**
+   * Unprocessable Content
+   */
+  422: ErrorAnswer;
+};
+
+export type CreateAssociationApiAssociationsPostError =
+  CreateAssociationApiAssociationsPostErrors[keyof CreateAssociationApiAssociationsPostErrors];
+
+export type CreateAssociationApiAssociationsPostResponses = {
+  /**
+   * Successful Response
+   */
+  201: AssociationAnswer;
+};
+
+export type CreateAssociationApiAssociationsPostResponse =
+  CreateAssociationApiAssociationsPostResponses[keyof CreateAssociationApiAssociationsPostResponses];

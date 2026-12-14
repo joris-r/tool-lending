@@ -14,5 +14,14 @@
   "signUpFailed": "Le compte ne peut pas être créé pour le moment. Réessayez plus tard.",
   "wrongCredentials": "Identifiant ou mot de passe incorrect.",
   "locked": "Trop de tentatives échouées. Réessayez dans quelques minutes.",
-  "signInFailed": "La connexion n'est pas possible pour le moment. Réessayez plus tard."
+  "signInFailed": "La connexion n'est pas possible pour le moment. Réessayez plus tard.",
+  "myAssociations": "Mes associations",
+  "associationName": "Nom de l'association",
+  "createAssociation": "Créer l'association",
+  "noAssociation": "Vous ne gérez encore aucune association.",
+  "signInNeeded": "Connectez-vous pour voir vos associations.",
+  "associationsUnavailable": "Vos associations ne peuvent pas être affichées pour le moment. Réessayez plus tard.",
+  "invalidName": "Le nom doit avoir de 1 à 100 caractères.",
+  "nameTaken": "Ce nom d'association est déjà pris.",
+  "createFailed": "L'association ne peut pas être créée pour le moment. Réessayez plus tard."
 }
