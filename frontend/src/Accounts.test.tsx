@@ -188,6 +188,9 @@ describe("Header", () => {
     expect(
       banner().queryByRole("button", { name: "Se déconnecter" }),
     ).toBeNull();
+    expect(
+      banner().queryByRole("link", { name: "Mes associations" }),
+    ).toBeNull();
   });
 
   // /ui/component-header/events/account/no-answer
@@ -212,15 +215,19 @@ describe("Header", () => {
   );
 
   // /ui/component-header/events/account/signed-in
+  // /ui/component-header/view/associations
   // /ui/component-header/view/login
   // /ui/component-header/view/sign-out
   // /operations/get-account/signed-in
-  test("signed in, it shows the login and Sign out", async () => {
+  test("signed in, it shows My associations, the login and Sign out", async () => {
     api({ "GET /api/account": signedInAs("alice") });
     await visit();
 
     expect(
       await banner().findByRole("button", { name: "Se déconnecter" }),
+    ).toBeInTheDocument();
+    expect(
+      banner().getByRole("link", { name: "Mes associations" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("banner")).toHaveTextContent("alice");
     expect(banner().queryByRole("link", { name: "Se connecter" })).toBeNull();
@@ -241,12 +248,14 @@ describe("Header", () => {
     });
     expectInOrder([
       banner().getByRole("link", { name: "Prêt d'outils" }),
+      banner().getByRole("link", { name: "Mes associations" }),
       banner().getByText("alice"),
       signOut,
       banner().getByRole("button", { name: "English" }),
     ]);
   });
 
+  // /ui/component-header/view/associations
   // /ui/component-header/view/sign-out
   // /ui/component-header/view/sign-in
   // /ui/component-header/view/sign-up
@@ -256,6 +265,9 @@ describe("Header", () => {
     await visit();
     expect(
       await banner().findByRole("button", { name: "Sign out" }),
+    ).toBeInTheDocument();
+    expect(
+      banner().getByRole("link", { name: "My associations" }),
     ).toBeInTheDocument();
     cleanup();
 
