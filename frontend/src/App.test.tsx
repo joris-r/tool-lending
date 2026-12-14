@@ -152,6 +152,26 @@ test("the language switch shows the Home page in English, then in French", async
   expect(screen.getByRole("button", { name: "English" })).toBeInTheDocument();
 });
 
+// /ui/page-home/events/greet
+// /ui/component-header/events/language-switch/chosen
+test("after the language switch, the welcome text is empty until answered", async () => {
+  stubApi({
+    "GET /api/greeting": (request) =>
+      request.search.get("language") === "en"
+        ? never()
+        : greetingAnswered(request),
+    "GET /api/account": signedOut,
+  });
+  const user = userEvent.setup();
+  await visit();
+  await screen.findByText(ANSWERED.fr);
+
+  await user.click(screen.getByRole("button", { name: "English" }));
+
+  await screen.findByRole("button", { name: "Français" });
+  expect(screen.getByRole("main")).toHaveTextContent(/^$/);
+});
+
 // /operations/choose-language/chosen
 test("the chosen language stays for the next visit", async () => {
   apiAnswering();

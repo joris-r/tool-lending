@@ -168,19 +168,23 @@ describe("Header", () => {
   });
 
   // /ui/component-header/events/account/signed-out
+  // /ui/component-header/view/app-name
   // /ui/component-header/view/sign-in
   // /ui/component-header/view/sign-up
+  // /ui/component-header/view/language-switch
   // /operations/get-account/signed-out
   test("signed out, it links to Sign in and Sign up", async () => {
     api({});
     await visit();
 
-    expect(
-      await banner().findByRole("link", { name: "Se connecter" }),
-    ).toBeInTheDocument();
-    expect(
-      banner().getByRole("link", { name: "Créer un compte" }),
-    ).toBeInTheDocument();
+    const signIn = await banner().findByRole("link", { name: "Se connecter" });
+    const signUp = banner().getByRole("link", { name: "Créer un compte" });
+    expectInOrder([
+      banner().getByRole("link", { name: "Prêt d'outils" }),
+      signIn,
+      signUp,
+      banner().getByRole("button", { name: "English" }),
+    ]);
     expect(
       banner().queryByRole("button", { name: "Se déconnecter" }),
     ).toBeNull();
@@ -357,7 +361,32 @@ describe("Header", () => {
     expect(window.location.pathname).toBe("/signin");
   });
 
-  // @dev43:unsure
+  // /ui/component-header/events/sign-out/ended
+  // /ui/component-header/events/account
+  test("while the account is read again after Sign out, the account area is empty", async () => {
+    api({
+      "GET /api/account": accountAnswers(signedInAs("alice"), never),
+      "POST /api/signout": noContent,
+    });
+    const user = userEvent.setup();
+    await visit();
+
+    await user.click(
+      await banner().findByRole("button", { name: "Se déconnecter" }),
+    );
+
+    await waitFor(() =>
+      expect(
+        banner().queryByRole("button", { name: "Se déconnecter" }),
+      ).toBeNull(),
+    );
+    expect(screen.getByRole("banner")).not.toHaveTextContent("alice");
+    expect(banner().queryByRole("link", { name: "Se connecter" })).toBeNull();
+    expect(
+      banner().queryByRole("link", { name: "Créer un compte" }),
+    ).toBeNull();
+  });
+
   // /ui/component-header/events/account
   test("moving between pages keeps the account area, without reading it again", async () => {
     const requests = api({ "GET /api/account": signedInAs("alice") });
@@ -494,6 +523,9 @@ describe("Sign-up page", () => {
     ["abc", "x".repeat(8)],
     ["a".repeat(32), "x".repeat(256)],
     ["A.b_c-9", "correct horse"],
+    ["alice", "😀".repeat(8)],
+    ["alice", "😀".repeat(256)],
+    ["alice", "é".repeat(256)],
   ])(
     "the login %j with a valid password is submitted",
     async (login, password) => {
@@ -550,7 +582,7 @@ describe("Sign-up page", () => {
 
   // /ui/page-sign-up/events/form/invalid-password
   // /model/password/length
-  test.each(["", "seven77", "x".repeat(257)])(
+  test.each(["", "seven77", "x".repeat(257), "😀".repeat(4), "é".repeat(257)])(
     "the password %j is refused without a request",
     async (password) => {
       const requests = api({});

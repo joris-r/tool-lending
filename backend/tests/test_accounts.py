@@ -135,7 +135,8 @@ def test_sign_up_with_an_invalid_login_is_refused(
 
 # /model/password/length
 @pytest.mark.parametrize(
-    "password", ["a" * 8, "é" * 8, "é" * 200, "x" * 256, "  spaced  "]
+    "password",
+    ["a" * 8, "é" * 8, "é" * 200, "x" * 256, "  spaced  ", "😀" * 8, "😀" * 256],
 )
 def test_sign_up_with_a_valid_password(browser: Browser, password: str) -> None:
     assert sign_up(browser(), "alice", password).status_code == 201
@@ -144,7 +145,9 @@ def test_sign_up_with_a_valid_password(browser: Browser, password: str) -> None:
 
 # /model/password/length
 # /api/general/malformed
-@pytest.mark.parametrize("password", ["", "a" * 7, "é" * 4, "x" * 257])
+@pytest.mark.parametrize(
+    "password", ["", "a" * 7, "é" * 4, "x" * 257, "😀" * 4, "😀" * 257]
+)
 def test_sign_up_with_an_invalid_password_is_refused(
     browser: Browser, password: str
 ) -> None:
