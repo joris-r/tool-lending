@@ -149,7 +149,7 @@ afterEach(() => {
 
 describe("Header", () => {
   // /ui/component-header/account
-  // /ui/component-header/read
+  // /ui/component-header/arrive
   test("while the account is not answered, the account area is empty", async () => {
     api({ "GET /api/account": never });
     await visit();
@@ -312,7 +312,7 @@ describe("Header", () => {
   // /ui/component-header/sign-out:click
   // /ui/component-header/sign-out:ended
   // /ui/component-header/read
-  // /ui/component-header/data:signed-out
+  // /ui/component-header/read:signed-out
   test("Sign out runs Sign out, stays on the page, and reads the account again", async () => {
     const requests = api({
       "GET /api/account": accountAnswers(signedInAs("alice"), signedOut),
@@ -357,7 +357,8 @@ describe("Header", () => {
     expect(window.location.pathname).toBe("/signin");
   });
 
-  // /ui/component-header/kept
+  // @dev43:unsure
+  // /ui/component-header/arrive
   test("moving between pages keeps the account area, without reading it again", async () => {
     const requests = api({ "GET /api/account": signedInAs("alice") });
     const user = userEvent.setup();
@@ -459,7 +460,7 @@ describe("Sign-up page", () => {
   // /ui/page-sign-up/form:created
   // /ui/component-credentials-form/button:click
   // /ui/component-header/read
-  // /ui/component-header/data:signed-in
+  // /ui/component-header/read:signed-in
   test("a valid form runs Sign up, then opens the Home page", async () => {
     const requests = api({
       "GET /api/account": accountAnswers(signedOut, signedInAs("alice")),
@@ -666,7 +667,7 @@ describe("Sign-in page", () => {
   // /ui/page-sign-in/form:signed-in
   // /ui/component-credentials-form/button:click
   // /ui/component-header/read
-  // /ui/component-header/data:signed-in
+  // /ui/component-header/read:signed-in
   test("the form runs Sign in as typed, then opens the Home page", async () => {
     const requests = api({
       "GET /api/account": accountAnswers(signedOut, signedInAs("alice")),

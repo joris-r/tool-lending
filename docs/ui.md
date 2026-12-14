@@ -21,11 +21,14 @@ At `/`.
 Events:
 - [arrive] Runs /operations/get-greeting with:
   - `language`: the **display language** of `visitor`.
-- [language] After each /ui/component-header/language-switch:chosen,
+- [language] After /ui/component-header/language-switch:chosen:
   [welcome] empty; runs /operations/get-greeting with:
   - `language`: the **display language** of `visitor`.
 - [data:result] [welcome] shows its text.
 - [data:no-answer] [welcome] shows the unavailable message of
+  /contents/home-page.
+- [language:result] [welcome] shows its text.
+- [language:no-answer] [welcome] shows the unavailable message of
   /contents/home-page.
 
 ## Page Sign-up
@@ -44,9 +47,7 @@ At `/signup`.
 6. [other] Link `Se connecter` in French, `Sign in` in English.
 
 Events:
-- [form:submit] Runs /operations/sign-up with:
-  - `login`: the login the form submits;
-  - `password`: the password it submits.
+- [form:submit] Runs /operations/sign-up.
 - [form:invalid-login] [message] shows the rule of /model/login/form.
 - [form:invalid-password] [message] shows the rule of
   /model/password/length.
@@ -71,9 +72,7 @@ At `/signin`.
 6. [other] Link `Créer un compte` in French, `Sign up` in English.
 
 Events:
-- [form:submit] Runs /operations/sign-in with:
-  - `login`: the login the form submits;
-  - `password`: the password it submits.
+- [form:submit] Runs /operations/sign-in.
 - [form:unknown] [message] shows that the login or the password is
   wrong.
 - [form:locked] [message] shows that there were too many failed
@@ -89,29 +88,33 @@ Events:
 
 ## Component Header
 
+Kept across pages.
+
 1. [app-name] Link: the app name of /contents/home-page.
 2. [account] Account area; initially empty.
    1. [sign-in] Link `Se connecter` in French, `Sign in` in English.
    2. [sign-up] Link `Créer un compte` in French, `Sign up` in
       English.
-   3. [login] The login of the last [data:signed-in].
+   3. [login] The login of the last [data:signed-in] or
+      [read:signed-in].
    4. [sign-out] Button `Se déconnecter` in French, `Sign out` in
       English.
 3. [language-switch] Button for the language that is not the
    **display language**: `English` for `en`, `Français` for `fr`.
 
-- [kept] Moving between pages keeps what it shows.
-
 Events:
-- [read] Each time any of these happens, [account] empty; runs
-  /operations/get-account:
-  - the frontend loads;
+- [arrive] Runs /operations/get-account.
+- [read] [account] empty; runs /operations/get-account after any of:
   - /ui/page-sign-up/form:created;
   - /ui/page-sign-in/form:signed-in;
-  - any answer, or no answer, to the run of [sign-out:click].
+  - [sign-out:ended];
+  - [sign-out:no-answer].
 - [data:signed-in] [account] shows [login], then [sign-out].
 - [data:signed-out] [account] shows [sign-in], then [sign-up].
 - [data:no-answer] [account] shows [sign-in], then [sign-up].
+- [read:signed-in] [account] shows [login], then [sign-out].
+- [read:signed-out] [account] shows [sign-in], then [sign-up].
+- [read:no-answer] [account] shows [sign-in], then [sign-up].
 - [app-name:click] Goes to Page Home.
 - [sign-in:click] Goes to Page Sign-in.
 - [sign-up:click] Goes to Page Sign-up.
@@ -134,7 +137,6 @@ Given `label: string`, the text of its button.
 3. [button] Button: `label`.
 
 Events:
-- [button:click] Submits the form to the section holding it, with
-  the texts of [login] and [password].
-- [login:enter] As [button:click].
-- [password:enter] As [button:click].
+- [button:click] Raises submit with [login], [password].
+- [login:enter] Raises submit with [login], [password].
+- [password:enter] Raises submit with [login], [password].

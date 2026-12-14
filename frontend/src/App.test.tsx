@@ -125,7 +125,7 @@ describe("when the welcome text cannot be answered", () => {
 // /model/visitor/display-language
 // /ui/general/display-language
 // /ui/page-home/title
-// /ui/page-home/data:result
+// /ui/page-home/language:result
 // /ui/component-header/app-name
 // /ui/component-header/language-switch
 test("the language switch shows the Home page in English, then in French", async () => {
