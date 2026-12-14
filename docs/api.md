@@ -3,10 +3,10 @@
 ## General
 
 The frontend runs in the visitor's browser and calls the API on the
-server: JSON in answer. Each request runs its operation with
-`visitor` the visitor of its browser, and `now` the server's clock
-when the request arrives.
+server: JSON in answer.
 
+- `visitor`: the visitor of the request's browser.
+- `now`: the server's clock when the request arrives.
 - [framing] Every answer forbids browsers to show it inside a frame.
 - [nosniff] Every answer forbids browsers to read it as another type
   than the one it declares.
@@ -27,7 +27,6 @@ when the request arrives.
 
 `GET /api/account` runs /operations/get-account.
 
-Answers, by case:
 - [signed-in] 200 with `{"login": "<login>"}`.
 - [signed-out] 200 with `{"login": null}`.
 
@@ -36,7 +35,6 @@ Answers, by case:
 `POST /api/signup` with `{"login": "alice", "password": "correct
 horse"}` runs /operations/sign-up.
 
-Answers, by case:
 - [taken] 409, error `login-taken`.
 - [created] 201 with `{"login": "<login>"}`.
 
@@ -45,7 +43,6 @@ Answers, by case:
 `POST /api/signin` with `{"login": "alice", "password": "correct
 horse"}` runs /operations/sign-in.
 
-Answers, by case:
 - [unknown] 401, error `wrong-credentials`.
 - [locked] 429, error `locked`.
 - [lock] 401, error `wrong-credentials`.
@@ -56,5 +53,4 @@ Answers, by case:
 
 `POST /api/signout` with `{}` runs /operations/sign-out.
 
-Answers, by case:
 - [ended] 204.

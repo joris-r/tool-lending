@@ -53,11 +53,12 @@ afterEach(() => {
 // /operations/initial-state/new-visitor
 // /model/visitor/display-language
 // /ui/general/display-language
-// /ui/home-page/title
-// /ui/home-page/header
-// /ui/home-page/welcome
-// /ui/header/app-name
-// /ui/header/language-switch
+// /ui/page-home/title
+// /ui/page-home/header
+// /ui/page-home/arrive
+// /ui/page-home/data:result
+// /ui/component-header/app-name
+// /ui/component-header/language-switch
 test("a new visitor sees the Home page in French", async () => {
   const requests = apiAnswering();
   await visit();
@@ -72,7 +73,7 @@ test("a new visitor sees the Home page in French", async () => {
   expect(screen.getByRole("button", { name: "English" })).toBeInTheDocument();
 });
 
-// /ui/home-page/loading
+// /ui/page-home/welcome
 test("while the welcome text is not answered, nothing is in its place", async () => {
   stubApi({ "GET /api/greeting": never, "GET /api/account": signedOut });
   await visit();
@@ -83,7 +84,7 @@ test("while the welcome text is not answered, nothing is in its place", async ()
   expect(main).toHaveTextContent(/^$/);
 });
 
-// /ui/home-page/unavailable
+// /ui/page-home/data:no-answer
 describe("when the welcome text cannot be answered", () => {
   test.each([
     ["an error answer", 500],
@@ -117,14 +118,16 @@ describe("when the welcome text cannot be answered", () => {
   );
 });
 
-// /ui/header/switch
+// /ui/component-header/language-switch:click
+// /ui/component-header/language-switch:chosen
+// /ui/page-home/language
 // /operations/choose-language/chosen
 // /model/visitor/display-language
 // /ui/general/display-language
-// /ui/home-page/title
-// /ui/home-page/welcome
-// /ui/header/app-name
-// /ui/header/language-switch
+// /ui/page-home/title
+// /ui/page-home/data:result
+// /ui/component-header/app-name
+// /ui/component-header/language-switch
 test("the language switch shows the Home page in English, then in French", async () => {
   const requests = apiAnswering();
   const user = userEvent.setup();

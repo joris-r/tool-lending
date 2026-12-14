@@ -11,7 +11,7 @@ The state: everything the app stores.
 
 ## Language
 
-A language of the interface.
+A language the app's texts exist in.
 
 - A `string`.
 

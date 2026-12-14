@@ -148,7 +148,8 @@ afterEach(() => {
 });
 
 describe("Header", () => {
-  // /ui/header/loading
+  // /ui/component-header/account
+  // /ui/component-header/read
   test("while the account is not answered, the account area is empty", async () => {
     api({ "GET /api/account": never });
     await visit();
@@ -166,7 +167,9 @@ describe("Header", () => {
     ).toBeInTheDocument();
   });
 
-  // /ui/header/signed-out
+  // /ui/component-header/data:signed-out
+  // /ui/component-header/sign-in
+  // /ui/component-header/sign-up
   // /operations/get-account/signed-out
   test("signed out, it links to Sign in and Sign up", async () => {
     api({});
@@ -183,7 +186,7 @@ describe("Header", () => {
     ).toBeNull();
   });
 
-  // /ui/header/signed-out
+  // /ui/component-header/data:no-answer
   test.each([
     ["an error answer", () => json({}, 500)],
     ["a network failure", networkFailure],
@@ -204,7 +207,9 @@ describe("Header", () => {
     20_000,
   );
 
-  // /ui/header/signed-in
+  // /ui/component-header/data:signed-in
+  // /ui/component-header/login
+  // /ui/component-header/sign-out
   // /operations/get-account/signed-in
   test("signed in, it shows the login and Sign out", async () => {
     api({ "GET /api/account": signedInAs("alice") });
@@ -220,9 +225,9 @@ describe("Header", () => {
     ).toBeNull();
   });
 
-  // /ui/header/app-name
-  // /ui/header/signed-in
-  // /ui/header/language-switch
+  // /ui/component-header/app-name
+  // /ui/component-header/data:signed-in
+  // /ui/component-header/language-switch
   test("shows the app name, the account area, then the language switch", async () => {
     api({ "GET /api/account": signedInAs("alice") });
     await visit();
@@ -238,8 +243,9 @@ describe("Header", () => {
     ]);
   });
 
-  // /ui/header/signed-in
-  // /ui/header/signed-out
+  // /ui/component-header/sign-out
+  // /ui/component-header/sign-in
+  // /ui/component-header/sign-up
   test("in English", async () => {
     localStorage.setItem("language", "en");
     api({ "GET /api/account": signedInAs("alice") });
@@ -257,7 +263,7 @@ describe("Header", () => {
     expect(banner().getByRole("link", { name: "Sign up" })).toBeInTheDocument();
   });
 
-  // /ui/header/sign-in
+  // /ui/component-header/sign-in:click
   test("Sign in opens the Sign-in page", async () => {
     api({});
     const user = userEvent.setup();
@@ -273,7 +279,7 @@ describe("Header", () => {
     expect(window.location.pathname).toBe("/signin");
   });
 
-  // /ui/header/sign-up
+  // /ui/component-header/sign-up:click
   test("Sign up opens the Sign-up page", async () => {
     api({});
     const user = userEvent.setup();
@@ -289,7 +295,7 @@ describe("Header", () => {
     expect(window.location.pathname).toBe("/signup");
   });
 
-  // /ui/header/app-name
+  // /ui/component-header/app-name:click
   test("the app name opens the Home page", async () => {
     api({});
     const user = userEvent.setup();
@@ -303,8 +309,10 @@ describe("Header", () => {
     expect(window.location.pathname).toBe("/");
   });
 
-  // /ui/header/sign-out
-  // /ui/header/signed-out
+  // /ui/component-header/sign-out:click
+  // /ui/component-header/sign-out:ended
+  // /ui/component-header/read
+  // /ui/component-header/data:signed-out
   test("Sign out runs Sign out, stays on the page, and reads the account again", async () => {
     const requests = api({
       "GET /api/account": accountAnswers(signedInAs("alice"), signedOut),
@@ -327,7 +335,50 @@ describe("Header", () => {
     expect(window.location.pathname).toBe("/signin");
   });
 
-  // /ui/header/switch
+  // /ui/component-header/sign-out:no-answer
+  // /ui/component-header/read
+  test("Sign out without an answer stays on the page, and reads the account again", async () => {
+    const requests = api({
+      "GET /api/account": accountAnswers(signedInAs("alice"), signedOut),
+      "POST /api/signout": networkFailure,
+    });
+    const user = userEvent.setup();
+    await visit("/signin");
+
+    await user.click(
+      await screen.findByRole("button", { name: "Se déconnecter" }),
+    );
+
+    expect(
+      await banner().findByRole("link", { name: "Se connecter" }),
+    ).toBeInTheDocument();
+    expect(posts(requests, "/api/signout")).toHaveLength(1);
+    expect(accountReads(requests)).toBeGreaterThanOrEqual(2);
+    expect(window.location.pathname).toBe("/signin");
+  });
+
+  // /ui/component-header/kept
+  test("moving between pages keeps the account area, without reading it again", async () => {
+    const requests = api({ "GET /api/account": signedInAs("alice") });
+    const user = userEvent.setup();
+    await visit("/signin");
+    await banner().findByRole("button", { name: "Se déconnecter" });
+
+    await user.click(main().getByRole("link", { name: "Créer un compte" }));
+    await screen.findByRole("heading", { level: 1, name: "Créer un compte" });
+    await user.click(banner().getByRole("link", { name: "Prêt d'outils" }));
+    await screen.findByText(ANSWERED.fr);
+
+    expect(window.location.pathname).toBe("/");
+    expect(screen.getByRole("banner")).toHaveTextContent("alice");
+    expect(
+      banner().getByRole("button", { name: "Se déconnecter" }),
+    ).toBeInTheDocument();
+    expect(accountReads(requests)).toBe(1);
+  });
+
+  // /ui/component-header/language-switch:click
+  // /ui/component-header/language-switch:chosen
   test("the language switch works on the Sign-in page", async () => {
     api({});
     const user = userEvent.setup();
@@ -344,15 +395,15 @@ describe("Header", () => {
 });
 
 describe("Sign-up page", () => {
-  // /ui/sign-up-page/title
-  // /ui/sign-up-page/header
-  // /ui/sign-up-page/heading
-  // /ui/sign-up-page/form
-  // /ui/sign-up-page/none
-  // /ui/sign-up-page/other
-  // /ui/credentials-form/login
-  // /ui/credentials-form/password
-  // /ui/credentials-form/button
+  // /ui/page-sign-up/title
+  // /ui/page-sign-up/header
+  // /ui/page-sign-up/heading
+  // /ui/page-sign-up/form
+  // /ui/page-sign-up/message
+  // /ui/page-sign-up/other
+  // /ui/component-credentials-form/login
+  // /ui/component-credentials-form/password
+  // /ui/component-credentials-form/button
   test("shows its form, in French", async () => {
     api({});
     await visit("/signup");
@@ -381,12 +432,12 @@ describe("Sign-up page", () => {
     ]);
   });
 
-  // /ui/sign-up-page/title
-  // /ui/sign-up-page/heading
-  // /ui/sign-up-page/form
-  // /ui/sign-up-page/other
-  // /ui/credentials-form/login
-  // /ui/credentials-form/password
+  // /ui/page-sign-up/title
+  // /ui/page-sign-up/heading
+  // /ui/page-sign-up/form
+  // /ui/page-sign-up/other
+  // /ui/component-credentials-form/login
+  // /ui/component-credentials-form/password
   test("shows its form, in English", async () => {
     localStorage.setItem("language", "en");
     api({});
@@ -404,9 +455,11 @@ describe("Sign-up page", () => {
     expect(main().getByRole("link", { name: "Sign in" })).toBeInTheDocument();
   });
 
-  // /ui/sign-up-page/submit
-  // /ui/credentials-form/submit
-  // /ui/header/signed-in
+  // /ui/page-sign-up/form:submit
+  // /ui/page-sign-up/form:created
+  // /ui/component-credentials-form/button:click
+  // /ui/component-header/read
+  // /ui/component-header/data:signed-in
   test("a valid form runs Sign up, then opens the Home page", async () => {
     const requests = api({
       "GET /api/account": accountAnswers(signedOut, signedInAs("alice")),
@@ -433,7 +486,7 @@ describe("Sign-up page", () => {
     expect(signUps[0]?.contentType).toMatch(/^application\/json/);
   });
 
-  // /ui/sign-up-page/submit
+  // /ui/page-sign-up/form:submit
   // /model/login/form
   // /model/password/length
   test.each([
@@ -462,7 +515,7 @@ describe("Sign-up page", () => {
     },
   );
 
-  // /ui/credentials-form/submit
+  // /ui/component-credentials-form/password:enter
   test("Enter in the password field submits the form", async () => {
     const requests = api({
       "POST /api/signup": () => json({ login: "alice" }, 201),
@@ -476,7 +529,7 @@ describe("Sign-up page", () => {
     await waitFor(() => expect(posts(requests, "/api/signup")).toHaveLength(1));
   });
 
-  // /ui/sign-up-page/invalid-login
+  // /ui/page-sign-up/form:invalid-login
   // /model/login/form
   test.each(["", "ab", "a".repeat(33), "andré", "a b", "alice@home"])(
     "the login %j is refused without a request",
@@ -494,7 +547,7 @@ describe("Sign-up page", () => {
     },
   );
 
-  // /ui/sign-up-page/invalid-password
+  // /ui/page-sign-up/form:invalid-password
   // /model/password/length
   test.each(["", "seven77", "x".repeat(257)])(
     "the password %j is refused without a request",
@@ -511,8 +564,8 @@ describe("Sign-up page", () => {
     },
   );
 
-  // /ui/sign-up-page/invalid-login
-  // /ui/sign-up-page/invalid-password
+  // /ui/page-sign-up/form:invalid-login
+  // /ui/page-sign-up/form:invalid-password
   test("the login message comes first, and differs from the password's", async () => {
     const loginMessage = await signUpMessage("ab", "correct horse");
     const passwordMessage = await signUpMessage("alice", "short");
@@ -522,8 +575,8 @@ describe("Sign-up page", () => {
     expect(bothMessage).toBe(loginMessage);
   });
 
-  // /ui/sign-up-page/taken
-  // /ui/sign-up-page/failed
+  // /ui/page-sign-up/form:taken
+  // /ui/page-sign-up/form:no-answer
   test("a taken login and a failure show different messages", async () => {
     const taken = await signUpMessage("alice", "correct horse", () =>
       json({ error: "login-taken" }, 409),
@@ -540,7 +593,7 @@ describe("Sign-up page", () => {
     }
   });
 
-  // /ui/sign-up-page/sign-in
+  // /ui/page-sign-up/other:click
   test("Sign in opens the Sign-in page", async () => {
     api({});
     const user = userEvent.setup();
@@ -556,12 +609,12 @@ describe("Sign-up page", () => {
 });
 
 describe("Sign-in page", () => {
-  // /ui/sign-in-page/title
-  // /ui/sign-in-page/header
-  // /ui/sign-in-page/heading
-  // /ui/sign-in-page/form
-  // /ui/sign-in-page/none
-  // /ui/sign-in-page/other
+  // /ui/page-sign-in/title
+  // /ui/page-sign-in/header
+  // /ui/page-sign-in/heading
+  // /ui/page-sign-in/form
+  // /ui/page-sign-in/message
+  // /ui/page-sign-in/other
   test("shows its form, in French", async () => {
     api({});
     await visit("/signin");
@@ -590,10 +643,10 @@ describe("Sign-in page", () => {
     ]);
   });
 
-  // /ui/sign-in-page/title
-  // /ui/sign-in-page/heading
-  // /ui/sign-in-page/form
-  // /ui/sign-in-page/other
+  // /ui/page-sign-in/title
+  // /ui/page-sign-in/heading
+  // /ui/page-sign-in/form
+  // /ui/page-sign-in/other
   test("shows its form, in English", async () => {
     localStorage.setItem("language", "en");
     api({});
@@ -609,9 +662,11 @@ describe("Sign-in page", () => {
     expect(main().getByRole("link", { name: "Sign up" })).toBeInTheDocument();
   });
 
-  // /ui/sign-in-page/submit
-  // /ui/credentials-form/submit
-  // /ui/header/signed-in
+  // /ui/page-sign-in/form:submit
+  // /ui/page-sign-in/form:signed-in
+  // /ui/component-credentials-form/button:click
+  // /ui/component-header/read
+  // /ui/component-header/data:signed-in
   test("the form runs Sign in as typed, then opens the Home page", async () => {
     const requests = api({
       "GET /api/account": accountAnswers(signedOut, signedInAs("alice")),
@@ -635,7 +690,7 @@ describe("Sign-in page", () => {
     expect(signIns[0]?.contentType).toMatch(/^application\/json/);
   });
 
-  // /ui/credentials-form/submit
+  // /ui/component-credentials-form/login:enter
   test("Enter in the login field submits the form", async () => {
     const requests = api({
       "POST /api/signin": () => json({ login: "alice" }),
@@ -653,9 +708,11 @@ describe("Sign-in page", () => {
     });
   });
 
-  // /ui/sign-in-page/wrong
-  // /ui/sign-in-page/locked
-  // /ui/sign-in-page/failed
+  // /ui/page-sign-in/form:unknown
+  // /ui/page-sign-in/form:lock
+  // /ui/page-sign-in/form:wrong
+  // /ui/page-sign-in/form:locked
+  // /ui/page-sign-in/form:no-answer
   test("wrong credentials, a lock and a failure show three different messages", async () => {
     const texts = [
       await signInMessage(() => json({ error: "wrong-credentials" }, 401)),
@@ -665,7 +722,7 @@ describe("Sign-in page", () => {
     expect(new Set(texts).size).toBe(3);
   });
 
-  // /ui/sign-in-page/failed
+  // /ui/page-sign-in/form:no-answer
   test.each([
     ["a network failure", networkFailure],
     ["a malformed refusal", () => json({ detail: [] }, 422)],
@@ -680,7 +737,7 @@ describe("Sign-in page", () => {
     expect(failed).not.toBe(locked);
   });
 
-  // /ui/sign-in-page/sign-up
+  // /ui/page-sign-in/other:click
   test("Sign up opens the Sign-up page", async () => {
     api({});
     const user = userEvent.setup();

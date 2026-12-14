@@ -2,138 +2,139 @@
 
 ## General
 
+- `visitor`: the visitor of this browser.
+- `now`: the server's clock, as /api/general gives it.
 - [display-language] Every page is in the **display language**, and
   its `html` element carries it in its `lang` attribute.
-- [frontend] `GET /`, `GET /signup` and `GET /signin` answer 200 with
-  the frontend, as HTML.
 - [navigation] Moving between pages does not reload the frontend.
 - [unknown-language] A language kept by the browser that is not a
   /model/language is read as no `language`.
 
-## Header
-
-At the top of every page.
-
-Shows, left to right:
-- [app-name] the app name of /contents/home-page, a link to the Home
-  page;
-- the account area, from /operations/get-account run when the
-  frontend loads and after each sign-up, sign-in and sign-out; by
-  state:
-  - [loading] waiting for the answer: nothing in its place;
-  - [signed-out] answered with no login, any other answer, or a
-    network failure: a link `Se connecter` in French, `Sign in` in
-    English, then a link `Créer un compte` in French, `Sign up` in
-    English;
-  - [signed-in] answered with a login: that login, then a button
-    `Se déconnecter` in French, `Sign out` in English;
-- [language-switch] the language switch: a button reading `English`
-  when the **display language** is `fr`, `Français` when it is `en`.
-
-Actions:
-- [sign-in] `Se connecter` clicked: opens the Sign-in page.
-- [sign-up] `Créer un compte` clicked: opens the Sign-up page.
-- [sign-out] `Se déconnecter` clicked: runs /operations/sign-out; the
-  page stays open.
-- [switch] The language switch clicked: runs
-  /operations/choose-language with the other language; the page then
-  shows in it, without reloading.
-
-## Home page
+## Page Home
 
 At `/`.
 
-Shows:
-- [title] as its document title, the app name of /contents/home-page;
+1. [title] Document title: the app name of /contents/home-page.
+2. [header] Component Header.
+3. [welcome] The welcome text; initially empty.
 
-then, top to bottom:
-- [header] the Header;
-- the welcome text, from /operations/get-greeting run with the
-  **display language** when the page opens and when the
-  **display language** changes; by state:
-  - [loading] waiting for the answer: nothing in its place;
-  - [welcome] answered 200: its text;
-  - [unavailable] any other answer, a network failure, or no answer
-    within a delay left free: the unavailable message of
-    /contents/home-page.
+Events:
+- [arrive] Runs /operations/get-greeting with:
+  - `language`: the **display language** of `visitor`.
+- [language] After each /ui/component-header/language-switch:chosen,
+  [welcome] empty; runs /operations/get-greeting with:
+  - `language`: the **display language** of `visitor`.
+- [data:result] [welcome] shows its text.
+- [data:no-answer] [welcome] shows the unavailable message of
+  /contents/home-page.
 
-## Sign-up page
+## Page Sign-up
 
 At `/signup`.
 
-Shows:
-- [title] as its document title, `Créer un compte` in French,
-  `Sign up` in English;
+1. [title] Document title: `Créer un compte` in French, `Sign up` in
+   English.
+2. [header] Component Header.
+3. [heading] Heading `Créer un compte` in French, `Sign up` in
+   English.
+4. [form] Component Credentials form, given `label`: `Créer le
+   compte` in French, `Create account` in English.
+5. [message] Message; initially hidden; free while a run of
+   [form:submit] waits for its answer.
+6. [other] Link `Se connecter` in French, `Sign in` in English.
 
-then, top to bottom:
-- [header] the Header;
-- [heading] `Créer un compte` in French, `Sign up` in English;
-- [form] the Credentials form, its button reading `Créer le compte`
-  in French, `Create account` in English;
-- the message, by state:
-  - [none] page opened: nothing;
-  - [invalid-login] submitted with a login that is not a
-    /model/login: a message giving the rule of /model/login/form;
-  - [invalid-password] submitted with a valid login and a password
-    that is not a /model/password: a message giving the rule of
-    /model/password/length;
-  - [taken] answered with error `login-taken`: a message that the
-    login is taken;
-  - [failed] any other refusal, or a network failure: a message that
-    the account cannot be created for now;
-  - while a submission waits for its answer: left free;
-- [other] a link `Se connecter` in French, `Sign in` in English.
+Events:
+- [form:submit] Runs /operations/sign-up with:
+  - `login`: the login the form submits;
+  - `password`: the password it submits.
+- [form:invalid-login] [message] shows the rule of /model/login/form.
+- [form:invalid-password] [message] shows the rule of
+  /model/password/length.
+- [form:taken] [message] shows that the login is taken.
+- [form:created] Goes to Page Home.
+- [form:no-answer] [message] shows that the account cannot be
+  created for now.
+- [other:click] Goes to Page Sign-in.
 
-Actions:
-- [submit] The form submitted with a valid login and password: runs
-  /operations/sign-up with them; once it answers 201, the Home page
-  opens.
-- [sign-in] `Se connecter` clicked: opens the Sign-in page.
-
-## Sign-in page
+## Page Sign-in
 
 At `/signin`.
 
-Shows:
-- [title] as its document title, `Se connecter` in French, `Sign in`
-  in English;
+1. [title] Document title: `Se connecter` in French, `Sign in` in
+   English.
+2. [header] Component Header.
+3. [heading] Heading `Se connecter` in French, `Sign in` in English.
+4. [form] Component Credentials form, given `label`: `Se connecter`
+   in French, `Sign in` in English.
+5. [message] Message; initially hidden; free while a run of
+   [form:submit] waits for its answer.
+6. [other] Link `Créer un compte` in French, `Sign up` in English.
 
-then, top to bottom:
-- [header] the Header;
-- [heading] `Se connecter` in French, `Sign in` in English;
-- [form] the Credentials form, its button reading `Se connecter` in
-  French, `Sign in` in English;
-- the message, by state:
-  - [none] page opened: nothing;
-  - [wrong] answered with error `wrong-credentials`: a message that
-    the login or the password is wrong;
-  - [locked] answered with error `locked`: a message that there were
-    too many failed attempts, to try again later;
-  - [failed] any other refusal, or a network failure: a message that
-    signing in is not possible for now;
-  - while a submission waits for its answer: left free;
-- [other] a link `Créer un compte` in French, `Sign up` in English.
+Events:
+- [form:submit] Runs /operations/sign-in with:
+  - `login`: the login the form submits;
+  - `password`: the password it submits.
+- [form:unknown] [message] shows that the login or the password is
+  wrong.
+- [form:locked] [message] shows that there were too many failed
+  attempts, to try again later.
+- [form:lock] [message] shows that the login or the password is
+  wrong.
+- [form:wrong] [message] shows that the login or the password is
+  wrong.
+- [form:signed-in] Goes to Page Home.
+- [form:no-answer] [message] shows that signing in is not possible
+  for now.
+- [other:click] Goes to Page Sign-up.
 
-Actions:
-- [submit] The form submitted: runs /operations/sign-in with the
-  login and the password; once it answers 200, the Home page opens.
-- [sign-up] `Créer un compte` clicked: opens the Sign-up page.
+## Component Header
 
-## Choose language
+1. [app-name] Link: the app name of /contents/home-page.
+2. [account] Account area; initially empty.
+   1. [sign-in] Link `Se connecter` in French, `Sign in` in English.
+   2. [sign-up] Link `Créer un compte` in French, `Sign up` in
+      English.
+   3. [login] The login of the last [data:signed-in].
+   4. [sign-out] Button `Se déconnecter` in French, `Sign out` in
+      English.
+3. [language-switch] Button for the language that is not the
+   **display language**: `English` for `en`, `Français` for `fr`.
 
-/operations/choose-language runs in the browser, without a request,
-with `visitor` the visitor of that browser.
+- [kept] Moving between pages keeps what it shows.
 
-## Credentials form
+Events:
+- [read] Each time any of these happens, [account] empty; runs
+  /operations/get-account:
+  - the frontend loads;
+  - /ui/page-sign-up/form:created;
+  - /ui/page-sign-in/form:signed-in;
+  - any answer, or no answer, to the run of [sign-out:click].
+- [data:signed-in] [account] shows [login], then [sign-out].
+- [data:signed-out] [account] shows [sign-in], then [sign-up].
+- [data:no-answer] [account] shows [sign-in], then [sign-up].
+- [app-name:click] Goes to Page Home.
+- [sign-in:click] Goes to Page Sign-in.
+- [sign-up:click] Goes to Page Sign-up.
+- [sign-out:click] Runs /operations/sign-out.
+- [sign-out:ended] The page stays open.
+- [sign-out:no-answer] The page stays open.
+- [language-switch:click] Runs /operations/choose-language with:
+  - `language`: the language [language-switch] is for.
+- [language-switch:chosen] The page shows in the **display
+  language**, without reloading.
 
-Shows, top to bottom:
-- [login] a text field labelled `Identifiant` in French, `Login` in
-  English, empty when the page opens;
-- [password] a password field, labelled
-  `Mot de passe` in French, `Password` in English, empty when the
-  page opens;
-- [button] the button its page names.
+## Component Credentials form
 
-Actions:
-- [submit] The button clicked, or Enter in a field: submits the form
-  to its page, with the two fields' texts.
+Given `label: string`, the text of its button.
+
+1. [login] Text field labelled `Identifiant` in French, `Login` in
+   English; initially empty.
+2. [password] Password field labelled `Mot de passe` in French,
+   `Password` in English; initially empty.
+3. [button] Button: `label`.
+
+Events:
+- [button:click] Submits the form to the section holding it, with
+  the texts of [login] and [password].
+- [login:enter] As [button:click].
+- [password:enter] As [button:click].

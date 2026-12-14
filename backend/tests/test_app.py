@@ -14,7 +14,9 @@ ANSWERS = [
 ]
 
 
-# /ui/general/frontend
+# /ui/page-home
+# /ui/page-sign-up
+# /ui/page-sign-in
 @pytest.mark.parametrize("path", ["/", "/signup", "/signin"])
 def test_show_app(client: TestClient, path: str) -> None:
     answer = client.get(path)

@@ -8,7 +8,7 @@
 - [model.md](model.md): what is stored, sets the vocabulary.
 - [operations.md](operations.md): what each action does to it.
 - [api.md](api.md): the HTTP interface the frontend calls.
-- [ui.md](ui.md): the pages and their actions.
+- [ui.md](ui.md): the pages, their components, and their events.
 - [contents.md](contents.md): the authored texts, in French and
   English.
 - [scenarios.md](scenarios.md): typical use.
