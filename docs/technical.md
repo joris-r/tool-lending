@@ -18,8 +18,8 @@
 - The frontend is a single-page application; it calls the backend's
   JSON API under `/api/`, and the backend serves its build for every
   other path.
-- The operations run on the backend, except
-  /users/operations/choose-language, which runs in the frontend.
+- The operations run on the backend.
+- /users/operations/choose-language runs on the frontend.
 - `backend/` (package `backend/src/tool_lending/`, tests in
   `backend/tests/`), `frontend/` (sources in `frontend/src/`, texts in
   `frontend/src/locales/`), `e2e/` for the browser tests.
