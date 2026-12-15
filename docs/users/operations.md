@@ -35,8 +35,10 @@ Inputs:
 - `now: time`
 
 Cases:
-- [started] Effect: a new session `<session>` of `account` is stored,
-  started at `now`, and `visitor`'s `session` is `<session>`.
+- [started] Effect:
+  - a new session `<session>` of `account` is stored, started at
+    `now`, and `visitor`'s `session` is `<session>`;
+  - every session not **active** at `now` is no longer stored.
 
 ## Sign up
 
