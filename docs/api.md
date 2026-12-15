@@ -16,6 +16,8 @@ server: JSON in answer.
 - [malformed] Any other request to the API with an input missing or
   not of its type: refused, 422; no operation runs.
 - [refused] An answer naming an error reads `{"error": "<error>"}`.
+- [session-cookie] The browser keeps its session in a cookie,
+  `HttpOnly`, `Secure` and `SameSite=Strict`.
 
 ## Get greeting
 

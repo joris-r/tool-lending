@@ -23,6 +23,8 @@ Nothing To Report
 
 - Threat model: the CI supply chain (actions and packages run in
   CI).
+- `./check` reports the slowest tests of each suite (pytest
+  `--durations`).
 
 ## Dependencies
 

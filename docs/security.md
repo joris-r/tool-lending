@@ -35,11 +35,11 @@
 - [injection] An anonymous client gets its input rendered as markup
   in a page.
   - Mitigated: React's escaping, no raw HTML.
-    - /technical/stack
+    - /technical/conventions/escaping
 - [dependency] A known vulnerability in a dependency is exploited
   through the HTTP interface.
   - Mitigated: dependency audit before every commit.
-    - /technical/test-and-quality-policy
+    - /technical/tests/checks
 - [flood] An anonymous client floods the server with requests.
   - Accepted: the server's availability, password hashing included,
     left to the host's reverse proxy.
@@ -47,13 +47,14 @@
   acts as their account.
   - Mitigated: an unguessable token, in a cookie that scripts cannot
     read and that travels only over HTTPS.
-    - /technical/stack/session-cookie
+    - /technical/conventions/session-token
+    - /api/general/session-cookie
 - [cross-site] A foreign page has a visitor's browser sign up, sign
   in, sign out or create an association, or reads the login it is
   signed in as or its associations.
   - Mitigated: the session cookie is not sent from other sites, and
     the API takes only JSON bodies.
-    - /technical/stack/session-cookie
+    - /api/general/session-cookie
     - /api/general/json
 - [password-guessing] An anonymous client guesses the password of an
   account by trying many.
@@ -93,7 +94,7 @@
   sessions.
   - Mitigated: passwords and session tokens are stored only as
     hashes.
-    - /technical/stack/password-hash
-    - /technical/stack/session-cookie
+    - /technical/conventions/password-hash
+    - /technical/conventions/session-token
   - Accepted: the logins, the associations and their managers, and
     offline guesses at weak passwords.

@@ -1,8 +1,8 @@
 # Tool lending documentation
 
 - [overview.md](overview.md): what the app is for.
-- [technical.md](technical.md): stack, conventions, test and quality
-  policy.
+- [technical.md](technical.md): stack, architecture, conventions,
+  tests.
 - [security.md](security.md): what is defended, from whom.
 - [_design/](_design/): mockups of the look, checked by eye.
 - [model.md](model.md): what is stored, sets the vocabulary.
