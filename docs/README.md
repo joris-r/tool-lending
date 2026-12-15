@@ -12,3 +12,6 @@
 - [contents.md](contents.md): the authored texts, in French and
   English.
 - [scenarios.md](scenarios.md): typical use.
+
+Domains:
+- [users/](users/README.md): visitors, accounts and sessions.

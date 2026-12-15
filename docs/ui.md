@@ -8,7 +8,7 @@
   its `html` element carries it in its `lang` attribute.
 - [navigation] Moving between pages does not reload the frontend.
 - [unknown-language] A language kept by the browser that is not a
-  /model/language is read as no `language`.
+  /users/model/language is read as no `language`.
 
 ## Page Home
 
@@ -58,13 +58,13 @@ At `/signup`.
 ### Events
 
 - [form] On submit from ./view/form:
-  - runs /operations/sign-up
+  - runs /users/operations/sign-up
 
   Outcomes:
   - [invalid-login]
-    - ./view/message shows the rule of /model/login/form
+    - ./view/message shows the rule of /users/model/login/form
   - [invalid-password]
-    - ./view/message shows the rule of /model/password/length
+    - ./view/message shows the rule of /users/model/password/length
   - [taken]
     - ./view/message shows that the login is taken
   - [created]
@@ -94,7 +94,7 @@ At `/signin`.
 ### Events
 
 - [form] On submit from ./view/form:
-  - runs /operations/sign-in
+  - runs /users/operations/sign-in
 
   Outcomes:
   - [unknown]
@@ -217,7 +217,7 @@ Kept across pages.
 
   Does:
   - ./view/account empty
-  - runs /operations/get-account
+  - runs /users/operations/get-account
 
   Outcomes:
   - [signed-in]
@@ -241,7 +241,7 @@ Kept across pages.
   - goes to Page My associations
 
 - [sign-out] On click on ./view/sign-out:
-  - runs /operations/sign-out
+  - runs /users/operations/sign-out
 
   Outcomes:
   - [ended]
@@ -250,8 +250,8 @@ Kept across pages.
     - the page stays open
 
 - [language-switch] On click on ./view/language-switch:
-  - runs /operations/choose-language with `language` from the language
-    ./view/language-switch is for
+  - runs /users/operations/choose-language with `language` from the
+    language ./view/language-switch is for
 
   Outcomes:
   - [chosen]

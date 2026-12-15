@@ -59,9 +59,9 @@
   account by trying many.
   - Mitigated: 10 failures in a row lock the account's sign-in for 15
     minutes.
-    - /operations/sign-in/lock
-    - /operations/sign-in/wrong
-    - /operations/sign-in/locked
+    - /users/operations/sign-in/lock
+    - /users/operations/sign-in/wrong
+    - /users/operations/sign-in/locked
   - Accepted: anyone can lock an account's sign-in, 15 minutes at a
     time; a few common passwords tried on many logins.
 - [enumeration] An anonymous client learns whether a login exists.

@@ -25,7 +25,7 @@ server: JSON in answer.
 
 ## Get account
 
-`GET /api/account` runs /operations/get-account.
+`GET /api/account` runs /users/operations/get-account.
 
 - [signed-in] 200 with `{"login": "<login>"}`.
 - [signed-out] 200 with `{"login": null}`.
@@ -33,7 +33,7 @@ server: JSON in answer.
 ## Sign up
 
 `POST /api/signup` with `{"login": "alice", "password": "correct
-horse"}` runs /operations/sign-up.
+horse"}` runs /users/operations/sign-up.
 
 - [taken] 409, error `login-taken`.
 - [created] 201 with `{"login": "<login>"}`.
@@ -41,7 +41,7 @@ horse"}` runs /operations/sign-up.
 ## Sign in
 
 `POST /api/signin` with `{"login": "alice", "password": "correct
-horse"}` runs /operations/sign-in.
+horse"}` runs /users/operations/sign-in.
 
 - [unknown] 401, error `wrong-credentials`.
 - [locked] 429, error `locked`.
@@ -51,7 +51,7 @@ horse"}` runs /operations/sign-in.
 
 ## Sign out
 
-`POST /api/signout` with `{}` runs /operations/sign-out.
+`POST /api/signout` with `{}` runs /users/operations/sign-out.
 
 - [ended] 204.
 
