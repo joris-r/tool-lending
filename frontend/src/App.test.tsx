@@ -50,8 +50,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-// /operations/initial-state/new-visitor
-// /model/visitor/display-language
+// /users/operations/initial-state/new-visitor
+// /users/model/visitor/display-language
 // /ui/general/display-language
 // /ui/page-home/view/title
 // /ui/page-home/view/header
@@ -121,8 +121,8 @@ describe("when the welcome text cannot be answered", () => {
 // /ui/component-header/events/language-switch
 // /ui/component-header/events/language-switch/chosen
 // /ui/page-home/events/greet
-// /operations/choose-language/chosen
-// /model/visitor/display-language
+// /users/operations/choose-language/chosen
+// /users/model/visitor/display-language
 // /ui/general/display-language
 // /ui/page-home/view/title
 // /ui/page-home/events/greet/result
@@ -172,7 +172,7 @@ test("after the language switch, the welcome text is empty until answered", asyn
   expect(screen.getByRole("main")).toHaveTextContent(/^$/);
 });
 
-// /operations/choose-language/chosen
+// /users/operations/choose-language/chosen
 test("the chosen language stays for the next visit", async () => {
   apiAnswering();
   const user = userEvent.setup();

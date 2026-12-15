@@ -18,7 +18,7 @@ def test_greeting_in_each_language(
     assert answer.json() == {"text": text}
 
 
-# /model/language/languages
+# /users/model/language/languages
 # /api/general/malformed
 @pytest.mark.parametrize("language", ["de", "FR", "", "fr-CA"])
 def test_greeting_in_another_language_is_refused(

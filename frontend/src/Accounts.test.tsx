@@ -172,7 +172,7 @@ describe("Header", () => {
   // /ui/component-header/view/sign-in
   // /ui/component-header/view/sign-up
   // /ui/component-header/view/language-switch
-  // /operations/get-account/signed-out
+  // /users/operations/get-account/signed-out
   test("signed out, it links to Sign in and Sign up", async () => {
     api({});
     await visit();
@@ -218,7 +218,7 @@ describe("Header", () => {
   // /ui/component-header/view/associations
   // /ui/component-header/view/login
   // /ui/component-header/view/sign-out
-  // /operations/get-account/signed-in
+  // /users/operations/get-account/signed-in
   test("signed in, it shows My associations, the login and Sign out", async () => {
     api({ "GET /api/account": signedInAs("alice") });
     await visit();
@@ -529,8 +529,8 @@ describe("Sign-up page", () => {
   });
 
   // /ui/page-sign-up/events/form
-  // /model/login/form
-  // /model/password/length
+  // /users/model/login/form
+  // /users/model/password/length
   test.each([
     ["abc", "x".repeat(8)],
     ["a".repeat(32), "x".repeat(256)],
@@ -575,7 +575,7 @@ describe("Sign-up page", () => {
   });
 
   // /ui/page-sign-up/events/form/invalid-login
-  // /model/login/form
+  // /users/model/login/form
   test.each(["", "ab", "a".repeat(33), "andré", "a b", "alice@home"])(
     "the login %j is refused without a request",
     async (login) => {
@@ -593,7 +593,7 @@ describe("Sign-up page", () => {
   );
 
   // /ui/page-sign-up/events/form/invalid-password
-  // /model/password/length
+  // /users/model/password/length
   test.each(["", "seven77", "x".repeat(257), "😀".repeat(4), "é".repeat(257)])(
     "the password %j is refused without a request",
     async (password) => {
