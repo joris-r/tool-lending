@@ -12,7 +12,12 @@
 
 ## Maintenance
 
-- Purge expired sessions from the database.
+Nothing To Report
+
+## Performance
+
+- Index the start of the sessions, which the purge at each sign-in
+  scans.
 
 ## Tooling
 

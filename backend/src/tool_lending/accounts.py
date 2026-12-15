@@ -93,9 +93,15 @@ def accounts_router(engine: Engine, now: Callable[[], datetime]) -> APIRouter:
 
     def start_session(session: Session, account: Account, response: Response) -> None:
         token = secrets.token_urlsafe(32)
+        started = utc_now()
+        session.execute(
+            delete(SignInSession).where(
+                SignInSession.started <= started - SESSION_LIFETIME
+            )
+        )
         session.add(
             SignInSession(
-                token_hash=token_hash(token), account_id=account.id, started=utc_now()
+                token_hash=token_hash(token), account_id=account.id, started=started
             )
         )
         response.set_cookie(
