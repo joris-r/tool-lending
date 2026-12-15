@@ -547,3 +547,30 @@ def test_attempts_while_locked_are_not_failures(browser: Browser, clock: Clock) 
     clock.advance(timedelta(minutes=15))
     fail(client, "alice", 5)
     assert sign_in(client, "alice").status_code == 200
+
+
+def cookie_attributes(response: Any) -> list[set[str]]:
+    """The attributes of each cookie the response sets, in lower case."""
+    return [
+        {attribute.strip().lower() for attribute in header.split(";")[1:]}
+        for header in response.headers.get_list("set-cookie")
+    ]
+
+
+# /api/general/session-cookie
+@pytest.mark.parametrize("start", ["sign-up", "sign-in"])
+def test_the_session_cookie_is_http_only_secure_and_same_site_strict(
+    browser: Browser, start: str
+) -> None:
+    client = browser()
+    if start == "sign-up":
+        response = sign_up(client, "alice")
+        assert response.status_code == 201
+    else:
+        stored(browser, "alice")
+        response = sign_in(client, "alice")
+        assert response.status_code == 200
+    assert any(
+        {"httponly", "secure", "samesite=strict"} <= attributes
+        for attributes in cookie_attributes(response)
+    )
