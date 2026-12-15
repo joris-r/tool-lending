@@ -1,5 +1,6 @@
 import json
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
 
@@ -572,5 +573,29 @@ def test_the_session_cookie_is_http_only_secure_and_same_site_strict(
         assert response.status_code == 200
     assert any(
         {"httponly", "secure", "samesite=strict"} <= attributes
+        for attributes in cookie_attributes(response)
+    )
+
+
+def clears(attributes: set[str]) -> bool:
+    """Whether a cookie with these attributes is removed at once."""
+    if "max-age=0" in attributes:
+        return True
+    return any(
+        parsedate_to_datetime(attribute.removeprefix("expires=")) <= datetime.now(UTC)
+        for attribute in attributes
+        if attribute.startswith("expires=")
+    )
+
+
+# /api/general/session-cookie
+def test_sign_out_clears_the_session_cookie_http_only_secure_and_same_site_strict(
+    client: TestClient,
+) -> None:
+    assert sign_up(client, "alice").status_code == 201
+    response = sign_out(client)
+    assert response.status_code == 204
+    assert any(
+        {"httponly", "secure", "samesite=strict"} <= attributes and clears(attributes)
         for attributes in cookie_attributes(response)
     )
