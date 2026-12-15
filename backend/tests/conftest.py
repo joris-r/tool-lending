@@ -1,4 +1,5 @@
 import os
+import sqlite3
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -50,16 +51,27 @@ def clock() -> Clock:
 
 
 @pytest.fixture
-def app(tmp_path: Path, clock: Clock) -> FastAPI:
+def database_path(tmp_path: Path) -> Path:
+    return tmp_path / "test.db"
+
+
+def stored_sessions(database_path: Path) -> int:
+    """The number of sessions stored in the database."""
+    with sqlite3.connect(database_path) as connection:
+        (count,) = connection.execute("SELECT COUNT(*) FROM session").fetchone()
+    assert isinstance(count, int)
+    return count
+
+
+@pytest.fixture
+def app(tmp_path: Path, clock: Clock, database_path: Path) -> FastAPI:
     """A fresh installation, in its initial state."""
     frontend = tmp_path / "frontend"
     frontend.mkdir()
     (frontend / "index.html").write_text(INDEX_HTML, encoding="utf-8")
     (frontend / "assets").mkdir()
     (frontend / ASSET_PATH).write_text("export {};\n", encoding="utf-8")
-    return create_app(
-        database_path=tmp_path / "test.db", frontend_dir=frontend, now=clock
-    )
+    return create_app(database_path=database_path, frontend_dir=frontend, now=clock)
 
 
 @pytest.fixture

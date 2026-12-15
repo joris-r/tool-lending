@@ -1,11 +1,12 @@
 import json
 from datetime import timedelta
+from pathlib import Path
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 
-from .conftest import Browser, Clock
+from .conftest import Browser, Clock, stored_sessions
 
 PASSWORD = "correct horse"
 WRONG = "wrong horse"
@@ -445,6 +446,31 @@ def test_a_session_lasts_30_days(browser: Browser, clock: Clock, start: str) -> 
     # The account itself remains.
     assert sign_in(client, "alice").status_code == 200
     assert signed_in_login(client) == "alice"
+
+
+# /users/operations/start-session/started
+# /users/model/session/active
+@pytest.mark.parametrize("start", ["sign-up", "sign-in"])
+def test_a_new_session_purges_the_sessions_no_longer_active(
+    browser: Browser, clock: Clock, database_path: Path, start: str
+) -> None:
+    stored(browser, "alice")
+    clock.advance(timedelta(seconds=1))
+    bob = browser()
+    assert sign_up(bob, "bob").status_code == 201
+    assert stored_sessions(database_path) == 2
+
+    # Alice's session is 30 days old, no longer active; Bob's is not.
+    clock.advance(timedelta(days=30) - timedelta(seconds=1))
+    client = browser()
+    if start == "sign-up":
+        assert sign_up(client, "carol").status_code == 201
+    else:
+        assert sign_in(client, "alice").status_code == 200
+
+    assert stored_sessions(database_path) == 2
+    assert signed_in_login(bob) == "bob"
+    assert signed_in_login(client) == ("carol" if start == "sign-up" else "alice")
 
 
 # /users/model/session/active
