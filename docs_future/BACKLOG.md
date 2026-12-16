@@ -5,14 +5,14 @@
 - Managers rename their association.
 - Managers delete their association.
 - Managers manage the managers of their association.
-- Managers register the members of their association.
+- Managers edit and remove the members of their association.
 - Managers add tools to the catalogue (name, category, condition).
 - Anyone browses the catalogue.
 - Demo mode with sample data and a "reset demo" button.
 
 ## Maintenance
 
-Nothing To Report
+- List the page texts of the associations pages in contents.md.
 
 ## Performance
 
