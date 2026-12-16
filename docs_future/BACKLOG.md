@@ -13,8 +13,6 @@
 ## Maintenance
 
 - List the page texts of the associations pages in contents.md.
-- State in technical.md that the backend runs in a single process,
-  which the lock of the read-then-write operations relies on.
 
 ## Performance
 

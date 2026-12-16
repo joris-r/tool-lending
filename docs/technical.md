@@ -19,6 +19,8 @@
   JSON API under `/api/`, and the backend serves its build for every
   other path.
 - The operations run on the backend.
+- [!single-process] The backend runs in a single process; the
+  operations that read then write rely on it to run one at a time.
 - /users/operations/choose-language runs on the frontend.
 - `backend/` (package `backend/src/tool_lending/`, tests in
   `backend/tests/`), `frontend/` (sources in `frontend/src/`, texts in
