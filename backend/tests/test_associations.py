@@ -20,7 +20,7 @@ def listed(client: TestClient) -> list[str]:
     assert set(body) == {"associations"}
     names: list[str] = []
     for association in body["associations"]:
-        assert set(association) == {"name"}
+        assert set(association) == {"name", "slug"}
         names.append(association["name"])
     return names
 
@@ -98,6 +98,7 @@ def test_the_list_holds_only_the_associations_the_account_manages(
 
 # /operations/list-associations/result
 # /api/list-associations/result
+# /model/state/alphabetical
 def test_the_list_is_in_alphabetical_order_ignoring_case_and_accents(
     browser: Browser,
 ) -> None:
@@ -140,7 +141,7 @@ def test_create_an_association(browser: Browser) -> None:
 
     answer = create(alice, "Outils partagés")
     assert answer.status_code == 201
-    assert answer.json() == {"name": "Outils partagés"}
+    assert answer.json() == {"name": "Outils partagés", "slug": "outils-partages"}
 
     assert listed(alice) == ["Outils partagés"]
     # Its only manager is the account that created it.
@@ -165,7 +166,7 @@ def test_the_name_is_trimmed_of_unicode_whitespace(
     alice = signed_up(browser, "alice")
     answer = create(alice, given)
     assert answer.status_code == 201
-    assert answer.json() == {"name": stored}
+    assert answer.json()["name"] == stored
     assert listed(alice) == [stored]
 
 
@@ -186,7 +187,7 @@ def test_create_with_a_valid_name(browser: Browser, name: str) -> None:
     alice = signed_up(browser, "alice")
     answer = create(alice, name)
     assert answer.status_code == 201
-    assert answer.json() == {"name": name.strip()}
+    assert answer.json()["name"] == name.strip()
 
 
 # /operations/create-association/invalid-name

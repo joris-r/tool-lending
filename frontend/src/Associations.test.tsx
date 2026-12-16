@@ -105,10 +105,15 @@ function inTurn(...answers: Handler[]): Handler {
   };
 }
 
+/** A slug of the valid form for each name; the page only passes it on. */
+function slugOf(name: string): string {
+  return `slug-${name.length}-${name.charCodeAt(0)}`;
+}
+
 const names =
   (...list: string[]): Handler =>
   () =>
-    json({ associations: list.map((name) => ({ name })) });
+    json({ associations: list.map((name) => ({ name, slug: slugOf(name) })) });
 
 const listSignedOut: Handler = () => json({ error: "signed-out" }, 401);
 
@@ -280,6 +285,12 @@ describe("My associations page", () => {
 
     const field = await form();
     expect(listed()).toEqual(["Atelier Rosemont", "outils partagés", "Zèbre"]);
+    // Each name is a link.
+    expect(
+      main()
+        .getAllByRole("listitem")
+        .map((item) => within(item).getByRole("link").textContent?.trim()),
+    ).toEqual(["Atelier Rosemont", "outils partagés", "Zèbre"]);
     expect(field).toHaveValue("");
     expect(message()).toBeNull();
     expectInOrder([
@@ -288,7 +299,26 @@ describe("My associations page", () => {
       field,
       main().getByRole("button", { name: CREATE }),
     ]);
-    expect(main().queryByRole("link")).toBeNull();
+  });
+
+  // /ui/page-my-associations/events/open
+  test("a name opens the Association page of its slug", async () => {
+    api({
+      "GET /api/associations": names("Atelier Rosemont", "Outils partagés"),
+      "GET /api/associations/slug-15-79": never,
+    });
+    const user = userEvent.setup();
+    await visit("/associations");
+    await form();
+
+    await user.click(main().getByRole("link", { name: "Outils partagés" }));
+
+    await waitFor(() =>
+      expect(window.location.pathname).toBe("/associations/slug-15-79"),
+    );
+    expect(
+      screen.queryByRole("heading", { level: 1, name: HEADING }),
+    ).toBeNull();
   });
 
   // /ui/page-my-associations/events/list/result
