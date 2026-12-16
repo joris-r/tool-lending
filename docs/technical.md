@@ -31,7 +31,7 @@
 - Code, identifiers and documentation in English; every displayed
   text exists in French and English.
 - The specification states the exact texts only in
-  [contents.md](contents.md) and as quoted in `ui.md`; other messages
+  [contents.md](contents.md) and as quoted in `_ui/`; other messages
   are free, in the **display language**.
 - The frontend's API types are generated from the backend's OpenAPI
   schema.
@@ -54,7 +54,7 @@
   test; it observes the operations, their results and the state, and
   cannot observe the browser.
 - Component: Vitest and Testing Library, the API mocked; it observes
-  the display and the triggers of each element of `ui.md`, and cannot
+  the display and the triggers of each element of `_ui/`, and cannot
   observe the server.
 - Browser: Playwright on Chromium, through the built image's server;
   it observes the scenarios and the display, and cannot observe the
