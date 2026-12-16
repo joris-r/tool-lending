@@ -12,7 +12,8 @@ visitor's choice. Member records will hold personal data under
 Quebec's Law 25.
 
 This version holds the home page, the accounts (sign-up, sign-in and
-sign-out), and the creation of associations by their first manager.
+sign-out), the creation of associations by their first manager, and
+the registration of members by the managers.
 
 ## Non-goals
 

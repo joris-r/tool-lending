@@ -7,6 +7,8 @@
 - [_design/](_design/): mockups of the look, checked by eye.
 - [model.md](model.md): what is stored, sets the vocabulary.
 - [operations.md](operations.md): what each action does to it.
+- [migrations.md](migrations.md): how stored data of an earlier form
+  reaches the model.
 - [api.md](api.md): the HTTP interface the frontend calls.
 - [ui.md](ui.md): the pages, their components, and their events.
 - [contents.md](contents.md): the authored texts, in French and

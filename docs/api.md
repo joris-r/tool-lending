@@ -62,8 +62,9 @@ horse"}` runs /users/operations/sign-in.
 `GET /api/associations` runs /operations/list-associations.
 
 - [signed-out] 401, error `signed-out`.
-- [result] 200 with `{"associations": [{"name": "<name>"}]}`, one
-  object per name, in its order.
+- [result] 200 with
+  `{"associations": [{"name": "<name>", "slug": "<slug>"}]}`, one
+  object per association, in its order.
 
 ## Create association
 
@@ -73,4 +74,32 @@ horse"}` runs /users/operations/sign-in.
 - [signed-out] 401, error `signed-out`.
 - [invalid-name] 422, error `invalid-name`.
 - [taken] 409, error `name-taken`.
-- [created] 201 with `{"name": "<name>"}`.
+- [created] 201 with `{"name": "<name>", "slug": "<slug>"}`, of
+  `association`.
+
+## Show association
+
+`GET /api/associations/<slug>` runs /operations/show-association.
+
+- [signed-out] 401, error `signed-out`.
+- [not-managed] 404, error `not-found`.
+- [result] 200 with `{"name": "<name>", "slug": "<slug>", "members":
+  [{"name": "<name>", "phone": "<phone>", "email": "<email>"}]}`, the
+  name and slug of `association`, and one object per member, in its
+  order; `null` for a phone or an email it has none of.
+
+## Register member
+
+`POST /api/associations/<slug>/members` with `{"name": "Marie
+Tremblay", "phone": "514 555-0123", "email": "", "confirmed": false}`
+runs /operations/register-member.
+
+- [signed-out] 401, error `signed-out`.
+- [not-managed] 404, error `not-found`.
+- [invalid-name] 422, error `invalid-name`.
+- [invalid-phone] 422, error `invalid-phone`.
+- [invalid-email] 422, error `invalid-email`.
+- [namesake] 409, error `namesake`.
+- [registered] 201 with `{"name": "<name>", "phone": "<phone>",
+  "email": "<email>"}`, of `member`; `null` for a phone or an email it
+  has none of.

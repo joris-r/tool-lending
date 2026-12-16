@@ -54,6 +54,26 @@ association is stored.
 - They click `Se déconnecter`: the page shows that signing in is
   needed, in place of the list.
 
+## Registering members
+
+An account `alice` is stored, signed in in the visitor's browser; an
+association `Outils partagés` is stored, with slug `outils-partages`,
+managed by alice, with no member.
+
+- The visitor opens `/associations`, and clicks `Outils partagés`.
+- The Association page, at `/associations/outils-partages`, shows
+  `Outils partagés` and that it has no member yet.
+- They type `Marie Tremblay` as name and `514 555-0123` as phone, and
+  click `Inscrire le membre`.
+- The page lists `Marie Tremblay` with `514 555-0123`, and the fields
+  are empty.
+- They type `marie tremblay` as name and click `Inscrire le membre`.
+- A text shows that a member already has this name, with a button
+  `Inscrire quand même`; the page still lists one member.
+- They click `Inscrire quand même`.
+- The page lists two members, `Marie Tremblay` and `marie tremblay`,
+  in either order.
+
 ## Password guessing
 
 Plays /security/threats/the-http-interface/password-guessing. An

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Association — mockup</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <section class="frame" lang="fr">
+    <div class="frame-label">Page opened, waiting for the association</div>
+    <header class="site-header">
+      <a class="app-name" href="#">Prêt d'outils</a>
+      <nav class="account">
+        <a href="#">Mes associations</a>
+        <span class="login">alice</span>
+        <button class="sign-out">Se déconnecter</button>
+      </nav>
+      <button class="language-switch">English</button>
+    </header>
+    <main class="form-page">
+      <h1></h1>
+
+    </main>
+  </section>
+
+  <section class="frame" lang="fr">
+    <div class="frame-label">Signed out</div>
+    <header class="site-header">
+      <a class="app-name" href="#">Prêt d'outils</a>
+      <nav class="account">
+        <a href="#">Se connecter</a>
+        <a href="#">Créer un compte</a>
+      </nav>
+      <button class="language-switch">English</button>
+    </header>
+    <main class="form-page">
+      <h1></h1>
+      <p class="content-note">Connectez-vous pour voir cette association.</p>
+      <a class="other" href="#">Se connecter</a>
+    </main>
+  </section>
+
+  <section class="frame" lang="fr">
+    <div class="frame-label">Not one of the account's associations</div>
+    <header class="site-header">
+      <a class="app-name" href="#">Prêt d'outils</a>
+      <nav class="account">
+        <a href="#">Mes associations</a>
+        <span class="login">alice</span>
+        <button class="sign-out">Se déconnecter</button>
+      </nav>
+      <button class="language-switch">English</button>
+    </header>
+    <main class="form-page">
+      <h1></h1>
+      <p class="content-note">Aucune de vos associations n'est à cette adresse.</p>
+    </main>
+  </section>
+
+  <section class="frame" lang="fr">
+    <div class="frame-label">No member yet</div>
+    <header class="site-header">
+      <a class="app-name" href="#">Prêt d'outils</a>
+      <nav class="account">
+        <a href="#">Mes associations</a>
+        <span class="login">alice</span>
+        <button class="sign-out">Se déconnecter</button>
+      </nav>
+      <button class="language-switch">English</button>
+    </header>
+    <main class="form-page">
+      <h1>Outils partagés</h1>
+      <p class="content-note">Cette association n'a encore aucun membre.</p>
+      <form class="association-form">
+        <label>Nom <input type="text" value=""></label>
+        <label>Téléphone (facultatif) <input type="text" value=""></label>
+        <label>Courriel (facultatif) <input type="text" value=""></label>
+        <button type="button">Inscrire le membre</button>
+      </form>
+    </main>
+  </section>
+
+  <section class="frame" lang="fr">
+    <div class="frame-label">Three members</div>
+    <header class="site-header">
+      <a class="app-name" href="#">Prêt d'outils</a>
+      <nav class="account">
+        <a href="#">Mes associations</a>
+        <span class="login">alice</span>
+        <button class="sign-out">Se déconnecter</button>
+      </nav>
+      <button class="language-switch">English</button>
+    </header>
+    <main class="form-page">
+      <h1>Outils partagés</h1>
+      <table class="member-table">
+        <thead><tr><th>Nom</th><th>Téléphone</th><th>Courriel</th></tr></thead>
+        <tbody>
+          <tr><td>Élise Roy</td><td>438 555-0199</td><td>elise.roy@example.org</td></tr>
+          <tr><td>Jean Gagnon</td><td></td><td>jean.gagnon@example.org</td></tr>
+          <tr><td>Marie Tremblay</td><td>514 555-0123</td><td></td></tr>
+        </tbody>
+      </table>
+      <form class="association-form">
+        <label>Nom <input type="text" value=""></label>
+        <label>Téléphone (facultatif) <input type="text" value=""></label>
+        <label>Courriel (facultatif) <input type="text" value=""></label>
+        <button type="button">Inscrire le membre</button>
+      </form>
+    </main>
+  </section>
+
+  <section class="frame" lang="fr">
+    <div class="frame-label">Invalid email</div>
+    <header class="site-header">
+      <a class="app-name" href="#">Prêt d'outils</a>
+      <nav class="account">
+        <a href="#">Mes associations</a>
+        <span class="login">alice</span>
+        <button class="sign-out">Se déconnecter</button>
+      </nav>
+      <button class="language-switch">English</button>
+    </header>
+    <main class="form-page">
+      <h1>Outils partagés</h1>
+      <table class="member-table">
+        <thead><tr><th>Nom</th><th>Téléphone</th><th>Courriel</th></tr></thead>
+        <tbody>
+          <tr><td>Marie Tremblay</td><td>514 555-0123</td><td></td></tr>
+        </tbody>
+      </table>
+      <form class="association-form">
+        <label>Nom <input type="text" value="Jean Gagnon"></label>
+        <label>Téléphone (facultatif) <input type="text" value=""></label>
+        <label>Courriel (facultatif) <input type="text" value="jean.gagnon"></label>
+        <button type="button">Inscrire le membre</button>
+      </form>
+      <p class="form-message">Le courriel doit contenir un seul @, avec du texte avant et après, et aucune espace.</p>
+    </main>
+  </section>
+
+  <section class="frame" lang="fr">
+    <div class="frame-label">Same name: confirmation asked</div>
+    <header class="site-header">
+      <a class="app-name" href="#">Prêt d'outils</a>
+      <nav class="account">
+        <a href="#">Mes associations</a>
+        <span class="login">alice</span>
+        <button class="sign-out">Se déconnecter</button>
+      </nav>
+      <button class="language-switch">English</button>
+    </header>
+    <main class="form-page">
+      <h1>Outils partagés</h1>
+      <table class="member-table">
+        <thead><tr><th>Nom</th><th>Téléphone</th><th>Courriel</th></tr></thead>
+        <tbody>
+          <tr><td>Marie Tremblay</td><td>514 555-0123</td><td></td></tr>
+        </tbody>
+      </table>
+      <form class="association-form">
+        <label>Nom <input type="text" value="marie tremblay"></label>
+        <label>Téléphone (facultatif) <input type="text" value=""></label>
+        <label>Courriel (facultatif) <input type="text" value=""></label>
+        <button type="button">Inscrire le membre</button>
+      </form>
+      <div class="namesake">
+        <p>Un membre de l'association porte déjà ce nom.</p>
+        <button type="button">Inscrire quand même</button>
+      </div>
+    </main>
+  </section>
+
+  <section class="frame" lang="fr">
+    <div class="frame-label">Register failed</div>
+    <header class="site-header">
+      <a class="app-name" href="#">Prêt d'outils</a>
+      <nav class="account">
+        <a href="#">Mes associations</a>
+        <span class="login">alice</span>
+        <button class="sign-out">Se déconnecter</button>
+      </nav>
+      <button class="language-switch">English</button>
+    </header>
+    <main class="form-page">
+      <h1>Outils partagés</h1>
+      <table class="member-table">
+        <thead><tr><th>Nom</th><th>Téléphone</th><th>Courriel</th></tr></thead>
+        <tbody>
+          <tr><td>Marie Tremblay</td><td>514 555-0123</td><td></td></tr>
+        </tbody>
+      </table>
+      <form class="association-form">
+        <label>Nom <input type="text" value="Jean Gagnon"></label>
+        <label>Téléphone (facultatif) <input type="text" value=""></label>
+        <label>Courriel (facultatif) <input type="text" value="jean.gagnon@example.org"></label>
+        <button type="button">Inscrire le membre</button>
+      </form>
+      <p class="form-message">Le membre ne peut pas être inscrit pour le moment. Réessayez plus tard.</p>
+    </main>
+  </section>
+
+  <section class="frame" lang="fr">
+    <div class="frame-label">Association unavailable</div>
+    <header class="site-header">
+      <a class="app-name" href="#">Prêt d'outils</a>
+      <nav class="account">
+        <a href="#">Mes associations</a>
+        <span class="login">alice</span>
+        <button class="sign-out">Se déconnecter</button>
+      </nav>
+      <button class="language-switch">English</button>
+    </header>
+    <main class="form-page">
+      <h1></h1>
+      <p class="unavailable">L'association ne peut pas être affichée pour le moment. Réessayez plus tard.</p>
+    </main>
+  </section>
+
+</body>
+</html>
