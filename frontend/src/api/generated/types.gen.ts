@@ -22,6 +22,10 @@ export type AssociationAnswer = {
    * Name
    */
   name: string;
+  /**
+   * Slug
+   */
+  slug: string;
 };
 
 /**
@@ -76,7 +80,65 @@ export type HttpValidationError = {
 
 export type Login = string;
 
+/**
+ * MemberAnswer
+ */
+export type MemberAnswer = {
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Phone
+   */
+  phone: string | null;
+  /**
+   * Email
+   */
+  email: string | null;
+};
+
 export type Password = string;
+
+/**
+ * RegisterMemberInput
+ */
+export type RegisterMemberInput = {
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Phone
+   */
+  phone: string;
+  /**
+   * Email
+   */
+  email: string;
+  /**
+   * Confirmed
+   */
+  confirmed: boolean;
+};
+
+/**
+ * ShowAssociationAnswer
+ */
+export type ShowAssociationAnswer = {
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Slug
+   */
+  slug: string;
+  /**
+   * Members
+   */
+  members: Array<MemberAnswer>;
+};
 
 /**
  * SignInInput
@@ -321,3 +383,87 @@ export type CreateAssociationApiAssociationsPostResponses = {
 
 export type CreateAssociationApiAssociationsPostResponse =
   CreateAssociationApiAssociationsPostResponses[keyof CreateAssociationApiAssociationsPostResponses];
+
+export type ShowAssociationApiAssociationsSlugGetData = {
+  body?: never;
+  path: {
+    /**
+     * Slug
+     */
+    slug: string;
+  };
+  query?: never;
+  url: "/api/associations/{slug}";
+};
+
+export type ShowAssociationApiAssociationsSlugGetErrors = {
+  /**
+   * Unauthorized
+   */
+  401: ErrorAnswer;
+  /**
+   * Not Found
+   */
+  404: ErrorAnswer;
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type ShowAssociationApiAssociationsSlugGetError =
+  ShowAssociationApiAssociationsSlugGetErrors[keyof ShowAssociationApiAssociationsSlugGetErrors];
+
+export type ShowAssociationApiAssociationsSlugGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ShowAssociationAnswer;
+};
+
+export type ShowAssociationApiAssociationsSlugGetResponse =
+  ShowAssociationApiAssociationsSlugGetResponses[keyof ShowAssociationApiAssociationsSlugGetResponses];
+
+export type RegisterMemberApiAssociationsSlugMembersPostData = {
+  body: RegisterMemberInput;
+  path: {
+    /**
+     * Slug
+     */
+    slug: string;
+  };
+  query?: never;
+  url: "/api/associations/{slug}/members";
+};
+
+export type RegisterMemberApiAssociationsSlugMembersPostErrors = {
+  /**
+   * Unauthorized
+   */
+  401: ErrorAnswer;
+  /**
+   * Not Found
+   */
+  404: ErrorAnswer;
+  /**
+   * Conflict
+   */
+  409: ErrorAnswer;
+  /**
+   * Unprocessable Content
+   */
+  422: ErrorAnswer;
+};
+
+export type RegisterMemberApiAssociationsSlugMembersPostError =
+  RegisterMemberApiAssociationsSlugMembersPostErrors[keyof RegisterMemberApiAssociationsSlugMembersPostErrors];
+
+export type RegisterMemberApiAssociationsSlugMembersPostResponses = {
+  /**
+   * Successful Response
+   */
+  201: MemberAnswer;
+};
+
+export type RegisterMemberApiAssociationsSlugMembersPostResponse =
+  RegisterMemberApiAssociationsSlugMembersPostResponses[keyof RegisterMemberApiAssociationsSlugMembersPostResponses];

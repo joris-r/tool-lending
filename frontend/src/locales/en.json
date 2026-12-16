@@ -23,5 +23,21 @@
   "associationsUnavailable": "Your associations cannot be shown for now. Please try again later.",
   "invalidName": "The name must have 1 to 100 characters.",
   "nameTaken": "This association name is already taken.",
-  "createFailed": "The association cannot be created for now. Please try again later."
+  "createFailed": "The association cannot be created for now. Please try again later.",
+  "memberName": "Name",
+  "memberPhone": "Phone",
+  "memberEmail": "Email",
+  "memberPhoneOptional": "Phone (optional)",
+  "memberEmailOptional": "Email (optional)",
+  "registerMember": "Register member",
+  "registerAnyway": "Register anyway",
+  "noMember": "This association has no member yet.",
+  "associationSignInNeeded": "Sign in to see this association.",
+  "associationNotFound": "None of your associations is at this address.",
+  "associationUnavailable": "The association cannot be shown for now. Please try again later.",
+  "namesake": "A member of the association already has this name.",
+  "invalidMemberName": "The name must have 1 to 100 characters.",
+  "invalidPhone": "The phone must have at most 30 characters.",
+  "invalidEmail": "The email must have at most 254 characters and hold a single @, with text before and after it, and no space.",
+  "registerFailed": "The member cannot be registered for now. Please try again later."
 }

@@ -57,6 +57,7 @@ class Association(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(100))
     name_key: Mapped[str] = mapped_column(unique=True)
+    slug: Mapped[str] = mapped_column(String(70), unique=True)
 
 
 class AssociationManager(Base):
@@ -70,6 +71,21 @@ class AssociationManager(Base):
     account_id: Mapped[int] = mapped_column(
         ForeignKey("account.id", ondelete="CASCADE"), primary_key=True, index=True
     )
+
+
+class Member(Base):
+    """Someone who borrows the tools of an association; a record, not an
+    account."""
+
+    __tablename__ = "member"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    association_id: Mapped[int] = mapped_column(
+        ForeignKey("association.id", ondelete="CASCADE"), index=True
+    )
+    name: Mapped[str] = mapped_column(String(100))
+    phone: Mapped[str | None] = mapped_column(String(30))
+    email: Mapped[str | None] = mapped_column(String(254))
 
 
 def connect(database_path: Path) -> Engine:

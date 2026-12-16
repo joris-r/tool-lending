@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { I18nextProvider } from "react-i18next";
 import { BrowserRouter, Route, Routes } from "react-router";
+import { AssociationPage } from "./AssociationPage";
 import { Header } from "./Header";
 import { HomePage } from "./HomePage";
 import { createI18n } from "./i18n";
@@ -42,6 +43,7 @@ export function App() {
             <Route path="/signup" element={<SignUpPage />} />
             <Route path="/signin" element={<SignInPage />} />
             <Route path="/associations" element={<MyAssociationsPage />} />
+            <Route path="/associations/:slug" element={<AssociationPage />} />
           </Routes>
         </BrowserRouter>
       </I18nextProvider>

@@ -1,6 +1,8 @@
-"""Associations: their creation by a first manager, and the list of the
-associations an account manages."""
+"""Associations: their creation by a first manager, the list of the
+associations an account manages, and their members."""
 
+import re
+import threading
 import unicodedata
 from collections.abc import Callable
 from datetime import datetime
@@ -10,13 +12,16 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy import Engine, select
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from tool_lending.accounts import ErrorAnswer, refused, signed_in_account
-from tool_lending.database import Association, AssociationManager
+from tool_lending.database import Association, AssociationManager, Member
 
 MAX_NAME_LENGTH = 100
+MAX_MEMBER_NAME_LENGTH = 100
+MAX_PHONE_LENGTH = 30
+MAX_EMAIL_LENGTH = 254
+MAX_BASE_SLUG_LENGTH = 60
 
 
 class CreateAssociationInput(BaseModel):
@@ -25,6 +30,26 @@ class CreateAssociationInput(BaseModel):
 
 class AssociationAnswer(BaseModel):
     name: str
+    slug: str
+
+
+class RegisterMemberInput(BaseModel):
+    name: str
+    phone: str
+    email: str
+    confirmed: bool
+
+
+class MemberAnswer(BaseModel):
+    name: str
+    phone: str | None
+    email: str | None
+
+
+class ShowAssociationAnswer(BaseModel):
+    name: str
+    slug: str
+    members: list[MemberAnswer]
 
 
 class AssociationsAnswer(BaseModel):
@@ -38,7 +63,10 @@ WHITESPACE = "".join(
 )
 
 # Letters whose accent is part of the letter, with no decomposition.
-BASE_LETTERS = str.maketrans("øłđħŧ", "oldht")
+BASE_LETTERS = str.maketrans("øłđħŧƀɨƶɍʉɇɉƚȼ", "oldhtbizruejlc")
+
+
+OTHER_CHARACTERS = re.compile(r"[^a-z0-9]+")
 
 
 def name_key(name: str) -> str:
@@ -53,9 +81,86 @@ def sort_key(name: str) -> str:
     return "".join(c for c in decomposed if not unicodedata.combining(c))
 
 
+def without_diacritics(text: str) -> str:
+    """Each letter with a diacritic as its base letter; a mark on another
+    character, and compatibility characters such as full-width digits, are
+    kept as they are."""
+    decomposed = unicodedata.normalize("NFD", text).translate(BASE_LETTERS)
+    kept: list[str] = []
+    on_letter = False
+    for c in decomposed:
+        if unicodedata.combining(c):
+            if not on_letter:
+                kept.append(c)
+            continue
+        on_letter = unicodedata.category(c).startswith("L")
+        kept.append(c)
+    return "".join(kept)
+
+
+def base_slug(name: str) -> str:
+    letters = without_diacritics(name.lower())
+    slug = OTHER_CHARACTERS.sub("-", letters).strip("-")
+    slug = slug[:MAX_BASE_SLUG_LENGTH].rstrip("-")
+    return slug or "association"
+
+
+def new_slug(session: Session, name: str) -> str:
+    base = base_slug(name)
+    taken = set(
+        session.scalars(
+            select(Association.slug).where(
+                (Association.slug == base) | Association.slug.startswith(f"{base}-")
+            )
+        )
+    )
+    slug, number = base, 2
+    while slug in taken:
+        slug, number = f"{base}-{number}", number + 1
+    return slug
+
+
+def is_email(email: str) -> bool:
+    return (
+        3 <= len(email) <= MAX_EMAIL_LENGTH
+        and not any(c in WHITESPACE for c in email)
+        and email.count("@") == 1
+        and not email.startswith("@")
+        and not email.endswith("@")
+    )
+
+
+def managed_association(
+    session: Session, slug: str, account_id: int
+) -> Association | None:
+    return session.scalars(
+        select(Association)
+        .join(
+            AssociationManager,
+            AssociationManager.association_id == Association.id,
+        )
+        .where(Association.slug == slug, AssociationManager.account_id == account_id)
+    ).one_or_none()
+
+
+def members_of(session: Session, association: Association) -> list[Member]:
+    found = session.scalars(
+        select(Member).where(Member.association_id == association.id)
+    ).all()
+    return sorted(found, key=lambda member: sort_key(member.name))
+
+
+def member_answer(member: Member) -> MemberAnswer:
+    return MemberAnswer(name=member.name, phone=member.phone, email=member.email)
+
+
 def associations_router(engine: Engine, now: Callable[[], datetime]) -> APIRouter:
     router = APIRouter(prefix="/api")
     signed_out: dict[int | str, dict[str, Any]] = {401: {"model": ErrorAnswer}}
+    not_found: dict[int | str, dict[str, Any]] = {404: {"model": ErrorAnswer}}
+    # Makes each operation that reads then writes atomic: the app runs in
+    # one process.
+    writes = threading.Lock()
 
     @router.get(
         "/associations", response_model=AssociationsAnswer, responses=signed_out
@@ -65,19 +170,22 @@ def associations_router(engine: Engine, now: Callable[[], datetime]) -> APIRoute
             account = signed_in_account(session, request, now())
             if account is None:
                 return refused(401, "signed-out")
-            names = session.scalars(
-                select(Association.name)
+            associations = session.scalars(
+                select(Association)
                 .join(
                     AssociationManager,
                     AssociationManager.association_id == Association.id,
                 )
                 .where(AssociationManager.account_id == account.id)
             ).all()
-        return AssociationsAnswer(
-            associations=[
-                AssociationAnswer(name=name) for name in sorted(names, key=sort_key)
-            ]
-        )
+            return AssociationsAnswer(
+                associations=[
+                    AssociationAnswer(name=association.name, slug=association.slug)
+                    for association in sorted(
+                        associations, key=lambda association: sort_key(association.name)
+                    )
+                ]
+            )
 
     @router.post(
         "/associations",
@@ -100,17 +208,90 @@ def associations_router(engine: Engine, now: Callable[[], datetime]) -> APIRoute
                 return refused(401, "signed-out")
             if not 1 <= len(name) <= MAX_NAME_LENGTH:
                 return refused(422, "invalid-name")
-            association = Association(name=name, name_key=name_key(name))
-            session.add(association)
-            try:
+            key = name_key(name)
+            taken = select(Association.id).where(Association.name_key == key)
+            with writes:
+                if session.scalars(taken).first() is not None:
+                    return refused(409, "name-taken")
+                slug = new_slug(session, name)
+                association = Association(name=name, name_key=key, slug=slug)
+                session.add(association)
                 session.flush()
-            except IntegrityError:
-                session.rollback()
-                return refused(409, "name-taken")
-            session.add(
-                AssociationManager(association_id=association.id, account_id=account.id)
+                session.add(
+                    AssociationManager(
+                        association_id=association.id, account_id=account.id
+                    )
+                )
+                session.commit()
+        return AssociationAnswer(name=name, slug=slug)
+
+    @router.get(
+        "/associations/{slug}",
+        response_model=ShowAssociationAnswer,
+        responses={**signed_out, **not_found},
+    )
+    def show_association(
+        slug: str, request: Request
+    ) -> ShowAssociationAnswer | JSONResponse:
+        with Session(engine) as session:
+            account = signed_in_account(session, request, now())
+            if account is None:
+                return refused(401, "signed-out")
+            association = managed_association(session, slug, account.id)
+            if association is None:
+                return refused(404, "not-found")
+            return ShowAssociationAnswer(
+                name=association.name,
+                slug=association.slug,
+                members=[
+                    member_answer(member) for member in members_of(session, association)
+                ],
             )
-            session.commit()
-        return AssociationAnswer(name=name)
+
+    @router.post(
+        "/associations/{slug}/members",
+        status_code=201,
+        response_model=MemberAnswer,
+        responses={
+            **signed_out,
+            **not_found,
+            409: {"model": ErrorAnswer},
+            422: {"model": ErrorAnswer},
+        },
+    )
+    def register_member(
+        slug: str, body: RegisterMemberInput, request: Request
+    ) -> MemberAnswer | JSONResponse:
+        name = body.name.strip(WHITESPACE)
+        phone = body.phone.strip(WHITESPACE)
+        email = body.email.strip(WHITESPACE)
+        with Session(engine) as session:
+            account = signed_in_account(session, request, now())
+            if account is None:
+                return refused(401, "signed-out")
+            association = managed_association(session, slug, account.id)
+            if association is None:
+                return refused(404, "not-found")
+            if not 1 <= len(name) <= MAX_MEMBER_NAME_LENGTH:
+                return refused(422, "invalid-name")
+            if len(phone) > MAX_PHONE_LENGTH:
+                return refused(422, "invalid-phone")
+            if email and not is_email(email):
+                return refused(422, "invalid-email")
+            with writes:
+                if not body.confirmed and any(
+                    name_key(member.name) == name_key(name)
+                    for member in members_of(session, association)
+                ):
+                    return refused(409, "namesake")
+                member = Member(
+                    association_id=association.id,
+                    name=name,
+                    phone=phone or None,
+                    email=email or None,
+                )
+                session.add(member)
+                session.commit()
+                return member_answer(member)
 
     return router

@@ -23,5 +23,21 @@
   "associationsUnavailable": "Vos associations ne peuvent pas être affichées pour le moment. Réessayez plus tard.",
   "invalidName": "Le nom doit avoir de 1 à 100 caractères.",
   "nameTaken": "Ce nom d'association est déjà pris.",
-  "createFailed": "L'association ne peut pas être créée pour le moment. Réessayez plus tard."
+  "createFailed": "L'association ne peut pas être créée pour le moment. Réessayez plus tard.",
+  "memberName": "Nom",
+  "memberPhone": "Téléphone",
+  "memberEmail": "Courriel",
+  "memberPhoneOptional": "Téléphone (facultatif)",
+  "memberEmailOptional": "Courriel (facultatif)",
+  "registerMember": "Inscrire le membre",
+  "registerAnyway": "Inscrire quand même",
+  "noMember": "Cette association n'a encore aucun membre.",
+  "associationSignInNeeded": "Connectez-vous pour voir cette association.",
+  "associationNotFound": "Aucune de vos associations n'est à cette adresse.",
+  "associationUnavailable": "L'association ne peut pas être affichée pour le moment. Réessayez plus tard.",
+  "namesake": "Un membre de l'association porte déjà ce nom.",
+  "invalidMemberName": "Le nom doit avoir de 1 à 100 caractères.",
+  "invalidPhone": "Le téléphone doit avoir au plus 30 caractères.",
+  "invalidEmail": "Le courriel doit avoir au plus 254 caractères et contenir un seul @, avec du texte avant et après, et aucune espace.",
+  "registerFailed": "Le membre ne peut pas être inscrit pour le moment. Réessayez plus tard."
 }

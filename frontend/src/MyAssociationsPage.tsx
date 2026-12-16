@@ -73,8 +73,12 @@ export function MyAssociationsPage() {
       <>
         {list.data.length > 0 ? (
           <ul className="association-list">
-            {list.data.map((associationName) => (
-              <li key={associationName}>{associationName}</li>
+            {list.data.map((association) => (
+              <li key={association.slug}>
+                <Link to={`/associations/${association.slug}`}>
+                  {association.name}
+                </Link>
+              </li>
             ))}
           </ul>
         ) : (
