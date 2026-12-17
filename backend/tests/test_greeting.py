@@ -6,7 +6,7 @@ from .conftest import ENGLISH_WELCOME, FRENCH_WELCOME
 
 # /operations/get-greeting/result
 # /api/get-greeting/result
-# /operations/initial-state/greeting
+# /operations/general/greeting
 @pytest.mark.parametrize(
     ("language", "text"), [("fr", FRENCH_WELCOME), ("en", ENGLISH_WELCOME)]
 )

@@ -1,5 +1,6 @@
-# UI
+# Tool lending: ui index
 
+Sections:
 - [General](general.md)
 - [Page Home](page-home.md)
 - [Page Sign-up](page-sign-up.md)

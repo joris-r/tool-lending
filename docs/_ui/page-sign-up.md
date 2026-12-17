@@ -1,9 +1,9 @@
-# Page Sign-up
+# Tool lending: Page Sign-up
 
-At `/signup`.
+Route:
+- `/signup`
 
-## View
-
+View:
 1. [title] Document title: `Créer un compte` in French, `Sign up` in
    English.
 2. [header] Component Header.
@@ -12,25 +12,24 @@ At `/signup`.
 4. [form] Component Credentials form, given `label`: `Créer le
    compte` in French, `Create account` in English.
 5. [message] Message; initially hidden; free while a run of
-   ./events/form waits for its answer.
+   ./form-submit waits for its answer.
 6. [other] Link `Se connecter` in French, `Sign in` in English.
 
-## Events
-
-- [form] On submit from ./view/form:
+Events:
+- [form-submit] On submit from ./form:
   - runs /users/operations/sign-up
 
   Outcomes:
   - [invalid-login]
-    - ./view/message shows the rule of /users/model/login/form
+    - ./message shows the rule of /users/model/login/form
   - [invalid-password]
-    - ./view/message shows the rule of /users/model/password/length
+    - ./message shows the rule of /users/model/password/length
   - [taken]
-    - ./view/message shows that the login is taken
+    - ./message shows that the login is taken
   - [created]
     - goes to Page Home
   - [no-answer]
-    - ./view/message shows that the account cannot be created for now
+    - ./message shows that the account cannot be created for now
 
-- [other] On click on ./view/other:
+- [other-click] On click on ./other:
   - goes to Page Sign-in

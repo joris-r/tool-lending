@@ -40,7 +40,7 @@ def assert_signed_out_refusal(answer: Any) -> None:
 # --- Initial state and List associations
 
 
-# /operations/initial-state/no-associations
+# /operations/general/no-associations
 # /operations/list-associations/result
 # /api/list-associations/result
 def test_a_fresh_installation_has_no_association(browser: Browser) -> None:

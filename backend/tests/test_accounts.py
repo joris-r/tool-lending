@@ -49,8 +49,8 @@ def fail(client: TestClient, login: str, times: int) -> None:
 # --- Initial state and Get account
 
 
-# /users/operations/initial-state/no-accounts
-# /users/operations/initial-state/new-visitor
+# /users/operations/general/no-accounts
+# /users/operations/general/new-visitor
 # /users/operations/get-account/signed-out
 # /api/get-account/signed-out
 def test_a_fresh_installation_has_no_account(client: TestClient) -> None:

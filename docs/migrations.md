@@ -1,8 +1,10 @@
-# Migrations
+# Tool lending: migrations
 
 ## Association slugs
 
-Earlier: the state has no `members`, and associations have no `slug`.
+Earlier:
+- the state has no `members`.
+- associations have no `slug`.
 
 Cases:
 - [slugs] Effect:

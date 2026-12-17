@@ -265,11 +265,11 @@ afterEach(() => {
 });
 
 describe("Association page: show", () => {
-  // /ui/page-association/view/title
-  // /ui/page-association/view/header
-  // /ui/page-association/view/heading
-  // /ui/page-association/view/content
-  // /ui/page-association/events/show
+  // /ui/page-association/title
+  // /ui/page-association/header
+  // /ui/page-association/heading
+  // /ui/page-association/content
+  // /ui/page-association/show
   test("while the association is not answered, the page is empty", async () => {
     const requests = api({ [SHOW]: never });
     await visit(PATH);
@@ -287,18 +287,18 @@ describe("Association page: show", () => {
     expectNoForm();
   });
 
-  // /ui/page-association/events/show
-  // /ui/page-association/events/show/result
-  // /ui/page-association/view/title
-  // /ui/page-association/view/heading
-  // /ui/page-association/view/members
-  // /ui/page-association/view/name
-  // /ui/page-association/view/phone
-  // /ui/page-association/view/email
-  // /ui/page-association/view/register
-  // /ui/page-association/view/namesake
-  // /ui/page-association/view/confirm
-  // /ui/page-association/view/message
+  // /ui/page-association/show
+  // /ui/page-association/show/result
+  // /ui/page-association/title
+  // /ui/page-association/heading
+  // /ui/page-association/members
+  // /ui/page-association/name
+  // /ui/page-association/phone
+  // /ui/page-association/email
+  // /ui/page-association/register
+  // /ui/page-association/namesake
+  // /ui/page-association/confirm
+  // /ui/page-association/message
   test("shows the name, the members in their order, then the form", async () => {
     api({
       [SHOW]: association(
@@ -338,8 +338,8 @@ describe("Association page: show", () => {
     ]);
   });
 
-  // /ui/page-association/events/show/result
-  // /ui/page-association/view/none
+  // /ui/page-association/show/result
+  // /ui/page-association/none
   test("with no member, it says so, then shows the form", async () => {
     api({ [SHOW]: association() });
     await visit(PATH);
@@ -355,7 +355,7 @@ describe("Association page: show", () => {
     expect(confirmButton()).toBeNull();
   });
 
-  // /ui/page-association/events/show
+  // /ui/page-association/show
   test("show is run for the slug of the address", async () => {
     const requests = api({
       "GET /api/associations/atelier-rosemont-2": association(),
@@ -368,9 +368,9 @@ describe("Association page: show", () => {
     );
   });
 
-  // /ui/page-association/events/show/signed-out
-  // /ui/page-association/view/sign-in-needed
-  // /ui/page-association/view/sign-in
+  // /ui/page-association/show/signed-out
+  // /ui/page-association/sign-in-needed
+  // /ui/page-association/sign-in
   test("signed out, it asks to sign in", async () => {
     api({ "GET /api/account": signedOut, [SHOW]: showSignedOut });
     await visit(PATH);
@@ -379,8 +379,8 @@ describe("Association page: show", () => {
     expect(document.title).toBe("Prêt d'outils");
   });
 
-  // /ui/page-association/events/show/not-managed
-  // /ui/page-association/view/not-found
+  // /ui/page-association/show/not-managed
+  // /ui/page-association/not-found
   test("an association not managed is not found", async () => {
     api({ [SHOW]: notFound });
     await visit(PATH);
@@ -389,8 +389,8 @@ describe("Association page: show", () => {
     expect(main().queryByRole("heading", { level: 1, name: NAME })).toBeNull();
   });
 
-  // /ui/page-association/events/show/no-answer
-  // /ui/page-association/view/unavailable
+  // /ui/page-association/show/no-answer
+  // /ui/page-association/unavailable
   test.each([
     ["an error answer", () => json({}, 500)],
     ["a network failure", networkFailure],
@@ -410,9 +410,9 @@ describe("Association page: show", () => {
     20_000,
   );
 
-  // /ui/page-association/view/none
-  // /ui/page-association/view/not-found
-  // /ui/page-association/view/unavailable
+  // /ui/page-association/none
+  // /ui/page-association/not-found
+  // /ui/page-association/unavailable
   test("the none, not-found and unavailable texts differ", async () => {
     api({ [SHOW]: association() });
     await visit(PATH);
@@ -434,13 +434,13 @@ describe("Association page: show", () => {
     expect(new Set([none, notFoundText, unavailable]).size).toBe(3);
   }, 20_000);
 
-  // /ui/page-association/view/members
-  // /ui/page-association/view/name
-  // /ui/page-association/view/phone
-  // /ui/page-association/view/email
-  // /ui/page-association/view/register
-  // /ui/page-association/view/confirm
-  // /ui/page-association/view/sign-in
+  // /ui/page-association/members
+  // /ui/page-association/name
+  // /ui/page-association/phone
+  // /ui/page-association/email
+  // /ui/page-association/register
+  // /ui/page-association/confirm
+  // /ui/page-association/sign-in
   test("in English", async () => {
     localStorage.setItem("language", "en");
     api({ [SHOW]: association(MARIE), [REGISTER]: refusal(409, "namesake") });
@@ -469,7 +469,7 @@ describe("Association page: show", () => {
     ).toBeInTheDocument();
   });
 
-  // /ui/page-association/events/sign-in
+  // /ui/page-association/sign-in-click
   test("Sign in opens the Sign-in page", async () => {
     api({ "GET /api/account": signedOut, [SHOW]: showSignedOut });
     const user = userEvent.setup();
@@ -483,10 +483,10 @@ describe("Association page: show", () => {
     expect(window.location.pathname).toBe("/signin");
   });
 
-  // /ui/page-association/events/show
-  // /ui/page-association/events/show/signed-out
-  // /ui/component-header/events/sign-out/ended
-  // /ui/component-header/events/sign-out/no-answer
+  // /ui/page-association/show
+  // /ui/page-association/show/signed-out
+  // /ui/component-header/sign-out-click/ended
+  // /ui/component-header/sign-out-click/no-answer
   test.each([
     ["ended", noContent],
     ["no-answer", networkFailure],
@@ -511,10 +511,10 @@ describe("Association page: show", () => {
 });
 
 describe("Association page: register", () => {
-  // /ui/page-association/events/register
-  // /ui/page-association/events/register/registered
-  // /ui/page-association/events/show
-  // /ui/page-association/events/show/result
+  // /ui/page-association/register-click
+  // /ui/page-association/register-click/registered
+  // /ui/page-association/show
+  // /ui/page-association/show/result
   test("Register runs Register member with the fields, unconfirmed, then empties them and shows the association again", async () => {
     const requests = api({
       [SHOW]: inTurn(
@@ -557,7 +557,7 @@ describe("Association page: register", () => {
     expect(window.location.pathname).toBe(PATH);
   });
 
-  // /ui/page-association/events/register
+  // /ui/page-association/register-click
   test("empty fields are sent empty", async () => {
     const { requests } = await submit({}, refusal(422, "invalid-name"));
 
@@ -570,7 +570,7 @@ describe("Association page: register", () => {
     });
   });
 
-  // /ui/page-association/events/register
+  // /ui/page-association/register-click
   test.each(["name", "phone", "email"] as const)(
     "Enter in the %s field runs Register member",
     async (name) => {
@@ -590,10 +590,10 @@ describe("Association page: register", () => {
     },
   );
 
-  // /ui/page-association/events/register/invalid-name
-  // /ui/page-association/events/register/invalid-phone
-  // /ui/page-association/events/register/invalid-email
-  // /ui/page-association/events/register/no-answer
+  // /ui/page-association/register-click/invalid-name
+  // /ui/page-association/register-click/invalid-phone
+  // /ui/page-association/register-click/invalid-email
+  // /ui/page-association/register-click/no-answer
   // /model/member-name/form
   // /model/phone/form
   // /model/email/form
@@ -622,9 +622,9 @@ describe("Association page: register", () => {
     expect(texts.slice(0, 3)).not.toContain(texts[4]);
   });
 
-  // /ui/page-association/events/register/namesake
-  // /ui/page-association/view/namesake
-  // /ui/page-association/view/confirm
+  // /ui/page-association/register-click/namesake
+  // /ui/page-association/namesake
+  // /ui/page-association/confirm
   test("a same name shows the namesake text and Confirm, and hides the message", async () => {
     const { user } = await submit(
       { name: "Jean Roy", phone: "x" },
@@ -640,7 +640,7 @@ describe("Association page: register", () => {
     expect(rows()).toEqual([["Marie Tremblay", "514 555-0123", ""]]);
   });
 
-  // /ui/page-association/events/register/registered
+  // /ui/page-association/register-click/registered
   test("a registration hides the namesake text, Confirm and the message", async () => {
     const { user } = await submit(
       { name: "marie tremblay" },
@@ -658,7 +658,7 @@ describe("Association page: register", () => {
     expect(field("phone")).toHaveValue("");
   });
 
-  // /ui/page-association/events/register/signed-out
+  // /ui/page-association/register-click/signed-out
   test("a signed-out registration asks to sign in", async () => {
     await submit({ name: "Jean Roy" }, refusal(401, "signed-out"), {
       "GET /api/account": inTurn(signedInAs("alice"), signedOut),
@@ -668,7 +668,7 @@ describe("Association page: register", () => {
     await expectSignInNeeded();
   });
 
-  // /ui/page-association/events/register/not-managed
+  // /ui/page-association/register-click/not-managed
   test("a registration not managed shows that it is not found", async () => {
     await submit({ name: "Jean Roy" }, notFound, {
       [SHOW]: inTurn(association(MARIE), notFound),
@@ -677,7 +677,7 @@ describe("Association page: register", () => {
     await expectNotFound();
   });
 
-  // /ui/page-association/events/name-change
+  // /ui/page-association/name-change
   test("changing the name hides the namesake text and Confirm", async () => {
     const { user } = await submit(
       { name: "marie tremblay" },
@@ -691,7 +691,7 @@ describe("Association page: register", () => {
     expect(field("name")).toHaveValue("marie tremblayx");
   });
 
-  // /ui/page-association/events/name-change
+  // /ui/page-association/name-change
   test("changing the phone or email keeps the namesake text and Confirm", async () => {
     const { user } = await submit(
       { name: "marie tremblay" },
@@ -708,10 +708,10 @@ describe("Association page: register", () => {
 });
 
 describe("Association page: confirm", () => {
-  // /ui/page-association/events/confirm
-  // /ui/page-association/events/confirm/registered
-  // /ui/page-association/events/show
-  // /ui/page-association/events/show/result
+  // /ui/page-association/confirm-click
+  // /ui/page-association/confirm-click/registered
+  // /ui/page-association/show
+  // /ui/page-association/show/result
   test("Confirm runs Register member with the fields, confirmed, then empties them and shows the association again", async () => {
     const twins: Member = {
       name: "marie tremblay",
@@ -739,10 +739,10 @@ describe("Association page: confirm", () => {
     expect(count(requests, "GET", `/api/associations/${SLUG}`)).toBe(2);
   });
 
-  // /ui/page-association/events/confirm/invalid-name
-  // /ui/page-association/events/confirm/invalid-phone
-  // /ui/page-association/events/confirm/invalid-email
-  // /ui/page-association/events/confirm/no-answer
+  // /ui/page-association/confirm-click/invalid-name
+  // /ui/page-association/confirm-click/invalid-phone
+  // /ui/page-association/confirm-click/invalid-email
+  // /ui/page-association/confirm-click/no-answer
   test("an invalid value hides the namesake text and Confirm and shows its message; a failure shows a message", async () => {
     const texts: string[] = [];
     const handlers: Handler[] = [
@@ -770,8 +770,8 @@ describe("Association page: confirm", () => {
     expect(texts.slice(0, 3)).not.toContain(texts[4]);
   });
 
-  // /ui/page-association/events/confirm/invalid-name
-  // /ui/page-association/events/register/invalid-name
+  // /ui/page-association/confirm-click/invalid-name
+  // /ui/page-association/register-click/invalid-name
   test("Confirm and Register show the same rule for an invalid name", async () => {
     await confirmWith(refusal(422, "invalid-name"));
     const byConfirm = await messageText();
@@ -781,7 +781,7 @@ describe("Association page: confirm", () => {
     expect(await messageText()).toBe(byConfirm);
   });
 
-  // /ui/page-association/events/confirm/namesake
+  // /ui/page-association/confirm-click/namesake
   test("a namesake answer to Confirm hides the message", async () => {
     const { user } = await submit(
       { name: "marie tremblay" },
@@ -800,7 +800,7 @@ describe("Association page: confirm", () => {
     await waitFor(() => expect(message()).toBeNull());
   });
 
-  // /ui/page-association/events/confirm/signed-out
+  // /ui/page-association/confirm-click/signed-out
   test("a signed-out confirmation asks to sign in", async () => {
     await confirmWith(refusal(401, "signed-out"), {
       "GET /api/account": inTurn(signedInAs("alice"), signedOut),
@@ -810,7 +810,7 @@ describe("Association page: confirm", () => {
     await expectSignInNeeded();
   });
 
-  // /ui/page-association/events/confirm/not-managed
+  // /ui/page-association/confirm-click/not-managed
   test("a confirmation not managed shows that it is not found", async () => {
     await confirmWith(notFound, {
       [SHOW]: inTurn(association(MARIE), notFound),
@@ -821,8 +821,8 @@ describe("Association page: confirm", () => {
 });
 
 describe("Header", () => {
-  // /ui/component-header/events/account
-  // /ui/page-association/events/show/signed-out
+  // /ui/component-header/show
+  // /ui/page-association/show/signed-out
   test("a signed-out show reads the account again", async () => {
     const requests = api({
       "GET /api/account": inTurn(signedInAs("alice"), signedOut),
@@ -836,8 +836,8 @@ describe("Header", () => {
     expect(count(requests, "GET", "/api/account")).toBeGreaterThanOrEqual(2);
   });
 
-  // /ui/component-header/events/account
-  // /ui/page-association/events/register/signed-out
+  // /ui/component-header/show
+  // /ui/page-association/register-click/signed-out
   test("a signed-out registration reads the account again", async () => {
     const { requests } = await submit(
       { name: "Jean Roy" },
@@ -851,8 +851,8 @@ describe("Header", () => {
     expect(count(requests, "GET", "/api/account")).toBeGreaterThanOrEqual(2);
   });
 
-  // /ui/component-header/events/account
-  // /ui/page-association/events/confirm/signed-out
+  // /ui/component-header/show
+  // /ui/page-association/confirm-click/signed-out
   test("a signed-out confirmation reads the account again", async () => {
     const { requests } = await confirmWith(refusal(401, "signed-out"), {
       "GET /api/account": inTurn(signedInAs("alice"), signedOut),

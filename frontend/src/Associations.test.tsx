@@ -197,7 +197,7 @@ afterEach(() => {
 });
 
 describe("Header", () => {
-  // /ui/component-header/events/associations
+  // /ui/component-header/associations-click
   test("My associations opens the My associations page", async () => {
     api({ "GET /api/associations": names() });
     const user = userEvent.setup();
@@ -211,8 +211,8 @@ describe("Header", () => {
     expect(window.location.pathname).toBe("/associations");
   });
 
-  // /ui/component-header/events/account
-  // /ui/page-my-associations/events/list/signed-out
+  // /ui/component-header/show
+  // /ui/page-my-associations/show/signed-out
   test("a signed-out list reads the account again", async () => {
     const requests = api({
       "GET /api/account": inTurn(signedInAs("alice"), signedOut),
@@ -226,8 +226,8 @@ describe("Header", () => {
     expect(count(requests, "GET", "/api/account")).toBeGreaterThanOrEqual(2);
   });
 
-  // /ui/component-header/events/account
-  // /ui/page-my-associations/events/create/signed-out
+  // /ui/component-header/show
+  // /ui/page-my-associations/create-click/signed-out
   test("a signed-out creation reads the account again", async () => {
     const { requests } = await submit(
       "Atelier Villeray",
@@ -243,11 +243,11 @@ describe("Header", () => {
 });
 
 describe("My associations page", () => {
-  // /ui/page-my-associations/view/title
-  // /ui/page-my-associations/view/header
-  // /ui/page-my-associations/view/heading
-  // /ui/page-my-associations/view/content
-  // /ui/page-my-associations/events/list
+  // /ui/page-my-associations/title
+  // /ui/page-my-associations/header
+  // /ui/page-my-associations/heading
+  // /ui/page-my-associations/content
+  // /ui/page-my-associations/show
   test("while the list is not answered, the content area is empty", async () => {
     const requests = api({ "GET /api/associations": never });
     await visit("/associations");
@@ -266,12 +266,12 @@ describe("My associations page", () => {
     expect(main().queryByRole("link")).toBeNull();
   });
 
-  // /ui/page-my-associations/events/list
-  // /ui/page-my-associations/events/list/result
-  // /ui/page-my-associations/view/list
-  // /ui/page-my-associations/view/name
-  // /ui/page-my-associations/view/create
-  // /ui/page-my-associations/view/message
+  // /ui/page-my-associations/show
+  // /ui/page-my-associations/show/result
+  // /ui/page-my-associations/list
+  // /ui/page-my-associations/name
+  // /ui/page-my-associations/create
+  // /ui/page-my-associations/message
   // /operations/list-associations/result
   test("lists the names in their order, then the form", async () => {
     api({
@@ -301,7 +301,7 @@ describe("My associations page", () => {
     ]);
   });
 
-  // /ui/page-my-associations/events/open
+  // /ui/page-my-associations/open
   test("a name opens the Association page of its slug", async () => {
     api({
       "GET /api/associations": names("Atelier Rosemont", "Outils partagés"),
@@ -321,8 +321,8 @@ describe("My associations page", () => {
     ).toBeNull();
   });
 
-  // /ui/page-my-associations/events/list/result
-  // /ui/page-my-associations/view/none
+  // /ui/page-my-associations/show/result
+  // /ui/page-my-associations/none
   test("with no association, it says so, then shows the form", async () => {
     api({ "GET /api/associations": names() });
     await visit("/associations");
@@ -339,9 +339,9 @@ describe("My associations page", () => {
     ]);
   });
 
-  // /ui/page-my-associations/events/list/signed-out
-  // /ui/page-my-associations/view/sign-in-needed
-  // /ui/page-my-associations/view/sign-in
+  // /ui/page-my-associations/show/signed-out
+  // /ui/page-my-associations/sign-in-needed
+  // /ui/page-my-associations/sign-in
   // /operations/list-associations/signed-out
   test("signed out, it asks to sign in", async () => {
     api({
@@ -353,8 +353,8 @@ describe("My associations page", () => {
     await expectSignInNeeded();
   });
 
-  // /ui/page-my-associations/events/list/no-answer
-  // /ui/page-my-associations/view/unavailable
+  // /ui/page-my-associations/show/no-answer
+  // /ui/page-my-associations/unavailable
   test.each([
     ["an error answer", () => json({}, 500)],
     ["a network failure", networkFailure],
@@ -375,8 +375,8 @@ describe("My associations page", () => {
     20_000,
   );
 
-  // /ui/page-my-associations/events/list/no-answer
-  // /ui/page-my-associations/events/list/result
+  // /ui/page-my-associations/show/no-answer
+  // /ui/page-my-associations/show/result
   test("the unavailable text differs from the no-association text", async () => {
     api({ "GET /api/associations": names() });
     await visit("/associations");
@@ -393,11 +393,11 @@ describe("My associations page", () => {
     expect(freeText(HEADING)).not.toBe(none);
   }, 20_000);
 
-  // /ui/page-my-associations/view/title
-  // /ui/page-my-associations/view/heading
-  // /ui/page-my-associations/view/name
-  // /ui/page-my-associations/view/create
-  // /ui/page-my-associations/view/sign-in
+  // /ui/page-my-associations/title
+  // /ui/page-my-associations/heading
+  // /ui/page-my-associations/name
+  // /ui/page-my-associations/create
+  // /ui/page-my-associations/sign-in
   test("in English", async () => {
     localStorage.setItem("language", "en");
     api({ "GET /api/associations": names("Outils partagés") });
@@ -425,7 +425,7 @@ describe("My associations page", () => {
     ).toBeInTheDocument();
   });
 
-  // /ui/page-my-associations/events/sign-in
+  // /ui/page-my-associations/sign-in-click
   test("Sign in opens the Sign-in page", async () => {
     api({
       "GET /api/account": signedOut,
@@ -442,10 +442,10 @@ describe("My associations page", () => {
     expect(window.location.pathname).toBe("/signin");
   });
 
-  // /ui/page-my-associations/events/list
-  // /ui/page-my-associations/events/list/signed-out
-  // /ui/component-header/events/sign-out/ended
-  // /ui/component-header/events/sign-out/no-answer
+  // /ui/page-my-associations/show
+  // /ui/page-my-associations/show/signed-out
+  // /ui/component-header/sign-out-click/ended
+  // /ui/component-header/sign-out-click/no-answer
   test.each([
     ["ended", noContent],
     ["no-answer", networkFailure],
@@ -468,10 +468,10 @@ describe("My associations page", () => {
     expect(window.location.pathname).toBe("/associations");
   });
 
-  // /ui/page-my-associations/events/create
-  // /ui/page-my-associations/events/create/created
-  // /ui/page-my-associations/events/list
-  // /ui/page-my-associations/events/list/result
+  // /ui/page-my-associations/create-click
+  // /ui/page-my-associations/create-click/created
+  // /ui/page-my-associations/show
+  // /ui/page-my-associations/show/result
   test("Create runs Create association with the field, then empties it and reads the list again", async () => {
     const requests = api({
       "GET /api/associations": inTurn(
@@ -502,7 +502,7 @@ describe("My associations page", () => {
     expect(window.location.pathname).toBe("/associations");
   });
 
-  // /ui/page-my-associations/events/create
+  // /ui/page-my-associations/create-click
   test("Enter in the field runs Create association", async () => {
     const requests = api({
       "GET /api/associations": names(),
@@ -516,8 +516,8 @@ describe("My associations page", () => {
     expect(creations(requests)[0]?.body).toEqual({ name: "Atelier Villeray" });
   });
 
-  // /ui/page-my-associations/events/create/created
-  // /ui/page-my-associations/view/message
+  // /ui/page-my-associations/create-click/created
+  // /ui/page-my-associations/message
   test("a creation hides the message of an earlier one", async () => {
     const { user } = await submit(
       "Outils partagés",
@@ -543,9 +543,9 @@ describe("My associations page", () => {
     expect(main().getByLabelText(FIELD)).toHaveValue("");
   });
 
-  // /ui/page-my-associations/events/create/invalid-name
-  // /ui/page-my-associations/events/create/taken
-  // /ui/page-my-associations/events/create/no-answer
+  // /ui/page-my-associations/create-click/invalid-name
+  // /ui/page-my-associations/create-click/taken
+  // /ui/page-my-associations/create-click/no-answer
   // /model/association-name/form
   test("an invalid name, a taken name and a failure show different messages", async () => {
     const invalid = await createMessage(() =>
@@ -562,8 +562,8 @@ describe("My associations page", () => {
     }
   });
 
-  // /ui/page-my-associations/events/create/signed-out
-  // /ui/page-my-associations/view/sign-in-needed
+  // /ui/page-my-associations/create-click/signed-out
+  // /ui/page-my-associations/sign-in-needed
   // /operations/create-association/signed-out
   test("a signed-out creation asks to sign in", async () => {
     await submit("Atelier Villeray", () => json({ error: "signed-out" }, 401), {

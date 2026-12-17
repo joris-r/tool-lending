@@ -1,12 +1,12 @@
-# API
+# Tool lending: api
 
-## General
-
-The frontend runs in the visitor's browser and calls the API on the
-server: JSON in answer.
-
+Inputs:
 - `visitor`: the visitor of the request's browser.
 - `now`: the server's clock when the request arrives.
+
+Statements:
+- The frontend runs in the visitor's browser and calls the API on the
+  server: JSON in answer.
 - [framing] Every answer forbids browsers to show it inside a frame.
 - [nosniff] Every answer forbids browsers to read it as another type
   than the one it declares.
@@ -21,30 +21,50 @@ server: JSON in answer.
 
 ## Get greeting
 
-`GET /api/greeting?language=<language>` runs /operations/get-greeting.
+Call:
+- `GET /api/greeting?language=<language>`
 
+Runs:
+- /operations/get-greeting
+
+Answers:
 - [result] 200 with `{"text": "<text>"}`.
 
 ## Get account
 
-`GET /api/account` runs /users/operations/get-account.
+Call:
+- `GET /api/account`
 
+Runs:
+- /users/operations/get-account
+
+Answers:
 - [signed-in] 200 with `{"login": "<login>"}`.
 - [signed-out] 200 with `{"login": null}`.
 
 ## Sign up
 
-`POST /api/signup` with `{"login": "alice", "password": "correct
-horse"}` runs /users/operations/sign-up.
+Call:
+- `POST /api/signup` with `{"login": "alice", "password": "correct
+  horse"}`
 
+Runs:
+- /users/operations/sign-up
+
+Answers:
 - [taken] 409, error `login-taken`.
 - [created] 201 with `{"login": "<login>"}`.
 
 ## Sign in
 
-`POST /api/signin` with `{"login": "alice", "password": "correct
-horse"}` runs /users/operations/sign-in.
+Call:
+- `POST /api/signin` with `{"login": "alice", "password": "correct
+  horse"}`
 
+Runs:
+- /users/operations/sign-in
+
+Answers:
 - [unknown] 401, error `wrong-credentials`.
 - [locked] 429, error `locked`.
 - [lock] 401, error `wrong-credentials`.
@@ -53,14 +73,24 @@ horse"}` runs /users/operations/sign-in.
 
 ## Sign out
 
-`POST /api/signout` with `{}` runs /users/operations/sign-out.
+Call:
+- `POST /api/signout` with `{}`
 
+Runs:
+- /users/operations/sign-out
+
+Answers:
 - [ended] 204.
 
 ## List associations
 
-`GET /api/associations` runs /operations/list-associations.
+Call:
+- `GET /api/associations`
 
+Runs:
+- /operations/list-associations
+
+Answers:
 - [signed-out] 401, error `signed-out`.
 - [result] 200 with
   `{"associations": [{"name": "<name>", "slug": "<slug>"}]}`, one
@@ -68,9 +98,13 @@ horse"}` runs /users/operations/sign-in.
 
 ## Create association
 
-`POST /api/associations` with `{"name": "Outils partagés"}` runs
-/operations/create-association.
+Call:
+- `POST /api/associations` with `{"name": "Outils partagés"}`
 
+Runs:
+- /operations/create-association
+
+Answers:
 - [signed-out] 401, error `signed-out`.
 - [invalid-name] 422, error `invalid-name`.
 - [taken] 409, error `name-taken`.
@@ -79,8 +113,13 @@ horse"}` runs /users/operations/sign-in.
 
 ## Show association
 
-`GET /api/associations/<slug>` runs /operations/show-association.
+Call:
+- `GET /api/associations/<slug>`
 
+Runs:
+- /operations/show-association
+
+Answers:
 - [signed-out] 401, error `signed-out`.
 - [not-managed] 404, error `not-found`.
 - [result] 200 with `{"name": "<name>", "slug": "<slug>", "members":
@@ -90,10 +129,14 @@ horse"}` runs /users/operations/sign-in.
 
 ## Register member
 
-`POST /api/associations/<slug>/members` with `{"name": "Marie
-Tremblay", "phone": "514 555-0123", "email": "", "confirmed": false}`
-runs /operations/register-member.
+Call:
+- `POST /api/associations/<slug>/members` with `{"name": "Marie
+  Tremblay", "phone": "514 555-0123", "email": "", "confirmed": false}`
 
+Runs:
+- /operations/register-member
+
+Answers:
 - [signed-out] 401, error `signed-out`.
 - [not-managed] 404, error `not-found`.
 - [invalid-name] 422, error `invalid-name`.

@@ -1,9 +1,11 @@
-# Model
+# Tool lending: model
 
 ## State
 
-The state: everything the app stores outside its domains.
+Meaning:
+- The state: everything the app stores outside its domains.
 
+Fields:
 - `greeting: /model/greeting`, in the database.
 - `associations: set of /model/association`, in the database.
 - `members: set of /model/member`, in the database.
@@ -15,8 +17,10 @@ Definitions:
 
 ## Greeting
 
-The welcome text of the Home page.
+Meaning:
+- The welcome text of the Home page.
 
+Fields:
 - `texts: map from /users/model/language to string`, the text in
   each language.
 
@@ -26,7 +30,8 @@ Invariants:
 
 ## Association name
 
-- A `string`.
+Subset of:
+- `string`
 
 Invariants:
 - [form] 1 to 100 characters, with no Unicode whitespace at its start
@@ -34,9 +39,11 @@ Invariants:
 
 ## Association slug
 
-The part of an association's address that names it.
+Meaning:
+- The part of an association's address that names it.
 
-- A `string`.
+Subset of:
+- `string`
 
 Invariants:
 - [form] 1 to 70 characters, each an ASCII lower-case letter, a digit
@@ -44,7 +51,8 @@ Invariants:
 
 ## Association
 
-A neighbourhood association that lends tools to its members.
+Meaning:
+- A neighbourhood association that lends tools to its members.
 
 Entity:
 - `name: /model/association-name`
@@ -75,7 +83,8 @@ Definitions:
 
 ## Member name
 
-- A `string`.
+Subset of:
+- `string`
 
 Invariants:
 - [form] 1 to 100 characters, with no Unicode whitespace at its start
@@ -83,9 +92,11 @@ Invariants:
 
 ## Phone
 
-A phone number, as the manager writes it.
+Meaning:
+- A phone number, as the manager writes it.
 
-- A `string`.
+Subset of:
+- `string`
 
 Invariants:
 - [form] 1 to 30 characters, with no Unicode whitespace at its start
@@ -93,7 +104,8 @@ Invariants:
 
 ## Email
 
-- A `string`.
+Subset of:
+- `string`
 
 Invariants:
 - [form] 3 to 254 characters, no Unicode whitespace, and exactly one
@@ -101,8 +113,9 @@ Invariants:
 
 ## Member
 
-Someone who borrows the tools of an association; a record, not an
-account.
+Meaning:
+- Someone who borrows the tools of an association; a record, not an
+  account.
 
 Entity:
 - `association: /model/association`, the association it belongs to.

@@ -98,7 +98,7 @@ test("Taken login", async ({ page, request }) => {
 });
 
 // /scenarios/password-guessing
-// /security/threats/the-http-interface/password-guessing
+// /security/the-http-interface/password-guessing
 test("Password guessing", async ({ playwright, baseURL }) => {
   const owner = await playwright.request.newContext({ baseURL });
   const stored = await owner.post("/api/signup", {

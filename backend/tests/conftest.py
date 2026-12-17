@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 
 from tool_lending.app import create_app
 
-# Cheap password hashing for the tests (/technical/stack).
+# Cheap password hashing for the tests (/technical/general).
 os.environ["FAST_PASSWORD_HASH"] = "1"
 
 INDEX_HTML = "<!doctype html><html><body><div id=root></div></body></html>"

@@ -1,5 +1,9 @@
-# Tool lending documentation
+# Tool lending: index
 
+Depends on:
+- [/users](users/README.md): visitors, accounts and sessions.
+
+Documents:
 - [overview.md](overview.md): what the app is for.
 - [technical.md](technical.md): stack, architecture, conventions,
   tests.
@@ -14,6 +18,3 @@
 - [contents.md](contents.md): the authored texts, in French and
   English.
 - [scenarios.md](scenarios.md): typical use.
-
-Domains:
-- [users/](users/README.md): visitors, accounts and sessions.

@@ -12,8 +12,8 @@ declare global {
 }
 
 // /scenarios/switching-language
-// /ui/component-header/events/language-switch
-// /ui/component-header/events/language-switch/chosen
+// /ui/component-header/language-switch-click
+// /ui/component-header/language-switch-click/chosen
 test("Switching language", async ({ page }) => {
   await page.goto("/");
 

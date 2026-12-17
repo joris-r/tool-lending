@@ -1,15 +1,14 @@
-# Page Association
+# Tool lending: Page Association
 
-At `/associations/<slug>`.
+Route:
+- `/associations/<slug>`
 
-## View
-
+View:
 1. [title] Document title: the association's name of the last
-   ./events/show/result; the app name of /contents/home-page before
-   it.
+   ./show/result; the app name of /contents/home-page before it.
 2. [header] Component Header.
 3. [heading] Heading: the association's name of the last
-   ./events/show/result; empty before it.
+   ./show/result; empty before it.
 4. [content] Content area; initially empty.
    1. [sign-in-needed] Text that signing in is needed to see the
       association.
@@ -36,91 +35,89 @@ At `/associations/<slug>`.
    12. [confirm] Button `Inscrire quand même` in French,
        `Register anyway` in English; initially hidden.
    13. [message] Message; initially hidden; free while a run of
-       ./events/register or ./events/confirm waits for its answer.
+       ./register-click or ./confirm-click waits for its answer.
 
-## Events
-
+Events:
 - [show] On any of:
   - arrival
-  - /ui/component-header/events/sign-out/ended
-  - /ui/component-header/events/sign-out/no-answer
-  - ./events/register/registered
-  - ./events/confirm/registered
+  - /ui/component-header/sign-out-click/ended
+  - /ui/component-header/sign-out-click/no-answer
+  - ./register-click/registered
+  - ./confirm-click/registered
 
   Does:
   - runs /operations/show-association
 
   Outcomes:
   - [signed-out]
-    - ./view/content shows ./view/sign-in-needed, then ./view/sign-in
+    - ./content shows ./sign-in-needed, then ./sign-in
   - [not-managed]
-    - ./view/content shows ./view/not-found
+    - ./content shows ./not-found
   - [result]
-    - ./view/content shows ./view/members when it holds a member,
-      ./view/none otherwise, then ./view/name, ./view/phone,
-      ./view/email, ./view/register, ./view/namesake, ./view/confirm
-      and ./view/message
+    - ./content shows ./members when it holds a member, ./none
+      otherwise, then ./name, ./phone, ./email, ./register,
+      ./namesake, ./confirm and ./message
   - [no-answer]
-    - ./view/content shows ./view/unavailable
+    - ./content shows ./unavailable
 
-- [register] On any of:
-  - click on ./view/register
-  - enter on ./view/name
-  - enter on ./view/phone
-  - enter on ./view/email
+- [register-click] On any of:
+  - click on ./register
+  - enter on ./name
+  - enter on ./phone
+  - enter on ./email
 
   Does:
   - runs /operations/register-member with `confirmed` from false
 
   Outcomes:
   - [signed-out]
-    - ./view/content shows ./view/sign-in-needed, then ./view/sign-in
+    - ./content shows ./sign-in-needed, then ./sign-in
   - [not-managed]
-    - ./view/content shows ./view/not-found
+    - ./content shows ./not-found
   - [invalid-name]
-    - ./view/message shows the rule of /model/member-name/form
+    - ./message shows the rule of /model/member-name/form
   - [invalid-phone]
-    - ./view/message shows the rule of /model/phone/form
+    - ./message shows the rule of /model/phone/form
   - [invalid-email]
-    - ./view/message shows the rule of /model/email/form
+    - ./message shows the rule of /model/email/form
   - [namesake]
-    - ./view/message hidden
-    - ./view/namesake and ./view/confirm shown
+    - ./message hidden
+    - ./namesake and ./confirm shown
   - [registered]
-    - ./view/name, ./view/phone and ./view/email empty
-    - ./view/namesake, ./view/confirm and ./view/message hidden
+    - ./name, ./phone and ./email empty
+    - ./namesake, ./confirm and ./message hidden
   - [no-answer]
-    - ./view/message shows that the member cannot be registered for
+    - ./message shows that the member cannot be registered for
       now
 
-- [name-change] On change of ./view/name:
-  - ./view/namesake and ./view/confirm hidden
+- [name-change] On change of ./name:
+  - ./namesake and ./confirm hidden
 
-- [confirm] On click on ./view/confirm:
+- [confirm-click] On click on ./confirm:
   - runs /operations/register-member with `confirmed` from true
 
   Outcomes:
   - [signed-out]
-    - ./view/content shows ./view/sign-in-needed, then ./view/sign-in
+    - ./content shows ./sign-in-needed, then ./sign-in
   - [not-managed]
-    - ./view/content shows ./view/not-found
+    - ./content shows ./not-found
   - [invalid-name]
-    - ./view/namesake and ./view/confirm hidden
-    - ./view/message shows the rule of /model/member-name/form
+    - ./namesake and ./confirm hidden
+    - ./message shows the rule of /model/member-name/form
   - [invalid-phone]
-    - ./view/namesake and ./view/confirm hidden
-    - ./view/message shows the rule of /model/phone/form
+    - ./namesake and ./confirm hidden
+    - ./message shows the rule of /model/phone/form
   - [invalid-email]
-    - ./view/namesake and ./view/confirm hidden
-    - ./view/message shows the rule of /model/email/form
+    - ./namesake and ./confirm hidden
+    - ./message shows the rule of /model/email/form
   - [namesake]
-    - ./view/message hidden
+    - ./message hidden
   - [registered]
-    - ./view/name, ./view/phone and ./view/email empty
-    - ./view/namesake, ./view/confirm and ./view/message hidden
+    - ./name, ./phone and ./email empty
+    - ./namesake, ./confirm and ./message hidden
   - [no-answer]
-    - ./view/message shows that the member cannot be registered for
+    - ./message shows that the member cannot be registered for
       now
 
-- [sign-in] On click on ./view/sign-in:
+- [sign-in-click] On click on ./sign-in:
   - goes to Page Sign-in

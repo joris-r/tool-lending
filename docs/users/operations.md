@@ -1,7 +1,6 @@
-# Operations
+# Users: operations
 
-## Initial state
-
+Initial state:
 - [no-accounts] No account and no session are stored.
 - [new-visitor] A browser that keeps nothing for the app is a visitor
   with no `language` and no `session`.

@@ -1,9 +1,9 @@
-# Page My associations
+# Tool lending: Page My associations
 
-At `/associations`.
+Route:
+- `/associations`
 
-## View
-
+View:
 1. [title] Document title: `Mes associations` in French,
    `My associations` in English.
 2. [header] Component Header.
@@ -23,52 +23,50 @@ At `/associations`.
    7. [create] Button `Créer l'association` in French,
       `Create association` in English.
    8. [message] Message; initially hidden; free while a run of
-      ./events/create waits for its answer.
+      ./create-click waits for its answer.
 
-## Events
-
-- [list] On any of:
+Events:
+- [show] On any of:
   - arrival
-  - /ui/component-header/events/sign-out/ended
-  - /ui/component-header/events/sign-out/no-answer
-  - ./events/create/created
+  - /ui/component-header/sign-out-click/ended
+  - /ui/component-header/sign-out-click/no-answer
+  - ./create-click/created
 
   Does:
   - runs /operations/list-associations
 
   Outcomes:
   - [signed-out]
-    - ./view/content shows ./view/sign-in-needed, then ./view/sign-in
+    - ./content shows ./sign-in-needed, then ./sign-in
   - [result]
-    - ./view/content shows ./view/list when it holds an association,
-      ./view/none otherwise, then ./view/name, ./view/create and
-      ./view/message
+    - ./content shows ./list when it holds an association, ./none
+      otherwise, then ./name, ./create and ./message
   - [no-answer]
-    - ./view/content shows ./view/unavailable
+    - ./content shows ./unavailable
 
-- [create] On any of:
-  - click on ./view/create
-  - enter on ./view/name
+- [create-click] On any of:
+  - click on ./create
+  - enter on ./name
 
   Does:
-  - runs /operations/create-association with `name` from ./view/name
+  - runs /operations/create-association with `name` from ./name
 
   Outcomes:
   - [signed-out]
-    - ./view/content shows ./view/sign-in-needed, then ./view/sign-in
+    - ./content shows ./sign-in-needed, then ./sign-in
   - [invalid-name]
-    - ./view/message shows the rule of /model/association-name/form
+    - ./message shows the rule of /model/association-name/form
   - [taken]
-    - ./view/message shows that the name is taken
+    - ./message shows that the name is taken
   - [created]
-    - ./view/name empty
-    - ./view/message hidden
+    - ./name empty
+    - ./message hidden
   - [no-answer]
-    - ./view/message shows that the association cannot be created for
+    - ./message shows that the association cannot be created for
       now
 
-- [sign-in] On click on ./view/sign-in:
+- [sign-in-click] On click on ./sign-in:
   - goes to Page Sign-in
 
-- [open] On click on a name of ./view/list:
+- [open] On click on a name of ./list:
   - goes to Page Association of that association's slug

@@ -1,7 +1,6 @@
-# Technical
+# Tool lending: technical
 
-## Stack
-
+Stack:
 - Backend: Python 3.14, FastAPI, served by Uvicorn. SQLite, in the
   file named by `DATABASE_PATH`, through SQLAlchemy 2; schema and data
   changes are Alembic migrations, applied at start.
@@ -13,8 +12,7 @@
 - Configuration by environment variables only: `HOST`, `PORT`,
   `DATABASE_PATH` and `FAST_PASSWORD_HASH`.
 
-## Architecture
-
+Architecture:
 - The frontend is a single-page application; it calls the backend's
   JSON API under `/api/`, and the backend serves its build for every
   other path.
@@ -26,8 +24,7 @@
   `backend/tests/`), `frontend/` (sources in `frontend/src/`, texts in
   `frontend/src/locales/`), `e2e/` for the browser tests.
 
-## Conventions
-
+Conventions:
 - Code, identifiers and documentation in English; every displayed
   text exists in French and English.
 - The specification states the exact texts only in
@@ -46,10 +43,7 @@
   frontend and browser tests by npm, with `package-lock.json`
   committed.
 
-## Tests
-
-### Levels
-
+Test levels:
 - API: pytest and FastAPI's test client, on a fresh database per
   test; it observes the operations, their results and the state, and
   cannot observe the browser.
@@ -60,14 +54,12 @@
   it observes the scenarios and the display, and cannot observe the
   state but through the pages.
 
-### Budget
-
+Test budget:
 - API: at most 30 s on 8 cores (i7-4790K).
 - Component: at most 30 s on 8 cores (i7-4790K).
 - Browser: at most 1 min on 8 cores (i7-4790K).
 
-### Checks
-
+Checks:
 - Full: `./check` at the root, running:
   - backend: Ruff (lint and format check), mypy in strict mode, pytest,
     and `pip-audit` as the dependency audit;
@@ -75,5 +67,5 @@
     the API types check, which fails when they are out of date, and
     `npm audit --audit-level=high` as the dependency audit;
   - the browser tests.
-- `./check` must pass before every commit; GitHub Actions runs it on
-  every push.
+- [!every-commit] `./check` must pass before every commit; GitHub
+  Actions runs it on every push.

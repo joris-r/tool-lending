@@ -1,33 +1,29 @@
-# Security
+# Tool lending: security
 
-## Assets
-
+Assets:
 - The integrity of the pages and answers the app serves.
 - The accounts: their passwords, and the sessions that act as them.
 - The associations, and who manages them.
 - The members of each association: their names, phones and emails,
   personal data under Law 25.
 
-## Actors
-
+Actors:
 - An anonymous client: anyone on the internet, sending any request.
 - A foreign page: a page of another site, open in a visitor's
   browser.
 - A database reader: anyone who gets a copy of the database, such as
   a backup.
 
-The managers of an association trust each other.
+Trust:
+- The managers of an association trust each other.
 
-## Boundaries
+## The HTTP interface
 
-- The HTTP interface: the app's pages and API, open to the internet,
-  for visitors, anonymous clients and foreign pages.
-- The database file: the stored data, for database readers.
+Exposes:
+- The app's pages and API, open to the internet, for visitors,
+  anonymous clients and foreign pages.
 
-## Threats
-
-### The HTTP interface
-
+Threats:
 - [!framing] A foreign page shows the app's pages in a frame, to make a
   visitor click them unknowingly.
   - Mitigated: answers forbid framing.
@@ -39,11 +35,11 @@ The managers of an association trust each other.
 - [!injection] An anonymous client gets its input rendered as markup
   in a page.
   - Mitigated: React's escaping, no raw HTML.
-    - /technical/conventions/escaping
+    - /technical/general/escaping
 - [!dependency] A known vulnerability in a dependency is exploited
   through the HTTP interface.
   - Mitigated: dependency audit before every commit.
-    - /technical/tests/checks
+    - /technical/general/every-commit
 - [!flood] An anonymous client floods the server with requests.
   - Accepted: the server's availability, password hashing included,
     left to the host's reverse proxy.
@@ -51,7 +47,7 @@ The managers of an association trust each other.
   acts as their account.
   - Mitigated: an unguessable token, in a cookie that scripts cannot
     read and that travels only over HTTPS.
-    - /technical/conventions/session-token
+    - /technical/general/session-token
     - /api/general/session-cookie
 - [!cross-site] A foreign page has a visitor's browser sign up, sign
   in, sign out, create an association or register a member, or reads
@@ -105,14 +101,18 @@ The managers of an association trust each other.
   - Accepted: accounts without limit, bounded by the reverse proxy's
     flood limits.
 
-### The database file
+## The database file
 
+Exposes:
+- The stored data, for database readers.
+
+Threats:
 - [!password-leak] A database reader recovers passwords, or uses
   sessions.
   - Mitigated: passwords and session tokens are stored only as
     hashes.
-    - /technical/conventions/password-hash
-    - /technical/conventions/session-token
+    - /technical/general/password-hash
+    - /technical/general/session-token
   - Accepted: the logins, the associations and their managers, and
     offline guesses at weak passwords.
 - [!member-leak] A database reader reads the members' names, phones

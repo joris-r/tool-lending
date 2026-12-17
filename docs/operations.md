@@ -1,7 +1,6 @@
-# Operations
+# Tool lending: operations
 
-## Initial state
-
+Initial state:
 - [greeting] The greeting holds, for each language, the welcome text
   of /contents/home-page in that language.
 - [no-associations] No association and no member are stored.
