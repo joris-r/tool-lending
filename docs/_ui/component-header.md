@@ -2,25 +2,22 @@
 
 View:
 1. [app-name] Link: the app name of /contents/home-page.
-2. [account] Account area; initially empty.
+2. [account] Account area: what the last ./show shows in it, across
+   pages.
    1. [sign-in] Link `Se connecter` in French, `Sign in` in English.
    2. [sign-up] Link `Créer un compte` in French, `Sign up` in
       English.
    3. [associations] Link `Mes associations` in French,
       `My associations` in English.
-   4. [login] The login of the last ./show/signed-in.
+   4. [login] The login of the last ./show/signed-in, across pages.
    5. [sign-out] Button `Se déconnecter` in French, `Sign out` in
       English.
 3. [language-switch] Button for the language that is not the
    **display language**: `English` for `en`, `Français` for `fr`.
 
-Statements:
-- Arriving on a page from another starts no event of the Header and
-  keeps its elements.
-
 Events:
 - [show] On any of:
-  - arrival
+  - start
   - /ui/page-sign-up/form-submit/created
   - /ui/page-sign-in/form-submit/signed-in
   - ./sign-out-click/ended
