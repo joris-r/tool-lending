@@ -78,7 +78,6 @@ def listed(client: TestClient) -> dict[str, str]:
 
 
 # /migrations/association-slugs/slugs
-# /model/association/new-slug
 # /model/state/alphabetical
 def test_stored_associations_get_their_slugs_in_alphabetical_order(
     migrated: FastAPI,

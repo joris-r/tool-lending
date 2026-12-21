@@ -88,8 +88,7 @@ def alice_with_association(browser: Browser) -> tuple[TestClient, str]:
 # /operations/create-association/created
 # /api/create-association/created
 # /api/list-associations/result
-# /model/association/base-slug
-# /model/association/new-slug
+# /model/association/readable-slug
 # /model/association-slug/form
 @pytest.mark.parametrize(
     ("name", "slug"),
@@ -98,21 +97,16 @@ def alice_with_association(browser: Browser) -> tuple[TestClient, str]:
         ("  Outils partagés ", "outils-partages"),
         ("ABC", "abc"),
         ("Ébène", "ebene"),
-        ("Atelier n°3 — Villeray", "atelier-n-3-villeray"),
-        ("--Atelier--", "atelier"),
-        ("Atelier 2026", "atelier-2026"),
         ("Çà et là", "ca-et-la"),
-        ("😀", "association"),
-        ("!!!", "association"),
-        ("a" * 100, "a" * 60),
-        ("a" * 59 + " b", "a" * 59),
-        ("a" * 58 + " bb", "a" * 58 + "-b"),
-        # Digits other than ASCII ones are other characters.
-        ("Atelier ٣", "atelier"),
-        ("Atelier ３", "atelier"),
+        ("Atelier 2026", "atelier-2026"),
+        ("2026", "2026"),
+        ("a", "a"),
+        ("a" * 60, "a" * 60),
+        ("a" * 58 + " b", "a" * 58 + "-b"),
+        ("É" * 60, "e" * 60),
     ],
 )
-def test_a_new_association_gets_the_base_slug_of_its_name(
+def test_a_readable_name_gets_its_readable_slug(
     browser: Browser, name: str, slug: str
 ) -> None:
     alice = signed_up(browser, "alice")
@@ -121,44 +115,87 @@ def test_a_new_association_gets_the_base_slug_of_its_name(
     assert_slugs_valid(alice)
 
 
-# /model/association/new-slug
+# /operations/create-association/created
+# /api/create-association/created
+# /api/list-associations/result
+# /model/association/readable-slug
+# /model/association-slug/form
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Outils partagés!",
+        "Outils  partagés",
+        "Outils\tpartagés",
+        "Outils\u00a0partagés",
+        "Atelier n°3 — Villeray",
+        "--Atelier--",
+        "Straße",
+        "😀",
+        "!!!",
+        "a" * 61,
+        "a" * 59 + " b",
+        "a" * 100,
+        # Digits other than ASCII ones are not ASCII digits.
+        "Atelier ٣",
+        "Atelier ３",
+    ],
+)
+def test_a_name_without_readable_slug_gets_a_slug_of_its_form(
+    browser: Browser, name: str
+) -> None:
+    alice = signed_up(browser, "alice")
+    slug = created_slug(alice, name)
+    assert listed_slugs(alice) == {name.strip(): slug}
+    assert_slugs_valid(alice)
+
+
+# /operations/create-association/created
+# /model/association/readable-slug
 # /model/association/unique-slug
 # /model/association-slug/form
-# /operations/create-association/created
-def test_a_taken_base_slug_gets_the_smallest_free_number(browser: Browser) -> None:
+def test_a_taken_readable_slug_gives_another_free_slug(browser: Browser) -> None:
     alice = signed_up(browser, "alice")
     bob = signed_up(browser, "bob")
     assert created_slug(alice, "Outils partagés") == "outils-partages"
     # Another account's association takes a slug too.
-    assert created_slug(bob, "Outils partages") == "outils-partages-2"
-    assert created_slug(alice, "Outils partagés!") == "outils-partages-3"
-    # A base slug that looks numbered is a base slug of its own.
-    assert created_slug(alice, "Outils partagés 2") == "outils-partages-2-2"
-    assert created_slug(alice, "Outils partagés 4") == "outils-partages-4"
-    assert created_slug(bob, "outils, partagés") == "outils-partages-5"
+    taken_by_bob = created_slug(bob, "Outils partages")
+    assert taken_by_bob != "outils-partages"
+    # Its readable slug, unless the free slug of the earlier name took it.
+    taken_by_alice = created_slug(alice, "Outils partages 2")
+    if taken_by_bob != "outils-partages-2":
+        assert taken_by_alice == "outils-partages-2"
 
+    # Every association keeps its own slug.
     assert listed_slugs(alice) == {
         "Outils partagés": "outils-partages",
-        "Outils partagés!": "outils-partages-3",
-        "Outils partagés 2": "outils-partages-2-2",
-        "Outils partagés 4": "outils-partages-4",
+        "Outils partages 2": taken_by_alice,
     }
-    assert listed_slugs(bob) == {
-        "Outils partages": "outils-partages-2",
-        "outils, partagés": "outils-partages-5",
-    }
+    assert listed_slugs(bob) == {"Outils partages": taken_by_bob}
+    # A readable slug still free is used, whatever associations exist.
+    atelier = created_slug(bob, "Atelier")
+    if "atelier" not in (taken_by_bob, taken_by_alice):
+        assert atelier == "atelier"
     assert_slugs_valid(alice, bob)
 
 
-# /model/association/new-slug
+# /operations/create-association/created
+# /model/association/unique-slug
 # /model/association-slug/form
-def test_a_numbered_slug_of_a_long_name_stays_within_its_form(
-    browser: Browser,
-) -> None:
+def test_names_that_collide_get_distinct_slugs(browser: Browser) -> None:
     alice = signed_up(browser, "alice")
-    assert created_slug(alice, "a" * 100) == "a" * 60
-    assert created_slug(alice, "a" * 99 + "!") == "a" * 60 + "-2"
-    assert_slugs_valid(alice)
+    bob = signed_up(browser, "bob")
+    names = ["Atelier", "Atelier!", "Atelier?", "--Atelier--", "Atelier 2"]
+    for name in names[:3]:
+        created_slug(alice, name)
+    for name in names[3:]:
+        created_slug(bob, name)
+    created_slug(alice, "a" * 100)
+    created_slug(alice, "a" * 99 + "!")
+    created_slug(bob, "😀")
+    created_slug(bob, "!!!")
+    assert len(listed_slugs(alice)) == 5
+    assert len(listed_slugs(bob)) == 4
+    assert_slugs_valid(alice, bob)
 
 
 # --- Show association
