@@ -12,7 +12,7 @@ Purpose:
   Quebec's Law 25.
 - This version holds the home page, the accounts (sign-up, sign-in and
   sign-out), the creation of associations by their first manager, and
-  the registration of members by the managers.
+  the registration and removal of members by the managers.
 
 Non-goals:
 - No loan tracking: who borrowed a tool, or when it is due.

@@ -88,5 +88,24 @@ Cases:
 7. [registered] Otherwise:
    - Effect: a new member `<member>` of that association is stored,
      with `name` trimmed, `phone` trimmed, and `email` trimmed, each
-     of `phone` and `email` none when empty.
+     of `phone` and `email` none when empty, and as its `id` any
+     integer that no member has.
    - Result: `member: /model/member`, `<member>`.
+
+## Remove member
+
+Inputs:
+- `visitor: /users/model/visitor`
+- `slug: string`
+- `id: integer`
+- `now: time`
+
+Cases:
+1. [signed-out] When `signed-in-account(visitor, now)` is none.
+2. [not-managed] When
+   `managed-association(slug, visitor, now, state.associations)` is
+   none.
+3. [unknown-member] When no member of that association has `id` as
+   its `id`.
+4. [removed] Otherwise:
+   - Effect: that member is no longer stored.

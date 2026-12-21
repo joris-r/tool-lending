@@ -100,10 +100,15 @@ Meaning:
   account.
 
 Entity:
+- `id: integer`, the number that names it in the addresses of the
+  app.
 - `association: /model/association`, the association it belongs to.
 - `name: /model/member-name`
 - `phone: optional /model/phone`
 - `email: optional /model/email`
+
+Invariants:
+- [unique-id] No two members have the same `id`.
 
 Definitions:
 - [same-name] `same-name(a: string, b: string): boolean`: `a` and `b`

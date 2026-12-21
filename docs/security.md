@@ -50,10 +50,11 @@ Threats:
     - /technical/general/session-token
     - /api/general/session-cookie
 - [!cross-site] A foreign page has a visitor's browser sign up, sign
-  in, sign out, create an association or register a member, or reads
-  the login it is signed in as, its associations or their members.
+  in, sign out, create an association, register or remove a member,
+  or reads the login it is signed in as, its associations or their
+  members.
   - Mitigated: the session cookie is not sent from other sites, and
-    the API takes only JSON bodies.
+    the API takes only JSON bodies in a `POST`.
     - /api/general/session-cookie
     - /api/general/json
 - [password-guessing] An anonymous client guesses the password of an
@@ -68,27 +69,41 @@ Threats:
 - [!enumeration] An anonymous client learns whether a login exists.
   - Accepted: every login, through sign-up.
 - [!unsigned] An anonymous client lists an account's associations,
-  creates one, shows one or registers a member, without being signed
-  in as an account.
+  creates one, shows one, or registers or removes a member, without
+  being signed in as an account.
   - Mitigated: each is refused without a signed-in account.
     - /operations/list-associations/signed-out
     - /operations/create-association/signed-out
     - /operations/show-association/signed-out
     - /operations/register-member/signed-out
+    - /operations/remove-member/signed-out
 - [!foreign-list] An anonymous client, signed in as its own account,
   lists the associations another account manages.
   - Mitigated: the list holds only the associations of the signed-in
     account.
     - /operations/list-associations/result
 - [!foreign-members] An anonymous client, signed in as its own
-  account, reads or registers the members of an association it does
-  not manage.
-  - Mitigated: both are refused, with the same answer as for an
+  account, reads, registers or removes the members of an association
+  it does not manage.
+  - Mitigated: each is refused, with the same answer as for an
     unknown slug.
     - /operations/show-association/not-managed
     - /operations/register-member/not-managed
+    - /operations/remove-member/not-managed
     - /api/show-association/not-managed
     - /api/register-member/not-managed
+    - /api/remove-member/not-managed
+- [!foreign-member-id] An anonymous client, signed in as the manager
+  of an association, removes a member of another association by
+  giving its id with the slug of its own.
+  - Mitigated: only a member of the association of the slug is
+    removed.
+    - /operations/remove-member/unknown-member
+- [!member-count] An anonymous client learns how many members the
+  installation holds.
+  - Accepted: roughly how many members were ever registered in all
+    the associations, and how many between two times, from the ids of
+    the members of an association it manages.
 - [!name-probing] An anonymous client learns whether an association
   name is taken.
   - Accepted: every association name, and which slugs are taken,

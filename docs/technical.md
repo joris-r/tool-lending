@@ -39,6 +39,8 @@ Conventions:
   set to `1`, with its cheapest parameters, for the tests only.
 - [!session-token] A session cookie holds a random token of 256 bits;
   the database stores only the token's SHA-256 hash.
+- [!member-id] The database never gives a member the `id` of a
+  removed one (SQLite `AUTOINCREMENT`).
 - Backend dependencies managed by uv, with `uv.lock` committed;
   frontend and browser tests by npm, with `package-lock.json`
   committed.

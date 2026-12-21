@@ -7,6 +7,7 @@ Sections:
 - [Page Sign-in](page-sign-in.md)
 - [Page My associations](page-my-associations.md)
 - [Page Association](page-association.md)
+  - [Dialog Member removal](dialog-member-removal.md)
 - [Component Header](component-header.md), on every page.
 - [Component Credentials form](component-credentials-form.md), on Page
   Sign-up and Page Sign-in.

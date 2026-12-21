@@ -85,6 +85,27 @@ Steps:
 8. The page lists two members, `Marie Tremblay` and `marie tremblay`,
    in either order.
 
+## Removing a member
+
+Start:
+- An account `alice` is stored, signed in in the visitor's browser.
+- An association `Outils partagés` is stored, with slug
+  `outils-partages`, managed by alice, with two members,
+  `Jean Gagnon` and `Marie Tremblay`.
+
+Steps:
+1. The visitor opens `/associations/outils-partages`: the page lists
+   `Jean Gagnon` and `Marie Tremblay`.
+2. They click `Retirer` on the row of `Jean Gagnon`.
+3. A dialog asks whether to remove `Jean Gagnon` from the
+   association.
+4. They click `Annuler`: the dialog closes, and the page still lists
+   both members.
+5. They click `Retirer` on the row of `Jean Gagnon`, then `Retirer`
+   in the dialog.
+6. The dialog closes, and the page lists only `Marie Tremblay`.
+7. They reload the page: it still lists only `Marie Tremblay`.
+
 ## Password guessing
 
 Plays:

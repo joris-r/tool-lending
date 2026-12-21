@@ -1,13 +1,5 @@
 # Tool lending: migrations
 
-## Greeting removal
-
-Earlier:
-- the state has `greeting`, a welcome text for each language.
-
-Cases:
-- [removed] Effect: `greeting` is no longer stored.
-
 ## Association slugs
 
 Earlier:
@@ -30,3 +22,26 @@ Cases:
     - the `slug` is `<base>` when no slug given before it is `<base>`;
       otherwise `<base>` followed by `-<n>`, with `<n>` the smallest
       integer from 2 that makes a slug not given before it.
+
+## Greeting removal
+
+After:
+- /migrations/association-slugs
+
+Earlier:
+- the state has `greeting`, a welcome text for each language.
+
+Cases:
+- [removed] Effect: `greeting` is no longer stored.
+
+## Member ids
+
+After:
+- /migrations/greeting-removal
+
+Earlier:
+- members have no `id`.
+
+Cases:
+- [ids] Effect: each member has an `id`, any integer that no other
+  member has.

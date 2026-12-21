@@ -112,7 +112,8 @@ Answers:
 - [signed-out] 401, error `signed-out`.
 - [not-managed] 404, error `not-found`.
 - [result] 200 with `{"name": "<name>", "slug": "<slug>", "members":
-  [{"name": "<name>", "phone": "<phone>", "email": "<email>"}]}`, the
+  [{"id": <id>, "name": "<name>", "phone": "<phone>", "email":
+  "<email>"}]}`, the
   name and slug of `association`, and one object per member, in its
   order; `null` for a phone or an email it has none of.
 
@@ -132,6 +133,20 @@ Answers:
 - [invalid-phone] 422, error `invalid-phone`.
 - [invalid-email] 422, error `invalid-email`.
 - [namesake] 409, error `namesake`.
-- [registered] 201 with `{"name": "<name>", "phone": "<phone>",
-  "email": "<email>"}`, of `member`; `null` for a phone or an email it
+- [registered] 201 with `{"id": <id>, "name": "<name>", "phone":
+  "<phone>", "email": "<email>"}`, of `member`; `null` for a phone or an email it
   has none of.
+
+## Remove member
+
+Call:
+- `DELETE /api/associations/<slug>/members/<id>`
+
+Runs:
+- /operations/remove-member
+
+Answers:
+- [signed-out] 401, error `signed-out`.
+- [not-managed] 404, error `not-found`.
+- [unknown-member] 404, error `unknown-member`.
+- [removed] 204.

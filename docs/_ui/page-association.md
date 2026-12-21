@@ -18,7 +18,8 @@ View:
    4. [members] The members, one per row, in their order, under the
       headings `Nom`, `Téléphone`, `Courriel` in French, `Name`,
       `Phone`, `Email` in English: name, phone and email, each empty
-      when the member has none.
+      when the member has none, then ./remove.
+      1. [remove] Button `Retirer` in French, `Remove` in English.
    5. [none] Text that the association has no member yet.
    6. [unavailable] Text that the association cannot be shown for
       now.
@@ -36,6 +37,7 @@ View:
        `Register anyway` in English; initially hidden.
    13. [message] Message; initially hidden; free while a run of
        ./register-click or ./confirm-click waits for its answer.
+5. [removal] Dialog Member removal, closed.
 
 Events:
 - [show] On any of:
@@ -44,6 +46,7 @@ Events:
   - /ui/component-header/sign-out-click/no-answer
   - ./register-click/registered
   - ./confirm-click/registered
+  - close of ./removal
 
   Does:
   - runs /operations/show-association
@@ -124,6 +127,10 @@ Events:
   - [no-answer]
     - ./message shows that the member cannot be registered for
       now
+
+- [remove-click] On click on ./remove:
+  - opens ./removal with `slug` from the route, `member` from the
+    member of its row
 
 - [sign-in-click] On click on ./sign-in:
   - goes to Page Sign-in

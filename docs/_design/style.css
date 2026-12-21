@@ -63,6 +63,7 @@ main {
 
 /* Mockup frames only: not part of the look. */
 .frame {
+  position: relative;
   margin: 1.5rem auto;
   max-width: calc(var(--max-width) + 2rem);
   border: 2px dashed var(--border);
@@ -229,4 +230,78 @@ main {
   color: var(--accent);
   font: inherit;
   cursor: pointer;
+}
+
+.member-table .row-action {
+  text-align: right;
+}
+
+.member-table .remove {
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--error-text);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--error-text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+/* The page behind an open dialog. */
+.backdrop {
+  position: relative;
+}
+
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(31, 42, 36, 0.45);
+}
+
+.dialog {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(24rem, calc(100% - 2rem));
+  padding: 1.25rem;
+  border-radius: var(--radius);
+  background: var(--bg);
+  box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.25);
+}
+
+.dialog p {
+  margin: 0 0 1rem;
+}
+
+.dialog .actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.dialog .actions button {
+  padding: 0.5rem 1.1rem;
+  border-radius: var(--radius);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dialog .confirm-remove {
+  border: none;
+  background: var(--error-text);
+  color: var(--accent-text);
+}
+
+.dialog .cancel {
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+}
+
+.dialog .form-message {
+  max-width: none;
+  margin: 0 0 1rem;
 }

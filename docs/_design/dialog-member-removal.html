@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Member removal — mockup</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <section class="frame" lang="fr">
+    <div class="frame-label">Open, over Page Association</div>
+    <div class="backdrop">
+    <header class="site-header">
+      <a class="app-name" href="#">Prêt d'outils</a>
+      <nav class="account">
+        <a href="#">Mes associations</a>
+        <span class="login">alice</span>
+        <button class="sign-out">Se déconnecter</button>
+      </nav>
+      <button class="language-switch">English</button>
+    </header>
+    <main class="form-page">
+      <h1>Outils partagés</h1>
+      <table class="member-table">
+        <thead><tr><th>Nom</th><th>Téléphone</th><th>Courriel</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>Jean Gagnon</td><td></td><td>jean.gagnon@example.org</td><td class="row-action"><button type="button" class="remove">Retirer</button></td></tr>
+          <tr><td>Marie Tremblay</td><td>514 555-0123</td><td></td><td class="row-action"><button type="button" class="remove">Retirer</button></td></tr>
+        </tbody>
+      </table>
+      <form class="association-form">
+        <label>Nom <input type="text" value=""></label>
+        <label>Téléphone (facultatif) <input type="text" value=""></label>
+        <label>Courriel (facultatif) <input type="text" value=""></label>
+        <button type="button">Inscrire le membre</button>
+      </form>
+    </main>
+    </div>
+    <div class="dialog" role="dialog" aria-modal="true">
+      <p>Retirer Jean Gagnon de l'association ?</p>
+      <div class="actions">
+        <button type="button" class="cancel">Annuler</button>
+        <button type="button" class="confirm-remove">Retirer</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="frame" lang="fr">
+    <div class="frame-label">Removal failed</div>
+    <div class="backdrop">
+    <header class="site-header">
+      <a class="app-name" href="#">Prêt d'outils</a>
+      <nav class="account">
+        <a href="#">Mes associations</a>
+        <span class="login">alice</span>
+        <button class="sign-out">Se déconnecter</button>
+      </nav>
+      <button class="language-switch">English</button>
+    </header>
+    <main class="form-page">
+      <h1>Outils partagés</h1>
+      <table class="member-table">
+        <thead><tr><th>Nom</th><th>Téléphone</th><th>Courriel</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>Jean Gagnon</td><td></td><td>jean.gagnon@example.org</td><td class="row-action"><button type="button" class="remove">Retirer</button></td></tr>
+          <tr><td>Marie Tremblay</td><td>514 555-0123</td><td></td><td class="row-action"><button type="button" class="remove">Retirer</button></td></tr>
+        </tbody>
+      </table>
+      <form class="association-form">
+        <label>Nom <input type="text" value=""></label>
+        <label>Téléphone (facultatif) <input type="text" value=""></label>
+        <label>Courriel (facultatif) <input type="text" value=""></label>
+        <button type="button">Inscrire le membre</button>
+      </form>
+    </main>
+    </div>
+    <div class="dialog" role="dialog" aria-modal="true">
+      <p>Retirer Jean Gagnon de l'association ?</p>
+        <p class="form-message">Le membre ne peut pas être retiré pour le moment. Réessayez plus tard.</p>
+      <div class="actions">
+        <button type="button" class="cancel">Annuler</button>
+        <button type="button" class="confirm-remove">Retirer</button>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>
