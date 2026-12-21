@@ -14,6 +14,15 @@ from tool_lending.database import MIGRATIONS, connect
 from .conftest import BASE_URL
 from .test_accounts import PASSWORD, sign_in
 
+FRENCH_WELCOME = (
+    "Ce service permet aux associations de quartier de gérer le prêt "
+    "d'outils entre leurs membres."
+)
+ENGLISH_WELCOME = (
+    "This service lets neighbourhood associations manage tool lending "
+    "among their members."
+)
+
 
 def migrate_to(database_path: Path, revision: str) -> None:
     """Brings a database to the stored form of `revision`."""
@@ -112,3 +121,58 @@ def test_stored_associations_get_their_slugs_in_alphabetical_order(
     finally:
         alice.__exit__(None, None, None)
         bob.__exit__(None, None, None)
+
+
+@pytest.fixture
+def stored_0004(database_path: Path) -> Path:
+    """Stored data of the form before the greeting removal: the greeting,
+    and alice, who manages an association with a member."""
+    migrate_to(database_path, "0004")
+    password_hash = password_hasher().hash(PASSWORD)
+    with sqlite3.connect(database_path) as connection:
+        assert stored_tables(connection) >= {"greeting"}
+        connection.execute(
+            "INSERT INTO account (id, login, password_hash, failures)"
+            " VALUES (1, 'alice', ?, 0)",
+            (password_hash,),
+        )
+        connection.execute(
+            "INSERT INTO association (id, name, name_key, slug)"
+            " VALUES (1, 'Atelier', 'atelier', 'atelier')"
+        )
+        connection.execute(
+            "INSERT INTO association_manager (association_id, account_id) VALUES (1, 1)"
+        )
+        connection.execute(
+            "INSERT INTO member (id, association_id, name, phone, email)"
+            " VALUES (1, 1, 'Bob', NULL, NULL)"
+        )
+    return database_path
+
+
+def stored_tables(connection: sqlite3.Connection) -> set[str]:
+    rows = connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
+    return {name for (name,) in rows}
+
+
+# /migrations/greeting-removal/removed
+def test_the_greeting_is_no_longer_stored(stored_0004: Path, app: FastAPI) -> None:
+    alice = signed_in(app, "alice")
+    try:
+        # The rest of the stored data is kept.
+        shown = alice.get("/api/associations/atelier")
+        assert shown.status_code == 200
+        assert shown.json()["name"] == "Atelier"
+        assert [member["name"] for member in shown.json()["members"]] == ["Bob"]
+    finally:
+        alice.__exit__(None, None, None)
+
+    with sqlite3.connect(stored_0004) as connection:
+        tables = stored_tables(connection)
+        assert "greeting" not in tables
+        # Nor are its texts kept elsewhere.
+        for table in tables:
+            # The table names come from sqlite_master.
+            query = f'SELECT * FROM "{table}"'  # noqa: S608
+            for row in connection.execute(query):
+                assert not {FRENCH_WELCOME, ENGLISH_WELCOME} & set(row)

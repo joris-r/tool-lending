@@ -16,15 +16,6 @@ os.environ["FAST_PASSWORD_HASH"] = "1"
 INDEX_HTML = "<!doctype html><html><body><div id=root></div></body></html>"
 ASSET_PATH = "assets/app.js"
 
-FRENCH_WELCOME = (
-    "Ce service permet aux associations de quartier de gérer le prêt "
-    "d'outils entre leurs membres."
-)
-ENGLISH_WELCOME = (
-    "This service lets neighbourhood associations manage tool lending "
-    "among their members."
-)
-
 # The session cookie is Secure: the test browsers talk HTTPS.
 BASE_URL = "https://testserver"
 
@@ -89,22 +80,9 @@ def browser(app: FastAPI) -> Iterator[Browser]:
     yield open_browser
     for test_client in clients:
         test_client.__exit__(None, None, None)
-    assert_invariants(app)
 
 
 @pytest.fixture
 def client(browser: Browser) -> TestClient:
     """A browser that never used the app."""
     return browser()
-
-
-def assert_invariants(app: FastAPI) -> None:
-    """Checked on the state after each test, through a new client on the
-    same app."""
-    with TestClient(app, base_url=BASE_URL) as test_client:
-        for language in ("fr", "en"):
-            answer = test_client.get("/api/greeting", params={"language": language})
-            # /model/greeting/every-language
-            assert answer.status_code == 200
-            # /model/greeting/not-empty
-            assert answer.json()["text"] != ""

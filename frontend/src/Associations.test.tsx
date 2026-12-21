@@ -2,7 +2,6 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   expectNoUnexpectedRequest,
-  greetingAnswered,
   json,
   networkFailure,
   never,
@@ -119,7 +118,6 @@ const listSignedOut: Handler = () => json({ error: "signed-out" }, 401);
 
 function api(routes: Routes) {
   return stubApi({
-    "GET /api/greeting": greetingAnswered,
     "GET /api/account": signedInAs("alice"),
     ...routes,
   });

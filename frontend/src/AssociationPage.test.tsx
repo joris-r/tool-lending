@@ -2,7 +2,6 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   expectNoUnexpectedRequest,
-  greetingAnswered,
   json,
   networkFailure,
   never,
@@ -145,7 +144,6 @@ const registered =
 
 function api(routes: Routes) {
   return stubApi({
-    "GET /api/greeting": greetingAnswered,
     "GET /api/account": signedInAs("alice"),
     ...routes,
   });

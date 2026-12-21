@@ -86,15 +86,11 @@ export function stubApi(routes: Routes): ApiRequest[] {
   return requests;
 }
 
-/** Answers of the welcome text, distinct from the real ones, so that the
- * page is seen to show the answer. */
-export const ANSWERED = {
-  fr: "Texte d'accueil du test",
-  en: "Test welcome text",
+/** The welcome text of Page Home, in each language. */
+export const WELCOME = {
+  fr: "Ce service permet aux associations de quartier de gérer le prêt d'outils entre leurs membres.",
+  en: "This service lets neighbourhood associations manage tool lending among their members.",
 };
-
-export const greetingAnswered: Handler = (request) =>
-  json({ text: ANSWERED[request.search.get("language") as "fr" | "en"] });
 
 export const signedOut: Handler = () => json({ login: null });
 

@@ -7,9 +7,9 @@ from .conftest import ASSET_PATH, INDEX_HTML
 ANSWERS = [
     "/",
     "/signup",
-    "/api/greeting?language=fr",
     "/api/account",
-    "/api/greeting?language=de",
+    "/api/associations",
+    "/api/associations/no-such-association",
     f"/{ASSET_PATH}",
 ]
 

@@ -1,9 +1,8 @@
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
-  ANSWERED,
+  WELCOME,
   expectNoUnexpectedRequest,
-  greetingAnswered,
   json,
   networkFailure,
   never,
@@ -76,7 +75,6 @@ function accountAnswers(...answers: Handler[]): Handler {
 
 function api(routes: Routes) {
   return stubApi({
-    "GET /api/greeting": greetingAnswered,
     "GET /api/account": signedOut,
     ...routes,
   });
@@ -154,7 +152,7 @@ describe("Header", () => {
     api({ "GET /api/account": never });
     await visit();
 
-    await screen.findByText(ANSWERED.fr);
+    await screen.findByText(WELCOME.fr);
     expect(banner().queryByRole("link", { name: "Se connecter" })).toBeNull();
     expect(
       banner().queryByRole("link", { name: "Créer un compte" }),
@@ -321,7 +319,7 @@ describe("Header", () => {
       await screen.findByRole("link", { name: "Prêt d'outils" }),
     );
 
-    expect(await screen.findByText(ANSWERED.fr)).toBeInTheDocument();
+    expect(await screen.findByText(WELCOME.fr)).toBeInTheDocument();
     expect(window.location.pathname).toBe("/");
   });
 
@@ -409,7 +407,7 @@ describe("Header", () => {
     await user.click(main().getByRole("link", { name: "Créer un compte" }));
     await screen.findByRole("heading", { level: 1, name: "Créer un compte" });
     await user.click(banner().getByRole("link", { name: "Prêt d'outils" }));
-    await screen.findByText(ANSWERED.fr);
+    await screen.findByText(WELCOME.fr);
 
     expect(window.location.pathname).toBe("/");
     expect(screen.getByRole("banner")).toHaveTextContent("alice");
@@ -513,7 +511,7 @@ describe("Sign-up page", () => {
 
     await user.click(main().getByRole("button", { name: "Créer le compte" }));
 
-    expect(await screen.findByText(ANSWERED.fr)).toBeInTheDocument();
+    expect(await screen.findByText(WELCOME.fr)).toBeInTheDocument();
     expect(window.location.pathname).toBe("/");
     expect(
       await banner().findByRole("button", { name: "Se déconnecter" }),
@@ -724,7 +722,7 @@ describe("Sign-in page", () => {
 
     await user.click(main().getByRole("button", { name: "Se connecter" }));
 
-    expect(await screen.findByText(ANSWERED.fr)).toBeInTheDocument();
+    expect(await screen.findByText(WELCOME.fr)).toBeInTheDocument();
     expect(window.location.pathname).toBe("/");
     expect(
       await banner().findByRole("button", { name: "Se déconnecter" }),
