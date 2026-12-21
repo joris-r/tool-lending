@@ -34,12 +34,14 @@ const REGISTER_BUTTON = "Inscrire le membre";
 const CONFIRM = "Inscrire quand même";
 
 interface Member {
+  id: number;
   name: string;
   phone: string | null;
   email: string | null;
 }
 
 const MARIE: Member = {
+  id: 4,
   name: "Marie Tremblay",
   phone: "514 555-0123",
   email: null,
@@ -187,17 +189,31 @@ async function expectNamesake() {
   ]);
 }
 
-/** The rows of the member table, each its cells' texts. */
-function rows(): string[][] {
+/** The rows of the member table, as elements. */
+function memberRows(): HTMLElement[] {
   const table = main().getByRole("table");
   return within(table)
     .getAllByRole("row")
-    .filter((row) => within(row).queryAllByRole("cell").length > 0)
-    .map((row) =>
-      within(row)
-        .getAllByRole("cell")
-        .map((cell) => cell.textContent?.trim() ?? ""),
-    );
+    .filter((row) => within(row).queryAllByRole("cell").length > 0);
+}
+
+/** The rows of the member table, each the texts of its name, phone and
+ * email cells. */
+function rows(): string[][] {
+  return memberRows().map((row) =>
+    within(row)
+      .getAllByRole("cell")
+      .slice(0, 3)
+      .map((cell) => cell.textContent?.trim() ?? ""),
+  );
+}
+
+/** The quoted headings of the member table; any other heading is empty. */
+function headings(): string[] {
+  return within(main().getByRole("table"))
+    .getAllByRole("columnheader")
+    .map((cell) => cell.textContent?.trim() ?? "")
+    .filter((text) => text !== "");
 }
 
 async function expectSignInNeeded() {
@@ -300,9 +316,14 @@ describe("Association page: show", () => {
   test("shows the name, the members in their order, then the form", async () => {
     api({
       [SHOW]: association(
-        { name: "Zoé Roy", phone: null, email: "zoe@exemple.ca" },
+        { id: 9, name: "Zoé Roy", phone: null, email: "zoe@exemple.ca" },
         MARIE,
-        { name: "anne", phone: "438 555-0000", email: "anne@exemple.ca" },
+        {
+          id: 2,
+          name: "anne",
+          phone: "438 555-0000",
+          email: "anne@exemple.ca",
+        },
       ),
     });
     await visit(PATH);
@@ -311,11 +332,7 @@ describe("Association page: show", () => {
     const heading = main().getByRole("heading", { level: 1, name: NAME });
     await waitFor(() => expect(document.title).toBe(NAME));
     const table = main().getByRole("table");
-    expect(
-      within(table)
-        .getAllByRole("columnheader")
-        .map((cell) => cell.textContent?.trim()),
-    ).toEqual(["Nom", "Téléphone", "Courriel"]);
+    expect(headings()).toEqual(["Nom", "Téléphone", "Courriel"]);
     expect(rows()).toEqual([
       ["Zoé Roy", "", "zoe@exemple.ca"],
       ["Marie Tremblay", "514 555-0123", ""],
@@ -446,11 +463,7 @@ describe("Association page: show", () => {
     await visit(PATH);
 
     await main().findByLabelText("Name");
-    expect(
-      within(main().getByRole("table"))
-        .getAllByRole("columnheader")
-        .map((cell) => cell.textContent?.trim()),
-    ).toEqual(["Name", "Phone", "Email"]);
+    expect(headings()).toEqual(["Name", "Phone", "Email"]);
     expect(main().getByLabelText("Phone (optional)")).toBeInTheDocument();
     expect(main().getByLabelText("Email (optional)")).toBeInTheDocument();
     await user.type(main().getByLabelText("Name"), "Marie Tremblay");
@@ -518,6 +531,7 @@ describe("Association page: register", () => {
       [SHOW]: inTurn(
         association(),
         association({
+          id: 4,
           name: "Marie Tremblay",
           phone: "514 555-0123",
           email: "marie@exemple.ca",
@@ -643,7 +657,12 @@ describe("Association page: register", () => {
     const { user } = await submit(
       { name: "marie tremblay" },
       inTurn(refusal(409, "namesake"), registered()),
-      { [SHOW]: inTurn(association(MARIE), association(MARIE, MARIE)) },
+      {
+        [SHOW]: inTurn(
+          association(MARIE),
+          association(MARIE, { ...MARIE, id: 5, name: "marie tremblay" }),
+        ),
+      },
     );
     await expectNamesake();
     await user.type(field("phone"), "1");
@@ -712,6 +731,7 @@ describe("Association page: confirm", () => {
   // /ui/page-association/show/result
   test("Confirm runs Register member with the fields, confirmed, then empties them and shows the association again", async () => {
     const twins: Member = {
+      id: 5,
       name: "marie tremblay",
       phone: "514 555-9999",
       email: null,
@@ -815,6 +835,229 @@ describe("Association page: confirm", () => {
     });
 
     await expectNotFound();
+  });
+});
+
+describe("Association page: remove", () => {
+  const JEAN: Member = {
+    id: 7,
+    name: "Jean Gagnon",
+    phone: null,
+    email: "jean@exemple.ca",
+  };
+  const removal = (member: Member) =>
+    `DELETE /api/associations/${SLUG}/members/${member.id}`;
+
+  function removals(requests: ApiRequest[]) {
+    return requests.filter((request) => request.method === "DELETE");
+  }
+
+  function dialog() {
+    return within(screen.getByRole("dialog"));
+  }
+
+  /** The row of the member named `name`. */
+  function rowOf(name: string): HTMLElement {
+    const row = memberRows().find(
+      (found) => within(found).getAllByRole("cell")[0]?.textContent === name,
+    );
+    expect(row).toBeDefined();
+    return row as HTMLElement;
+  }
+
+  /** Opens the page with Jean and Marie, then clicks Remove on the row of
+   * `member`. */
+  async function openRemoval(member: Member, routes: Routes = {}) {
+    const requests = api({
+      [SHOW]: association(JEAN, MARIE),
+      ...routes,
+    });
+    await visit(PATH);
+    const user = userEvent.setup();
+    await form();
+    await user.click(
+      within(rowOf(member.name)).getByRole("button", { name: "Retirer" }),
+    );
+    await screen.findByRole("dialog");
+    return { requests, user };
+  }
+
+  // /ui/page-association/members
+  // /ui/page-association/remove
+  // /ui/page-association/removal
+  test("each member row ends with Remove, and the dialog is closed", async () => {
+    api({ [SHOW]: association(JEAN, MARIE) });
+    await visit(PATH);
+    await form();
+
+    expect(rows()).toEqual([
+      ["Jean Gagnon", "", "jean@exemple.ca"],
+      ["Marie Tremblay", "514 555-0123", ""],
+    ]);
+    for (const row of memberRows()) {
+      const cells = within(row).getAllByRole("cell");
+      const remove = within(row).getByRole("button", { name: "Retirer" });
+      expect(within(cells[2] as HTMLElement).queryByRole("button")).toBeNull();
+      expectInOrder([cells[2] as HTMLElement, remove]);
+    }
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  // /ui/page-association/remove-click
+  // /ui/dialog-member-removal/question
+  // /ui/dialog-member-removal/message
+  // /ui/dialog-member-removal/cancel
+  // /ui/dialog-member-removal/remove
+  test("Remove opens the dialog for the member of its row", async () => {
+    const { requests } = await openRemoval(MARIE);
+
+    const question = dialog().getByText(/Marie Tremblay/);
+    expect(screen.getByRole("dialog").textContent).not.toContain(JEAN.name);
+    const cancel = dialog().getByRole("button", { name: "Annuler" });
+    const remove = dialog().getByRole("button", { name: "Retirer" });
+    expectInOrder([question, cancel, remove]);
+    expect(dialog().queryByRole("alert")).toBeNull();
+    expect(removals(requests)).toHaveLength(0);
+  });
+
+  // /ui/dialog-member-removal/cancel-click
+  // /ui/page-association/show
+  test("Cancel closes the dialog without removing, and shows the association again", async () => {
+    const { requests, user } = await openRemoval(MARIE);
+
+    await user.click(dialog().getByRole("button", { name: "Annuler" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() =>
+      expect(count(requests, "GET", `/api/associations/${SLUG}`)).toBe(2),
+    );
+    expect(removals(requests)).toHaveLength(0);
+    expect(rows()).toHaveLength(2);
+  });
+
+  // /ui/dialog-member-removal/remove-click
+  // /ui/dialog-member-removal/remove-click/removed
+  // /ui/page-association/show
+  // /ui/page-association/show/result
+  test("Remove in the dialog runs Remove member for the member of its row, closes the dialog and shows the association again", async () => {
+    const { requests, user } = await openRemoval(MARIE, {
+      [SHOW]: inTurn(association(JEAN, MARIE), association(JEAN)),
+      [removal(MARIE)]: noContent,
+    });
+
+    await user.click(dialog().getByRole("button", { name: "Retirer" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() =>
+      expect(rows()).toEqual([["Jean Gagnon", "", "jean@exemple.ca"]]),
+    );
+    const sent = removals(requests);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.path).toBe(`/api/associations/${SLUG}/members/4`);
+    expect(count(requests, "GET", `/api/associations/${SLUG}`)).toBe(2);
+    expect(window.location.pathname).toBe(PATH);
+  });
+
+  // /ui/dialog-member-removal/remove-click
+  test("the removal is run for the slug of the address", async () => {
+    const path = "/api/associations/atelier-rosemont-2/members/7";
+    const requests = api({
+      "GET /api/associations/atelier-rosemont-2": association(JEAN),
+      [`DELETE ${path}`]: noContent,
+    });
+    await visit("/associations/atelier-rosemont-2");
+    const user = userEvent.setup();
+    await form();
+    await user.click(main().getByRole("button", { name: "Retirer" }));
+    await screen.findByRole("dialog");
+    await user.click(dialog().getByRole("button", { name: "Retirer" }));
+
+    await waitFor(() => expect(removals(requests)).toHaveLength(1));
+    expect(removals(requests)[0]?.path).toBe(path);
+  });
+
+  // /ui/dialog-member-removal/remove-click/signed-out
+  // /ui/dialog-member-removal/remove-click/not-managed
+  // /ui/dialog-member-removal/remove-click/unknown-member
+  // /ui/page-association/show
+  test.each([
+    ["signed-out", 401, "signed-out"],
+    ["not-managed", 404, "not-found"],
+    ["unknown-member", 404, "unknown-member"],
+  ])(
+    "a %s answer closes the dialog and shows the association again",
+    async (_label, status, error) => {
+      const { requests, user } = await openRemoval(MARIE, {
+        [SHOW]: inTurn(association(JEAN, MARIE), association(JEAN)),
+        [removal(MARIE)]: refusal(status, error),
+      });
+
+      await user.click(dialog().getByRole("button", { name: "Retirer" }));
+
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      await waitFor(() =>
+        expect(rows()).toEqual([["Jean Gagnon", "", "jean@exemple.ca"]]),
+      );
+      expect(count(requests, "GET", `/api/associations/${SLUG}`)).toBe(2);
+    },
+  );
+
+  // /ui/dialog-member-removal/remove-click/no-answer
+  // /ui/dialog-member-removal/message
+  test.each([
+    ["an error answer", () => json({}, 500)],
+    ["a network failure", networkFailure],
+  ])(
+    "%s shows a message in the dialog, which stays open",
+    async (_label, handler) => {
+      const { requests, user } = await openRemoval(MARIE, {
+        [removal(MARIE)]: handler,
+      });
+
+      await user.click(dialog().getByRole("button", { name: "Retirer" }));
+
+      const shown = await waitFor(
+        () => {
+          const element = dialog().queryByRole("alert");
+          expect(element).not.toBeNull();
+          return element as HTMLElement;
+        },
+        { timeout: 15_000 },
+      );
+      expect(shown.textContent?.trim()).not.toBe("");
+      expectInOrder([
+        dialog().getByText(/Marie Tremblay/),
+        shown,
+        dialog().getByRole("button", { name: "Annuler" }),
+        dialog().getByRole("button", { name: "Retirer" }),
+      ]);
+      expect(count(requests, "GET", `/api/associations/${SLUG}`)).toBe(1);
+      expect(rows()).toHaveLength(2);
+    },
+    20_000,
+  );
+
+  // /ui/page-association/remove
+  // /ui/dialog-member-removal/cancel
+  // /ui/dialog-member-removal/remove
+  test("in English", async () => {
+    localStorage.setItem("language", "en");
+    api({ [SHOW]: association(MARIE) });
+    const user = userEvent.setup();
+    await visit(PATH);
+    await main().findByLabelText("Name");
+
+    await user.click(
+      within(rowOf(MARIE.name)).getByRole("button", { name: "Remove" }),
+    );
+
+    await screen.findByRole("dialog");
+    expect(
+      dialog().getByRole("button", { name: "Cancel" }),
+    ).toBeInTheDocument();
+    expect(
+      dialog().getByRole("button", { name: "Remove" }),
+    ).toBeInTheDocument();
   });
 });
 

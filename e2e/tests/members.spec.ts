@@ -86,3 +86,61 @@ test("Registering members", async ({ page }) => {
   );
   expect(names.sort()).toEqual(["Marie Tremblay", "marie tremblay"]);
 });
+
+// The same, for this scenario: its own login and association name.
+const REMOVAL_NAME = "Outils partagés de Villeray";
+const REMOVAL_SLUG = "outils-partages-de-villeray";
+
+// /scenarios/removing-a-member
+test("Removing a member", async ({ page }) => {
+  const signedUp = await page.request.post("/api/signup", {
+    data: { login: "felix", password: "correct horse" },
+  });
+  expect(signedUp.status()).toBe(201);
+  const created = await page.request.post("/api/associations", {
+    data: { name: REMOVAL_NAME },
+  });
+  expect(created.status()).toBe(201);
+  for (const name of ["Jean Gagnon", "Marie Tremblay"]) {
+    const registered = await page.request.post(
+      `/api/associations/${REMOVAL_SLUG}/members`,
+      { data: { name, phone: "", email: "", confirmed: false } },
+    );
+    expect(registered.status()).toBe(201);
+  }
+
+  await page.goto(`/associations/${REMOVAL_SLUG}`);
+  const main = page.getByRole("main");
+  const rows = main.getByRole("row").filter({ has: page.getByRole("cell") });
+  const names = () =>
+    rows.evaluateAll((found) =>
+      found.map((row) => row.querySelector("td")?.textContent?.trim()),
+    );
+  await expect(rows).toHaveCount(2);
+  expect((await names()).sort()).toEqual(["Jean Gagnon", "Marie Tremblay"]);
+  const jean = rows.filter({ hasText: "Jean Gagnon" });
+
+  await jean.getByRole("button", { name: "Retirer" }).click();
+
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("Jean Gagnon");
+
+  await dialog.getByRole("button", { name: "Annuler" }).click();
+
+  await expect(dialog).toHaveCount(0);
+  await expect(rows).toHaveCount(2);
+  expect((await names()).sort()).toEqual(["Jean Gagnon", "Marie Tremblay"]);
+
+  await jean.getByRole("button", { name: "Retirer" }).click();
+  await dialog.getByRole("button", { name: "Retirer" }).click();
+
+  await expect(dialog).toHaveCount(0);
+  await expect(rows).toHaveCount(1);
+  expect(await names()).toEqual(["Marie Tremblay"]);
+
+  await page.reload();
+
+  await expect(rows).toHaveCount(1);
+  expect(await names()).toEqual(["Marie Tremblay"]);
+});

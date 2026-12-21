@@ -72,6 +72,51 @@ def member_names(client: TestClient, slug: str) -> list[str]:
     return [member["name"] for member in members(client, slug)]
 
 
+def without_id(member: dict[str, Any]) -> dict[str, Any]:
+    """The member as answered, without its id, which must be an integer."""
+    rest = dict(member)
+    member_id = rest.pop("id")
+    assert isinstance(member_id, int)
+    assert not isinstance(member_id, bool)
+    return rest
+
+
+def members_without_ids(client: TestClient, slug: str) -> list[dict[str, Any]]:
+    return [without_id(member) for member in members(client, slug)]
+
+
+def member_id(client: TestClient, slug: str, name: str) -> int:
+    """The id of the only member of the association named `name`."""
+    found = [member["id"] for member in members(client, slug) if member["name"] == name]
+    assert len(found) == 1
+    member_id = found[0]
+    assert isinstance(member_id, int)
+    return member_id
+
+
+def all_members(*clients: TestClient) -> dict[str, list[dict[str, Any]]]:
+    """The members of every association the clients manage, by slug."""
+    return {
+        slug: members(client, slug)
+        for client in clients
+        for slug in listed_slugs(client).values()
+    }
+
+
+def assert_member_ids_unique(*clients: TestClient) -> None:
+    """No two members of the associations the clients manage have the same
+    id (/model/member/unique-id)."""
+    found = [member for listed in all_members(*clients).values() for member in listed]
+    for member in found:
+        without_id(member)
+    ids = [member["id"] for member in found]
+    assert len(set(ids)) == len(ids)
+
+
+def remove(client: TestClient, slug: str, member_id: Any) -> Any:
+    return client.delete(f"/api/associations/{slug}/members/{member_id}")
+
+
 def assert_refused(answer: Any, status: int, error: str) -> None:
     assert answer.status_code == status
     assert answer.json() == {"error": error}
@@ -290,14 +335,14 @@ def test_register_a_member(browser: Browser) -> None:
 
     answer = register(alice, slug, "Marie Tremblay", "514 555-0123", "marie@exemple.ca")
     assert answer.status_code == 201
-    assert answer.json() == {
+    assert without_id(answer.json()) == {
         "name": "Marie Tremblay",
         "phone": "514 555-0123",
         "email": "marie@exemple.ca",
     }
-    assert members(alice, slug) == [
-        {"name": "Marie Tremblay", "phone": "514 555-0123", "email": "marie@exemple.ca"}
-    ]
+    # The answer is the stored member, its id included.
+    assert members(alice, slug) == [answer.json()]
+    assert set(answer.json()) == {"id", "name", "phone", "email"}
 
 
 # /operations/register-member/registered
@@ -338,8 +383,8 @@ def test_registered_values_are_trimmed_and_empty_ones_are_none(
     alice, slug = alice_with_association(browser)
     answer = register(alice, slug, *given)
     assert answer.status_code == 201
-    assert answer.json() == stored
-    assert members(alice, slug) == [stored]
+    assert without_id(answer.json()) == stored
+    assert members_without_ids(alice, slug) == [stored]
 
 
 # /operations/register-member/registered
@@ -362,7 +407,7 @@ def test_register_with_valid_values(
     alice, slug = alice_with_association(browser)
     answer = register(alice, slug, name, phone, email)
     assert answer.status_code == 201
-    assert answer.json() == {
+    assert without_id(answer.json()) == {
         "name": name.strip(),
         "phone": phone.strip(),
         "email": email.strip(),
@@ -478,7 +523,7 @@ def test_a_same_name_unconfirmed_is_refused(browser: Browser, name: str) -> None
     assert register(alice, slug, "Marie Tremblay", "514 555-0123").status_code == 201
 
     assert_refused(register(alice, slug, name), 409, "namesake")
-    assert members(alice, slug) == [
+    assert members_without_ids(alice, slug) == [
         {"name": "Marie Tremblay", "phone": "514 555-0123", "email": None}
     ]
 
@@ -524,7 +569,11 @@ def test_a_confirmed_same_name_is_registered(browser: Browser) -> None:
 
     answer = register(alice, slug, "marie tremblay", confirmed=True)
     assert answer.status_code == 201
-    assert answer.json() == {"name": "marie tremblay", "phone": None, "email": None}
+    assert without_id(answer.json()) == {
+        "name": "marie tremblay",
+        "phone": None,
+        "email": None,
+    }
     assert sorted(member_names(alice, slug)) == ["Marie Tremblay", "marie tremblay"]
 
 
@@ -540,6 +589,7 @@ def test_confirmed_without_a_same_name_registers(browser: Browser) -> None:
 # /operations/register-member/registered
 # /operations/register-member/namesake
 # /operations/show-association/result
+# /model/member/unique-id
 def test_members_belong_to_their_association(browser: Browser) -> None:
     alice, slug = alice_with_association(browser)
     other = created_slug(alice, "Atelier Rosemont")
@@ -555,6 +605,208 @@ def test_members_belong_to_their_association(browser: Browser) -> None:
     assert member_names(alice, slug) == ["Marie Tremblay"]
     assert member_names(alice, other) == ["Jean Roy", "Marie Tremblay"]
     assert member_names(bob, bobs) == ["MARIE TREMBLAY"]
+    assert_member_ids_unique(alice, bob)
+
+
+# /operations/register-member/registered
+# /api/register-member/registered
+# /api/show-association/result
+# /model/member/unique-id
+def test_each_registered_member_gets_an_id_no_other_member_has(
+    browser: Browser,
+) -> None:
+    alice, slug = alice_with_association(browser)
+    other = created_slug(alice, "Atelier Rosemont")
+    bob = signed_up(browser, "bob")
+    bobs = created_slug(bob, "Bricothèque")
+
+    answered: list[dict[str, Any]] = []
+    for client, where, name, confirmed in [
+        (alice, slug, "Marie Tremblay", False),
+        (alice, slug, "marie tremblay", True),
+        (alice, other, "Marie Tremblay", False),
+        (bob, bobs, "Marie Tremblay", False),
+        (bob, bobs, "Jean Roy", False),
+    ]:
+        answer = register(client, where, name, confirmed=confirmed)
+        assert answer.status_code == 201
+        without_id(answer.json())
+        answered.append(answer.json())
+
+    # Each answer gives the id the member is shown with.
+    shown = [member for found in all_members(alice, bob).values() for member in found]
+    assert sorted(shown, key=lambda member: member["id"]) == sorted(
+        answered, key=lambda member: member["id"]
+    )
+    assert_member_ids_unique(alice, bob)
+
+    # A member registered after a removal has an id no stored member has.
+    assert (
+        remove(alice, other, member_id(alice, other, "Marie Tremblay")).status_code
+        == 204
+    )
+    answer = register(alice, other, "Jean Roy")
+    assert answer.status_code == 201
+    without_id(answer.json())
+    assert_member_ids_unique(alice, bob)
+
+
+# --- Remove member
+
+
+def alice_with_members(browser: Browser) -> tuple[TestClient, str]:
+    """alice manages `Outils partagés`, with Jean Gagnon and Marie
+    Tremblay."""
+    alice, slug = alice_with_association(browser)
+    for name in ["Jean Gagnon", "Marie Tremblay"]:
+        assert register(alice, slug, name).status_code == 201
+    return alice, slug
+
+
+# /operations/remove-member/removed
+# /api/remove-member/removed
+# /model/member/unique-id
+def test_remove_a_member(browser: Browser) -> None:
+    alice, slug = alice_with_members(browser)
+    # Members elsewhere, one of the same name.
+    other = created_slug(alice, "Atelier Rosemont")
+    assert register(alice, other, "Jean Gagnon").status_code == 201
+    bob = signed_up(browser, "bob")
+    bobs = created_slug(bob, "Bricothèque")
+    assert register(bob, bobs, "Jean Gagnon").status_code == 201
+    before = all_members(alice, bob)
+    jean = member_id(alice, slug, "Jean Gagnon")
+
+    answer = remove(alice, slug, jean)
+
+    assert answer.status_code == 204
+    assert answer.content == b""
+    after = all_members(alice, bob)
+    assert after[slug] == [
+        member for member in before[slug] if member["name"] == "Marie Tremblay"
+    ]
+    # The other members are kept as they were.
+    assert after[other] == before[other]
+    assert after[bobs] == before[bobs]
+    assert_member_ids_unique(alice, bob)
+
+
+# /operations/remove-member/removed
+# /api/remove-member/removed
+def test_remove_the_last_member(browser: Browser) -> None:
+    alice, slug = alice_with_association(browser)
+    assert register(alice, slug, "Marie Tremblay").status_code == 201
+
+    answer = remove(alice, slug, member_id(alice, slug, "Marie Tremblay"))
+
+    assert answer.status_code == 204
+    assert members(alice, slug) == []
+
+
+# /operations/remove-member/signed-out
+# /api/remove-member/signed-out
+# /api/general/refused
+def test_remove_when_signed_out_is_refused(browser: Browser, clock: Clock) -> None:
+    alice, slug = alice_with_members(browser)
+    jean = member_id(alice, slug, "Jean Gagnon")
+    before = members(alice, slug)
+
+    assert_refused(remove(browser(), slug, jean), 401, "signed-out")
+    # Signed out comes first, before every other refusal.
+    assert_refused(remove(browser(), "inconnue", jean + 1000), 401, "signed-out")
+
+    elsewhere = browser()
+    assert sign_in(elsewhere, "alice").status_code == 200
+    assert sign_out(alice).status_code == 204
+    assert_refused(remove(alice, slug, jean), 401, "signed-out")
+
+    # An expired session is signed out.
+    clock.advance(timedelta(days=30))
+    assert_refused(remove(elsewhere, slug, jean), 401, "signed-out")
+
+    assert sign_in(elsewhere, "alice").status_code == 200
+    assert members(elsewhere, slug) == before
+
+
+# /operations/remove-member/not-managed
+# /api/remove-member/not-managed
+# /model/association/managed-association
+def test_remove_in_an_association_not_managed_is_refused(browser: Browser) -> None:
+    alice, slug = alice_with_members(browser)
+    jean = member_id(alice, slug, "Jean Gagnon")
+    bob = signed_up(browser, "bob")
+    bobs = created_slug(bob, "Bricothèque")
+    assert register(bob, bobs, "Jean Roy").status_code == 201
+    before = all_members(alice, bob)
+
+    for answer in [
+        remove(bob, slug, jean),
+        remove(alice, "inconnue", jean),
+        remove(alice, "OUTILS-PARTAGES", jean),
+        # The slug of bob's association, with the id of one of its members.
+        remove(alice, bobs, member_id(bob, bobs, "Jean Roy")),
+        # Not managed comes before an unknown member.
+        remove(bob, slug, jean + 1000),
+    ]:
+        assert_refused(answer, 404, "not-found")
+
+    assert all_members(alice, bob) == before
+
+
+# /operations/remove-member/not-managed
+# /api/remove-member/not-managed
+def test_a_foreign_removal_is_answered_as_an_unknown_slug(browser: Browser) -> None:
+    alice, slug = alice_with_members(browser)
+    jean = member_id(alice, slug, "Jean Gagnon")
+    bob = signed_up(browser, "bob")
+    foreign = remove(bob, slug, jean)
+    unknown = remove(bob, "inconnue", jean)
+    assert_refused(foreign, 404, "not-found")
+    assert (foreign.status_code, foreign.json()) == (
+        unknown.status_code,
+        unknown.json(),
+    )
+
+
+# /operations/remove-member/unknown-member
+# /api/remove-member/unknown-member
+# /api/general/refused
+def test_remove_an_unknown_member_is_refused(browser: Browser) -> None:
+    alice, slug = alice_with_members(browser)
+    other = created_slug(alice, "Atelier Rosemont")
+    assert register(alice, other, "Jean Gagnon").status_code == 201
+    bob = signed_up(browser, "bob")
+    bobs = created_slug(bob, "Bricothèque")
+    assert register(bob, bobs, "Jean Roy").status_code == 201
+    before = all_members(alice, bob)
+    ids = {member["id"] for found in before.values() for member in found}
+    unused = max(ids) + 1000
+
+    for member in [
+        unused,
+        -1,
+        # A member of another association of the same manager.
+        member_id(alice, other, "Jean Gagnon"),
+        # A member of an association of another manager.
+        member_id(bob, bobs, "Jean Roy"),
+    ]:
+        assert member not in {m["id"] for m in before[slug]}
+        assert_refused(remove(alice, slug, member), 404, "unknown-member")
+
+    assert all_members(alice, bob) == before
+
+
+# /operations/remove-member/unknown-member
+# /operations/remove-member/removed
+# /api/remove-member/unknown-member
+def test_a_removed_member_cannot_be_removed_again(browser: Browser) -> None:
+    alice, slug = alice_with_members(browser)
+    jean = member_id(alice, slug, "Jean Gagnon")
+    assert remove(alice, slug, jean).status_code == 204
+    before = members(alice, slug)
+
+    assert_refused(remove(alice, slug, jean), 404, "unknown-member")
+    assert members(alice, slug) == before
 
 
 # --- General
@@ -578,6 +830,18 @@ def test_a_missing_or_mistyped_member_input_is_refused(
     answer = alice.post(f"/api/associations/{slug}/members", json=body)
     assert answer.status_code == 422
     assert member_names(alice, slug) == []
+
+
+# /api/general/malformed
+@pytest.mark.parametrize("member", ["jean", "1.5", "1e3", "%20"])
+def test_a_remove_with_an_id_not_an_integer_is_refused(
+    browser: Browser, member: str
+) -> None:
+    alice, slug = alice_with_members(browser)
+    before = members(alice, slug)
+    answer = remove(alice, slug, member)
+    assert answer.status_code == 422
+    assert members(alice, slug) == before
 
 
 # /api/general/json
@@ -604,6 +868,10 @@ def test_member_answers_forbid_framing_and_sniffing(browser: Browser) -> None:
         register(alice, slug, "Marie Tremblay"),
         register(alice, slug, "Marie Tremblay"),
         register(alice, slug, ""),
+        remove(alice, slug, member_id(alice, slug, "Marie Tremblay")),
+        remove(alice, slug, 0),
+        remove(alice, "inconnue", 0),
+        remove(browser(), slug, 0),
     ]
     for answer in answers:
         frame_options = answer.headers.get("x-frame-options", "").upper()

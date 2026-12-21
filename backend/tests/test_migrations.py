@@ -176,3 +176,82 @@ def test_the_greeting_is_no_longer_stored(stored_0004: Path, app: FastAPI) -> No
             query = f'SELECT * FROM "{table}"'  # noqa: S608
             for row in connection.execute(query):
                 assert not {FRENCH_WELCOME, ENGLISH_WELCOME} & set(row)
+
+
+@pytest.fixture
+def stored_0005(database_path: Path) -> Path:
+    """Stored data of the form before member ids: alice and bob each manage
+    an association with members, one name in both."""
+    migrate_to(database_path, "0005")
+    password_hash = password_hasher().hash(PASSWORD)
+    with sqlite3.connect(database_path) as connection:
+        for account_id, login in [(1, "alice"), (2, "bob")]:
+            connection.execute(
+                "INSERT INTO account (id, login, password_hash, failures)"
+                " VALUES (?, ?, ?, 0)",
+                (account_id, login, password_hash),
+            )
+        for association_id, name, slug in [
+            (1, "Atelier", "atelier"),
+            (2, "Bricothèque", "bricotheque"),
+        ]:
+            connection.execute(
+                "INSERT INTO association (id, name, name_key, slug)"
+                " VALUES (?, ?, ?, ?)",
+                (association_id, name, name.casefold(), slug),
+            )
+            connection.execute(
+                "INSERT INTO association_manager (association_id, account_id)"
+                " VALUES (?, ?)",
+                (association_id, association_id),
+            )
+        for association_id, name, phone, email in [
+            (1, "Jean Gagnon", None, "jean@exemple.ca"),
+            (1, "Marie Tremblay", "514 555-0123", None),
+            (2, "Marie Tremblay", None, None),
+        ]:
+            connection.execute(
+                "INSERT INTO member (association_id, name, phone, email)"
+                " VALUES (?, ?, ?, ?)",
+                (association_id, name, phone, email),
+            )
+    return database_path
+
+
+# /migrations/member-ids/ids
+def test_stored_members_get_ids_no_other_member_has(
+    stored_0005: Path, app: FastAPI
+) -> None:
+    alice = signed_in(app, "alice")
+    bob = signed_in(app, "bob")
+    try:
+        shown = []
+        for client, slug in [(alice, "atelier"), (bob, "bricotheque")]:
+            answer = client.get(f"/api/associations/{slug}")
+            assert answer.status_code == 200
+            shown.append(answer.json()["members"])
+        atelier, bricotheque = shown
+
+        # The rest of the stored data is kept.
+        def without_ids(found: list[dict[str, object]]) -> list[dict[str, object]]:
+            return [
+                {key: value for key, value in member.items() if key != "id"}
+                for member in found
+            ]
+
+        assert without_ids(atelier) == [
+            {"name": "Jean Gagnon", "phone": None, "email": "jean@exemple.ca"},
+            {"name": "Marie Tremblay", "phone": "514 555-0123", "email": None},
+        ]
+        assert without_ids(bricotheque) == [
+            {"name": "Marie Tremblay", "phone": None, "email": None}
+        ]
+
+        ids = [member["id"] for member in atelier + bricotheque]
+        for member_id in ids:
+            assert isinstance(member_id, int)
+            assert not isinstance(member_id, bool)
+        assert len(set(ids)) == len(ids)
+    finally:
+        alice.__exit__(None, None, None)
+        bob.__exit__(None, None, None)
