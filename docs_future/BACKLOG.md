@@ -5,7 +5,7 @@
 - Managers rename their association.
 - Managers delete their association.
 - Managers manage the managers of their association.
-- Managers edit and remove the members of their association.
+- Managers edit the members of their association.
 - Managers add tools to the catalogue (name, category, condition).
 - Anyone browses the catalogue.
 - Demo mode with sample data and a "reset demo" button.
@@ -13,6 +13,8 @@
 ## Maintenance
 
 - List the page texts of the associations pages in contents.md.
+- Keyboard accessibility of dialogs: Escape closes, focus stays
+  inside, and returns to its element on close.
 
 ## Performance
 

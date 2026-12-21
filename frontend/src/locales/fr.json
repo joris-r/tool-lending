@@ -39,5 +39,9 @@
   "invalidMemberName": "Le nom doit avoir de 1 à 100 caractères.",
   "invalidPhone": "Le téléphone doit avoir au plus 30 caractères.",
   "invalidEmail": "Le courriel doit avoir au plus 254 caractères et contenir un seul @, avec du texte avant et après, et aucune espace.",
-  "registerFailed": "Le membre ne peut pas être inscrit pour le moment. Réessayez plus tard."
+  "registerFailed": "Le membre ne peut pas être inscrit pour le moment. Réessayez plus tard.",
+  "remove": "Retirer",
+  "cancel": "Annuler",
+  "removeQuestion": "Retirer {{name}} de l'association ?",
+  "removeFailed": "Le membre ne peut pas être retiré pour le moment. Réessayez plus tard."
 }

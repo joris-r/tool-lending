@@ -69,6 +69,8 @@ class Member(Base):
     account."""
 
     __tablename__ = "member"
+    # Never gives the id of a removed member again.
+    __table_args__ = {"sqlite_autoincrement": True}
 
     id: Mapped[int] = mapped_column(primary_key=True)
     association_id: Mapped[int] = mapped_column(

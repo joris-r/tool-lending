@@ -75,6 +75,10 @@ export type Login = string;
  */
 export type MemberAnswer = {
   /**
+   * Id
+   */
+  id: number;
+  /**
    * Name
    */
   name: string;
@@ -425,3 +429,47 @@ export type RegisterMemberApiAssociationsSlugMembersPostResponses = {
 
 export type RegisterMemberApiAssociationsSlugMembersPostResponse =
   RegisterMemberApiAssociationsSlugMembersPostResponses[keyof RegisterMemberApiAssociationsSlugMembersPostResponses];
+
+export type RemoveMemberApiAssociationsSlugMembersMemberIdDeleteData = {
+  body?: never;
+  path: {
+    /**
+     * Slug
+     */
+    slug: string;
+    /**
+     * Member Id
+     */
+    member_id: number;
+  };
+  query?: never;
+  url: "/api/associations/{slug}/members/{member_id}";
+};
+
+export type RemoveMemberApiAssociationsSlugMembersMemberIdDeleteErrors = {
+  /**
+   * Unauthorized
+   */
+  401: ErrorAnswer;
+  /**
+   * Not Found
+   */
+  404: ErrorAnswer;
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type RemoveMemberApiAssociationsSlugMembersMemberIdDeleteError =
+  RemoveMemberApiAssociationsSlugMembersMemberIdDeleteErrors[keyof RemoveMemberApiAssociationsSlugMembersMemberIdDeleteErrors];
+
+export type RemoveMemberApiAssociationsSlugMembersMemberIdDeleteResponses = {
+  /**
+   * Successful Response
+   */
+  204: void;
+};
+
+export type RemoveMemberApiAssociationsSlugMembersMemberIdDeleteResponse =
+  RemoveMemberApiAssociationsSlugMembersMemberIdDeleteResponses[keyof RemoveMemberApiAssociationsSlugMembersMemberIdDeleteResponses];

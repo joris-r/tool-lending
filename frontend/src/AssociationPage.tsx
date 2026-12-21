@@ -2,8 +2,13 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
-import { fetchAssociation, registerMember } from "./api/associations";
+import {
+  fetchAssociation,
+  registerMember,
+  type Member,
+} from "./api/associations";
 import { ACCOUNT_QUERY, ASSOCIATIONS_QUERY } from "./Header";
+import { MemberRemovalDialog } from "./MemberRemovalDialog";
 import { useDocumentTitle } from "./useDocumentTitle";
 
 type Message =
@@ -26,6 +31,7 @@ export function AssociationPage() {
   const [email, setEmail] = useState("");
   const [namesake, setNamesake] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
+  const [removing, setRemoving] = useState<Member | null>(null);
   // Under the list's key, so that signing out shows it again.
   const queryKey = [...ASSOCIATIONS_QUERY, slug];
   // Not kept once the page is left: each arrival starts empty.
@@ -125,14 +131,24 @@ export function AssociationPage() {
                 <th>{t("memberName")}</th>
                 <th>{t("memberPhone")}</th>
                 <th>{t("memberEmail")}</th>
+                <th />
               </tr>
             </thead>
             <tbody>
-              {data.members.map((member, index) => (
-                <tr key={index}>
+              {data.members.map((member) => (
+                <tr key={member.id}>
                   <td>{member.name}</td>
                   <td>{member.phone ?? ""}</td>
                   <td>{member.email ?? ""}</td>
+                  <td className="row-action">
+                    <button
+                      type="button"
+                      className="remove"
+                      onClick={() => setRemoving(member)}
+                    >
+                      {t("remove")}
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -184,10 +200,25 @@ export function AssociationPage() {
     );
   }
 
+  function closeRemoval() {
+    setRemoving(null);
+    void queryClient.invalidateQueries({ queryKey });
+  }
+
   return (
-    <main className="form-page">
-      <h1>{lastName ?? ""}</h1>
-      {content()}
-    </main>
+    <>
+      <main className="form-page">
+        <h1>{lastName ?? ""}</h1>
+        {content()}
+      </main>
+      {removing && (
+        <MemberRemovalDialog
+          key={removing.id}
+          slug={slug}
+          member={removing}
+          onClose={closeRemoval}
+        />
+      )}
+    </>
   );
 }

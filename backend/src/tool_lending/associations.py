@@ -9,7 +9,7 @@ from datetime import datetime
 from typing import Any
 
 from fastapi import APIRouter, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 from sqlalchemy import Engine, select
 from sqlalchemy.orm import Session
@@ -22,6 +22,9 @@ MAX_MEMBER_NAME_LENGTH = 100
 MAX_PHONE_LENGTH = 30
 MAX_EMAIL_LENGTH = 254
 MAX_BASE_SLUG_LENGTH = 60
+# The range of SQLite's integers: no member has an id outside it.
+MIN_MEMBER_ID = -(2**63)
+MAX_MEMBER_ID = 2**63 - 1
 
 
 class CreateAssociationInput(BaseModel):
@@ -41,6 +44,7 @@ class RegisterMemberInput(BaseModel):
 
 
 class MemberAnswer(BaseModel):
+    id: int
     name: str
     phone: str | None
     email: str | None
@@ -151,7 +155,9 @@ def members_of(session: Session, association: Association) -> list[Member]:
 
 
 def member_answer(member: Member) -> MemberAnswer:
-    return MemberAnswer(name=member.name, phone=member.phone, email=member.email)
+    return MemberAnswer(
+        id=member.id, name=member.name, phone=member.phone, email=member.email
+    )
 
 
 def associations_router(engine: Engine, now: Callable[[], datetime]) -> APIRouter:
@@ -293,5 +299,33 @@ def associations_router(engine: Engine, now: Callable[[], datetime]) -> APIRoute
                 session.add(member)
                 session.commit()
                 return member_answer(member)
+
+    @router.delete(
+        "/associations/{slug}/members/{member_id}",
+        status_code=204,
+        response_class=Response,
+        responses={**signed_out, **not_found},
+    )
+    def remove_member(slug: str, member_id: int, request: Request) -> Response:
+        with Session(engine) as session:
+            account = signed_in_account(session, request, now())
+            if account is None:
+                return refused(401, "signed-out")
+            association = managed_association(session, slug, account.id)
+            if association is None:
+                return refused(404, "not-found")
+            member = None
+            if MIN_MEMBER_ID <= member_id <= MAX_MEMBER_ID:
+                member = session.scalars(
+                    select(Member).where(
+                        Member.id == member_id,
+                        Member.association_id == association.id,
+                    )
+                ).one_or_none()
+            if member is None:
+                return refused(404, "unknown-member")
+            session.delete(member)
+            session.commit()
+        return Response(status_code=204)
 
     return router

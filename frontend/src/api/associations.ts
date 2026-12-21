@@ -137,3 +137,29 @@ export async function registerMember(
     return { error: "failed" };
   }
 }
+
+/** What a removal came to: the case the API answered, or `failed` for any
+ * other answer or no answer. */
+export type RemoveOutcome =
+  "removed" | "signed-out" | "not-found" | "unknown-member" | "failed";
+
+const REMOVE_ERRORS = ["signed-out", "not-found", "unknown-member"] as const;
+
+export async function removeMember(
+  slug: string,
+  id: number,
+): Promise<RemoveOutcome> {
+  try {
+    const response = await fetch(
+      `/api/associations/${encodeURIComponent(slug)}/members/${id}`,
+      { method: "DELETE", signal: AbortSignal.timeout(TIMEOUT_MS) },
+    );
+    if (response.status === 204) {
+      return "removed";
+    }
+    const answer = (await response.json()) as Partial<ErrorAnswer>;
+    return REMOVE_ERRORS.find((error) => error === answer.error) ?? "failed";
+  } catch {
+    return "failed";
+  }
+}
