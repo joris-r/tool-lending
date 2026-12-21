@@ -9,6 +9,16 @@ Earlier:
 Cases:
 - [slugs] Effect:
   - `members` is empty;
-  - each association has as `slug` the **new slug** of its `name`,
-    given one association at a time, in the **alphabetical order**
-    of their names, each against the slugs given before it.
+  - each association `<association>` has a `slug`, given one
+    association at a time, each `<a>` before each `<b>` only when `<a>`'s
+    `name` comes before `<b>`'s, or is equal to it, compared ignoring
+    case, each letter with a diacritic as its base letter:
+    - `<base>` is `<association>`'s `name` in lower case, each letter
+      with a diacritic as its base letter, each run of other
+      characters than ASCII letters and ASCII digits as one `-`,
+      without `-` at its start or end, then cut to its first 60
+      characters and again without `-` at its end; `association` when
+      that is empty;
+    - the `slug` is `<base>` when no slug given before it is `<base>`;
+      otherwise `<base>` followed by `-<n>`, with `<n>` the smallest
+      integer from 2 that makes a slug not given before it.

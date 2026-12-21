@@ -11,9 +11,9 @@ Fields:
 - `members: set of /model/member`, in the database.
 
 Definitions:
-- [alphabetical] The **alphabetical order** of strings: ignoring
-  case, each letter with a diacritic as its base letter; the order of
-  strings equal that way is free.
+- [alphabetical] `alphabetical(a: string, b: string): boolean`: `a`
+  comes before `b`, or is equal to it, when compared ignoring case,
+  each letter with a diacritic as its base letter.
 
 ## Greeting
 
@@ -67,19 +67,20 @@ Invariants:
 - [managed] `managers` is not empty.
 
 Definitions:
-- [base-slug] The **base slug** of a name: the name in lower case,
-  each letter with a diacritic as its base letter, each run of other
+- [base-slug] `base-slug(name: /model/association-name): /model/association-slug`:
+  `name` in lower case, each letter with a diacritic as its base letter, each run of other
   characters than ASCII letters and ASCII digits as one `-`, without
   `-` at its start or end, then cut to its first 60 characters and
   again without `-` at its end; `association` when that is empty.
-- [new-slug] The **new slug** of a name: its **base slug** when no
-  association has it as `slug`; otherwise its **base slug** followed
-  by `-<n>`, with `<n>` the smallest integer from 2 that makes a
-  `slug` no association has.
-- [managed-association] The **managed association** of a slug for a
-  visitor at a time `t`: the association with that `slug`, when its
-  `managers` hold the **signed-in account** of the visitor at `t`;
-  none otherwise.
+- [new-slug] `new-slug(name: /model/association-name, associations: set of /model/association): /model/association-slug`:
+  `base-slug(name)` when no association of `associations` has it as
+  `slug`; otherwise `base-slug(name)` followed by `-<n>`, with `<n>`
+  the smallest integer from 2 that makes a `slug` no association of
+  `associations` has.
+- [managed-association] `managed-association(slug: string, visitor: /users/model/visitor, t: time, associations: set of /model/association): optional /model/association`:
+  the association of `associations` with `slug` as its `slug`, when
+  its `managers` hold `signed-in-account(visitor, t)`; none
+  otherwise.
 
 ## Member name
 
@@ -124,5 +125,5 @@ Entity:
 - `email: optional /model/email`
 
 Definitions:
-- [same-name] Two strings with the **same name**: equal ignoring case
-  by Unicode case folding.
+- [same-name] `same-name(a: string, b: string): boolean`: `a` and `b`
+  are equal ignoring case by Unicode case folding.

@@ -29,7 +29,7 @@ Conventions:
   text exists in French and English.
 - The specification states the exact texts only in
   [contents.md](contents.md) and as quoted in `_ui/`; other messages
-  are free, in the **display language**.
+  are free, in `display-language(visitor)`.
 - The frontend's API types are generated from the backend's OpenAPI
   schema.
 - [!escaping] Every value is rendered through React's escaping; no raw

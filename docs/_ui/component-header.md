@@ -12,8 +12,9 @@ View:
    4. [login] The login of the last ./show/signed-in, across pages.
    5. [sign-out] Button `Se déconnecter` in French, `Sign out` in
       English.
-3. [language-switch] Button for the language that is not the
-   **display language**: `English` for `en`, `Français` for `fr`.
+3. [language-switch] Button for the language that is not
+   `display-language(visitor)`: `English` for `en`, `Français` for
+   `fr`.
 
 Events:
 - [show] On any of:
@@ -37,6 +38,8 @@ Events:
     - ./account shows ./associations, ./login, then ./sign-out
   - [signed-out]
     - ./account shows ./sign-in, then ./sign-up
+
+  No answer:
   - [no-answer]
     - ./account shows ./sign-in, then ./sign-up
 
@@ -58,6 +61,8 @@ Events:
   Outcomes:
   - [ended]
     - the page stays open
+
+  No answer:
   - [no-answer]
     - the page stays open
 
@@ -67,4 +72,4 @@ Events:
 
   Outcomes:
   - [chosen]
-    - the page shows in the **display language**, without reloading
+    - the page shows in `display-language(visitor)`, without reloading

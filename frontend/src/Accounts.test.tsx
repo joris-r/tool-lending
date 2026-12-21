@@ -574,7 +574,7 @@ describe("Sign-up page", () => {
     await waitFor(() => expect(posts(requests, "/api/signup")).toHaveLength(1));
   });
 
-  // /ui/page-sign-up/form-submit/invalid-login
+  // /ui/page-sign-up/form-submit/login
   // /users/model/login/form
   test.each(["", "ab", "a".repeat(33), "andré", "a b", "alice@home"])(
     "the login %j is refused without a request",
@@ -592,7 +592,7 @@ describe("Sign-up page", () => {
     },
   );
 
-  // /ui/page-sign-up/form-submit/invalid-password
+  // /ui/page-sign-up/form-submit/password
   // /users/model/password/length
   test.each(["", "seven77", "x".repeat(257), "😀".repeat(4), "é".repeat(257)])(
     "the password %j is refused without a request",
@@ -609,8 +609,8 @@ describe("Sign-up page", () => {
     },
   );
 
-  // /ui/page-sign-up/form-submit/invalid-login
-  // /ui/page-sign-up/form-submit/invalid-password
+  // /ui/page-sign-up/form-submit/login
+  // /ui/page-sign-up/form-submit/password
   test("the login message comes first, and differs from the password's", async () => {
     const loginMessage = await signUpMessage("ab", "correct horse");
     const passwordMessage = await signUpMessage("alice", "short");

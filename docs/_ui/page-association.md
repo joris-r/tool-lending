@@ -57,6 +57,8 @@ Events:
     - ./content shows ./members when it holds a member, ./none
       otherwise, then ./name, ./phone, ./email, ./register,
       ./namesake, ./confirm and ./message
+
+  No answer:
   - [no-answer]
     - ./content shows ./unavailable
 
@@ -86,6 +88,8 @@ Events:
   - [registered]
     - ./name, ./phone and ./email empty
     - ./namesake, ./confirm and ./message hidden
+
+  No answer:
   - [no-answer]
     - ./message shows that the member cannot be registered for
       now
@@ -115,6 +119,8 @@ Events:
   - [registered]
     - ./name, ./phone and ./email empty
     - ./namesake, ./confirm and ./message hidden
+
+  No answer:
   - [no-answer]
     - ./message shows that the member cannot be registered for
       now

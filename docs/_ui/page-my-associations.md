@@ -41,6 +41,8 @@ Events:
   - [result]
     - ./content shows ./list when it holds an association, ./none
       otherwise, then ./name, ./create and ./message
+
+  No answer:
   - [no-answer]
     - ./content shows ./unavailable
 
@@ -61,6 +63,8 @@ Events:
   - [created]
     - ./name empty
     - ./message hidden
+
+  No answer:
   - [no-answer]
     - ./message shows that the association cannot be created for
       now

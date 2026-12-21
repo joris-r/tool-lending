@@ -35,11 +35,11 @@ Entity:
   sign-out.
 
 Definitions:
-- [display-language] The **display language** of a visitor: its
-  `language`, or `fr` when absent.
-- [signed-in-account] The **signed-in account** of a visitor at a
-  time `t`: the account of its `session`, when that session is stored
-  and **active** at `t`; none otherwise.
+- [display-language] `display-language(visitor: /users/model/visitor): /users/model/language`:
+  `visitor.language`, or `fr` when absent.
+- [signed-in-account] `signed-in-account(visitor: /users/model/visitor, t: time): optional /users/model/account`:
+  `visitor.session.account`, when `visitor` has a `session` and
+  `active(visitor.session, t)`; none otherwise.
 
 ## Login
 
@@ -79,8 +79,8 @@ Invariants:
 - [failures] `failures` is 0 to 9.
 
 Definitions:
-- [locked] An account **locked** at a time `t`: one whose
-  `locked_until` is after `t`.
+- [locked] `locked(account: /users/model/account, t: time): boolean`:
+  `account.locked_until` is after `t`.
 
 ## Session
 
@@ -92,5 +92,5 @@ Entity:
 - `started: time`, when it was created.
 
 Definitions:
-- [active] A session **active** at a time `t`: one `started` less
-  than 30 days before `t`.
+- [active] `active(session: /users/model/session, t: time): boolean`:
+  `session.started` is less than 30 days before `t`.

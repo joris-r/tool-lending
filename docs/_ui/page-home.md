@@ -15,12 +15,14 @@ Events:
 
   Does:
   - ./welcome empty
-  - runs /operations/get-greeting with `language` from the
-    **display language** of `visitor`
+  - runs /operations/get-greeting with `language` from
+    `display-language(visitor)`
 
   Outcomes:
   - [result]
     - ./welcome shows its text
+
+  No answer:
   - [no-answer]
     - ./welcome shows the unavailable message of
       /contents/home-page

@@ -20,11 +20,12 @@ Inputs:
 - `now: time`
 
 Cases:
-1. [signed-out] When `visitor` has no **signed-in account** at `now`.
+1. [signed-out] When `signed-in-account(visitor, now)` is none.
 2. [result] Otherwise:
    - Result: `associations: list of /model/association`, the
-     associations whose managers hold the **signed-in account** of
-     `visitor` at `now`, in the **alphabetical order** of their names.
+     associations whose managers hold
+     `signed-in-account(visitor, now)`, each `<a>` before each `<b>`
+     only when `alphabetical(<a>.name, <b>.name)`.
 
 ## Create association
 
@@ -34,15 +35,16 @@ Inputs:
 - `now: time`
 
 Cases:
-1. [signed-out] When `visitor` has no **signed-in account** at `now`.
+1. [signed-out] When `signed-in-account(visitor, now)` is none.
 2. [invalid-name] When `name`, trimmed of Unicode whitespace, is not
    an /model/association-name.
 3. [taken] When an association has `name` trimmed as its name,
    ignoring case as /model/association/unique does.
 4. [created] Otherwise:
-   - Effect: a new association `<association>` is stored: `name`
-     trimmed, the **new slug** of `name` trimmed as its slug, and the
-     **signed-in account** of `visitor` at `now` as its only manager.
+   - Effect: a new association `<association>` is stored: `<name>`,
+     `name` trimmed, as its name,
+     `new-slug(<name>, state.associations)` as its slug, and
+     `signed-in-account(visitor, now)` as its only manager.
    - Result: `association: /model/association`, `<association>`.
 
 ## Show association
@@ -53,14 +55,15 @@ Inputs:
 - `now: time`
 
 Cases:
-1. [signed-out] When `visitor` has no **signed-in account** at `now`.
-2. [not-managed] When `slug` has no **managed association** for
-   `visitor` at `now`.
+1. [signed-out] When `signed-in-account(visitor, now)` is none.
+2. [not-managed] When
+   `managed-association(slug, visitor, now, state.associations)` is
+   none.
 3. [result] Otherwise:
    - Result:
      - `association: /model/association`, that association;
-     - `members: list of /model/member`, its members, in the
-       **alphabetical order** of their names.
+     - `members: list of /model/member`, its members, each `<a>`
+       before each `<b>` only when `alphabetical(<a>.name, <b>.name)`.
 
 ## Register member
 
@@ -70,14 +73,15 @@ Inputs:
 - `name: string`
 - `phone: string`, empty for none.
 - `email: string`, empty for none.
-- `confirmed: boolean`, whether a member with the **same name** may
-  already exist.
+- `confirmed: boolean`, whether a member whose name is
+  `same-name` as `name` may already exist.
 - `now: time`
 
 Cases:
-1. [signed-out] When `visitor` has no **signed-in account** at `now`.
-2. [not-managed] When `slug` has no **managed association** for
-   `visitor` at `now`.
+1. [signed-out] When `signed-in-account(visitor, now)` is none.
+2. [not-managed] When
+   `managed-association(slug, visitor, now, state.associations)` is
+   none.
 3. [invalid-name] When `name`, trimmed of Unicode whitespace, is not
    a /model/member-name.
 4. [invalid-phone] When `phone`, trimmed of Unicode whitespace, is
@@ -87,7 +91,8 @@ Cases:
 6. [namesake]
    - When all of:
      - `confirmed` is false;
-     - a member of that association has the **same name** as `name`
+     - a member `<member>` of that association has
+       `same-name(<member>.name, <name>)`, `<name>` being `name`
        trimmed.
 7. [registered] Otherwise:
    - Effect: a new member `<member>` of that association is stored,

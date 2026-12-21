@@ -19,15 +19,19 @@ Events:
 - [form-submit] On submit from ./form:
   - runs /users/operations/sign-up
 
-  Outcomes:
-  - [invalid-login]
+  Invalid:
+  - [login]
     - ./message shows the rule of /users/model/login/form
-  - [invalid-password]
+  - [password]
     - ./message shows the rule of /users/model/password/length
+
+  Outcomes:
   - [taken]
     - ./message shows that the login is taken
   - [created]
     - goes to Page Home
+
+  No answer:
   - [no-answer]
     - ./message shows that the account cannot be created for now
 

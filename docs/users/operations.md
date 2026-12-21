@@ -21,7 +21,7 @@ Inputs:
 - `now: time`
 
 Cases:
-1. [signed-in] When `visitor` has a **signed-in account** at `now`:
+1. [signed-in] When `signed-in-account(visitor, now)` is an account:
    - Result: `login: optional /users/model/login`, its login.
 2. [signed-out] Otherwise:
    - Result: `login: optional /users/model/login`, none.
@@ -37,7 +37,8 @@ Cases:
 - [started] Effect:
   - a new session `<session>` of `account` is stored, started at
     `now`, and `visitor`'s `session` is `<session>`;
-  - every session not **active** at `now` is no longer stored.
+  - every session `<old>` without `active(<old>, now)` is no longer
+    stored.
 
 ## Sign up
 
@@ -67,8 +68,8 @@ Inputs:
 
 Cases:
 1. [unknown] When no account has `login` in lower case as its login.
-2. [locked] When the account with `login` in lower case as its login
-   is **locked** at `now`.
+2. [locked] When the account `<account>` with `login` in lower case
+   as its login has `locked(<account>, now)`.
 3. [lock]
    - When all of:
      - `password` is not that account's password;

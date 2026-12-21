@@ -30,6 +30,8 @@ Events:
     - ./message shows that the login or the password is wrong
   - [signed-in]
     - goes to Page Home
+
+  No answer:
   - [no-answer]
     - ./message shows that signing in is not possible for now
 
