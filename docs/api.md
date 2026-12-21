@@ -19,17 +19,6 @@ Statements:
 - [session-cookie] The browser keeps its session in a cookie, set and
   cleared with `HttpOnly`, `Secure` and `SameSite=Strict`.
 
-## Get greeting
-
-Call:
-- `GET /api/greeting?language=<language>`
-
-Runs:
-- /operations/get-greeting
-
-Answers:
-- [result] 200 with `{"text": "<text>"}`.
-
 ## Get account
 
 Call:

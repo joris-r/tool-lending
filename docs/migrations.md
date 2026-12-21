@@ -1,5 +1,13 @@
 # Tool lending: migrations
 
+## Greeting removal
+
+Earlier:
+- the state has `greeting`, a welcome text for each language.
+
+Cases:
+- [removed] Effect: `greeting` is no longer stored.
+
 ## Association slugs
 
 Earlier:

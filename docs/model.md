@@ -6,7 +6,6 @@ Meaning:
 - The state: everything the app stores outside its domains.
 
 Fields:
-- `greeting: /model/greeting`, in the database.
 - `associations: set of /model/association`, in the database.
 - `members: set of /model/member`, in the database.
 
@@ -14,19 +13,6 @@ Definitions:
 - [alphabetical] `alphabetical(a: string, b: string): boolean`: `a`
   comes before `b`, or is equal to it, when compared ignoring case,
   each letter with a diacritic as its base letter.
-
-## Greeting
-
-Meaning:
-- The welcome text of the Home page.
-
-Fields:
-- `texts: map from /users/model/language to string`, the text in
-  each language.
-
-Invariants:
-- [every-language] `texts` holds a text for each language.
-- [not-empty] No text is empty.
 
 ## Association name
 

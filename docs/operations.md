@@ -1,17 +1,7 @@
 # Tool lending: operations
 
 Initial state:
-- [greeting] The greeting holds, for each language, the welcome text
-  of /contents/home-page in that language.
 - [no-associations] No association and no member are stored.
-
-## Get greeting
-
-Inputs:
-- `language: /users/model/language`
-
-Cases:
-- [result] Result: `text: string`, the greeting's text in `language`.
 
 ## List associations
 
