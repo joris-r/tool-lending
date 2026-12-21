@@ -39,7 +39,7 @@ export function App() {
         <BrowserRouter>
           <Header language={language} onChooseLanguage={chooseLanguage} />
           <Routes>
-            <Route path="/" element={<HomePage language={language} />} />
+            <Route path="/" element={<HomePage />} />
             <Route path="/signup" element={<SignUpPage />} />
             <Route path="/signin" element={<SignInPage />} />
             <Route path="/associations" element={<MyAssociationsPage />} />

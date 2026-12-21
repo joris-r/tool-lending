@@ -59,16 +59,6 @@ export type ErrorAnswer = {
 };
 
 /**
- * GreetingAnswer
- */
-export type GreetingAnswer = {
-  /**
-   * Text
-   */
-  text: string;
-};
-
-/**
  * HTTPValidationError
  */
 export type HttpValidationError = {
@@ -189,38 +179,6 @@ export type ValidationError = {
     [key: string]: unknown;
   };
 };
-
-export type GetGreetingApiGreetingGetData = {
-  body?: never;
-  path?: never;
-  query: {
-    /**
-     * Language
-     */
-    language: "fr" | "en";
-  };
-  url: "/api/greeting";
-};
-
-export type GetGreetingApiGreetingGetErrors = {
-  /**
-   * Validation Error
-   */
-  422: HttpValidationError;
-};
-
-export type GetGreetingApiGreetingGetError =
-  GetGreetingApiGreetingGetErrors[keyof GetGreetingApiGreetingGetErrors];
-
-export type GetGreetingApiGreetingGetResponses = {
-  /**
-   * Successful Response
-   */
-  200: GreetingAnswer;
-};
-
-export type GetGreetingApiGreetingGetResponse =
-  GetGreetingApiGreetingGetResponses[keyof GetGreetingApiGreetingGetResponses];
 
 export type GetAccountApiAccountGetData = {
   body?: never;

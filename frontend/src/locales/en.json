@@ -1,7 +1,7 @@
 {
   "appName": "Tool Lending",
   "otherLanguage": "Français",
-  "unavailable": "The welcome text cannot be shown for now. Please try again later.",
+  "welcome": "This service lets neighbourhood associations manage tool lending among their members.",
   "signIn": "Sign in",
   "signUp": "Sign up",
   "signOut": "Sign out",

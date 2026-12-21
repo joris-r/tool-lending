@@ -13,15 +13,6 @@ class Base(DeclarativeBase):
     pass
 
 
-class Greeting(Base):
-    """One welcome text per language."""
-
-    __tablename__ = "greeting"
-
-    language: Mapped[str] = mapped_column(String(2), primary_key=True)
-    text: Mapped[str]
-
-
 class Account(Base):
     """Someone who signed up; `login` in lower case."""
 

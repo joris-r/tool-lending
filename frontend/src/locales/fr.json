@@ -1,7 +1,7 @@
 {
   "appName": "Prêt d'outils",
   "otherLanguage": "English",
-  "unavailable": "Le texte d'accueil ne peut pas être affiché pour le moment. Réessayez plus tard.",
+  "welcome": "Ce service permet aux associations de quartier de gérer le prêt d'outils entre leurs membres.",
   "signIn": "Se connecter",
   "signUp": "Créer un compte",
   "signOut": "Se déconnecter",
