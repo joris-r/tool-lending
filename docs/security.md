@@ -91,8 +91,8 @@ Threats:
     - /api/register-member/not-managed
 - [!name-probing] An anonymous client learns whether an association
   name is taken.
-  - Accepted: every association name, and how many associations
-    share `base-slug(<name>)` for a name `<name>`, through creation.
+  - Accepted: every association name, and which slugs are taken,
+    through creation.
 - [!name-squatting] An anonymous client creates many associations, to
   take names others want.
   - Accepted: any free name, without limit, until the operator removes

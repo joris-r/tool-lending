@@ -43,7 +43,8 @@ Cases:
 4. [created] Otherwise:
    - Effect: a new association `<association>` is stored: `<name>`,
      `name` trimmed, as its name,
-     `new-slug(<name>, state.associations)` as its slug, and
+     `readable-slug(<name>)` as its slug when that is a slug no
+     association has, otherwise any slug no association has, and
      `signed-in-account(visitor, now)` as its only manager.
    - Result: `association: /model/association`, `<association>`.
 

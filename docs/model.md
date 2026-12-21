@@ -67,16 +67,11 @@ Invariants:
 - [managed] `managers` is not empty.
 
 Definitions:
-- [base-slug] `base-slug(name: /model/association-name): /model/association-slug`:
-  `name` in lower case, each letter with a diacritic as its base letter, each run of other
-  characters than ASCII letters and ASCII digits as one `-`, without
-  `-` at its start or end, then cut to its first 60 characters and
-  again without `-` at its end; `association` when that is empty.
-- [new-slug] `new-slug(name: /model/association-name, associations: set of /model/association): /model/association-slug`:
-  `base-slug(name)` when no association of `associations` has it as
-  `slug`; otherwise `base-slug(name)` followed by `-<n>`, with `<n>`
-  the smallest integer from 2 that makes a `slug` no association of
-  `associations` has.
+- [readable-slug] `readable-slug(name: /model/association-name): optional /model/association-slug`:
+  when `name` in lower case, each letter with a diacritic as its base
+  letter, is ASCII letters and digits separated by single spaces, at
+  most 60 characters, that text with `-` for each space; none
+  otherwise.
 - [managed-association] `managed-association(slug: string, visitor: /users/model/visitor, t: time, associations: set of /model/association): optional /model/association`:
   the association of `associations` with `slug` as its `slug`, when
   its `managers` hold `signed-in-account(visitor, t)`; none
