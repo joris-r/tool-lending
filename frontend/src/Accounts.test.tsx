@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import {
   WELCOME,
   expectNoUnexpectedRequest,
+  held,
   json,
   networkFailure,
   never,
@@ -131,6 +132,33 @@ async function signInMessage(handler: Handler): Promise<string> {
   ]);
   cleanup();
   return text;
+}
+
+/** Submits the form of the page at `path`, then checks that, until the
+ * answer, its button is disabled and Enter does nothing. */
+async function expectRunsOnce(
+  page: { path: string; api: string; button: string },
+  answeredBy: Handler,
+) {
+  const run = held();
+  const requests = api({ [`POST ${page.api}`]: run.handler });
+  await visit(page.path);
+  const button = () => main().getByRole("button", { name: page.button });
+  await waitFor(() => expect(button()).toBeEnabled());
+  const user = await fill("alice", "correct horse");
+
+  await user.click(button());
+
+  await waitFor(() => expect(button()).toBeDisabled());
+  await user.click(button());
+  await user.type(main().getByLabelText("Identifiant"), "{Enter}");
+  await user.type(main().getByLabelText("Mot de passe"), "{Enter}");
+  run.answer(answeredBy);
+  await waitFor(() => expect(button()).toBeEnabled());
+  expect(posts(requests, page.api)).toHaveLength(1);
+  // Once answered, Enter submits again.
+  await user.type(main().getByLabelText("Mot de passe"), "{Enter}");
+  await waitFor(() => expect(posts(requests, page.api)).toHaveLength(2));
 }
 
 beforeEach(() => {
@@ -636,6 +664,43 @@ describe("Sign-up page", () => {
     }
   });
 
+  // /ui/page-sign-up/form
+  // /ui/component-credentials-form/button
+  // /ui/component-credentials-form/busy-enter
+  test.each([
+    ["a refusal", () => json({ error: "login-taken" }, 409)],
+    ["a network failure", networkFailure],
+  ])(
+    "until its answer, %s, the form is not submitted again",
+    async (_label, answeredBy) => {
+      await expectRunsOnce(
+        { path: "/signup", api: "/api/signup", button: "Créer le compte" },
+        answeredBy,
+      );
+    },
+  );
+
+  // /ui/page-sign-up/form
+  test.each([
+    ["login", "ab", "correct horse"],
+    ["password", "alice", "short"],
+  ])(
+    "a %s refused without a request leaves the button enabled",
+    async (_label, login, password) => {
+      api({});
+      await visit("/signup");
+      await screen.findByRole("heading", { level: 1, name: "Créer un compte" });
+      const user = await fill(login, password);
+
+      await user.click(main().getByRole("button", { name: "Créer le compte" }));
+
+      await messageText();
+      expect(
+        main().getByRole("button", { name: "Créer le compte" }),
+      ).toBeEnabled();
+    },
+  );
+
   // /ui/page-sign-up/other-click
   test("Sign in opens the Sign-in page", async () => {
     api({});
@@ -779,6 +844,22 @@ describe("Sign-in page", () => {
     expect(failed).not.toBe(wrong);
     expect(failed).not.toBe(locked);
   });
+
+  // /ui/page-sign-in/form
+  // /ui/component-credentials-form/button
+  // /ui/component-credentials-form/busy-enter
+  test.each([
+    ["a refusal", () => json({ error: "wrong-credentials" }, 401)],
+    ["a network failure", networkFailure],
+  ])(
+    "until its answer, %s, the form is not submitted again",
+    async (_label, answeredBy) => {
+      await expectRunsOnce(
+        { path: "/signin", api: "/api/signin", button: "Se connecter" },
+        answeredBy,
+      );
+    },
+  );
 
   // /ui/page-sign-in/other-click
   test("Sign up opens the Sign-up page", async () => {

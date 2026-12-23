@@ -2,6 +2,7 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   expectNoUnexpectedRequest,
+  held,
   json,
   networkFailure,
   never,
@@ -513,6 +514,40 @@ describe("My associations page", () => {
     await waitFor(() => expect(creations(requests)).toHaveLength(1));
     expect(creations(requests)[0]?.body).toEqual({ name: "Atelier Villeray" });
   });
+
+  // /ui/page-my-associations/create
+  // /ui/page-my-associations/waiting-enter
+  test.each([
+    ["a refusal", () => json({ error: "name-taken" }, 409)],
+    ["a creation", () => json({ name: "Atelier Villeray" }, 201)],
+    ["a network failure", networkFailure],
+  ])(
+    "until its answer, %s, Create is disabled and Enter does nothing",
+    async (_label, answeredBy) => {
+      const run = held();
+      const requests = api({
+        "GET /api/associations": names("Outils partagés"),
+        "POST /api/associations": run.handler,
+      });
+      await visit("/associations");
+      const user = userEvent.setup();
+      await user.type(await form(), "Atelier Villeray");
+      const create = () => main().getByRole("button", { name: CREATE });
+      expect(create()).toBeEnabled();
+
+      await user.click(create());
+
+      await waitFor(() => expect(create()).toBeDisabled());
+      await user.click(create());
+      await user.type(main().getByLabelText(FIELD), "{Enter}");
+      run.answer(answeredBy);
+      await waitFor(() => expect(create()).toBeEnabled());
+      expect(creations(requests)).toHaveLength(1);
+      // Once answered, Enter runs Create association again.
+      await user.type(main().getByLabelText(FIELD), "x{Enter}");
+      await waitFor(() => expect(creations(requests)).toHaveLength(2));
+    },
+  );
 
   // /ui/page-my-associations/create-click/created
   // /ui/page-my-associations/message

@@ -2,6 +2,7 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   expectNoUnexpectedRequest,
+  held,
   json,
   networkFailure,
   never,
@@ -799,25 +800,6 @@ describe("Association page: confirm", () => {
     expect(await messageText()).toBe(byConfirm);
   });
 
-  // /ui/page-association/confirm-click/namesake
-  test("a namesake answer to Confirm hides the message", async () => {
-    const { user } = await submit(
-      { name: "marie tremblay" },
-      inTurn(
-        refusal(409, "namesake"),
-        networkFailure,
-        refusal(409, "namesake"),
-      ),
-    );
-    await expectNamesake();
-    await user.click(main().getByRole("button", { name: CONFIRM }));
-    await messageText();
-
-    await user.click(main().getByRole("button", { name: CONFIRM }));
-
-    await waitFor(() => expect(message()).toBeNull());
-  });
-
   // /ui/page-association/confirm-click/signed-out
   test("a signed-out confirmation asks to sign in", async () => {
     await confirmWith(refusal(401, "signed-out"), {
@@ -838,6 +820,124 @@ describe("Association page: confirm", () => {
   });
 });
 
+describe("Association page: while a registration waits", () => {
+  const register = () => main().getByRole("button", { name: REGISTER_BUTTON });
+  const confirm = () => main().getByRole("button", { name: CONFIRM });
+
+  // /ui/page-association/register
+  test.each([
+    ["a refusal", refusal(422, "invalid-name")],
+    ["a namesake", refusal(409, "namesake")],
+    ["a registration", registered()],
+    ["a network failure", networkFailure],
+  ])(
+    "Register is disabled until its answer, %s",
+    async (_label, answeredBy) => {
+      const run = held();
+      const requests = api({
+        [SHOW]: association(MARIE),
+        [REGISTER]: run.handler,
+      });
+      await visit(PATH);
+      const user = userEvent.setup();
+      await user.type(await form(), "Jean Roy");
+      expect(register()).toBeEnabled();
+
+      await user.click(register());
+
+      await waitFor(() => expect(register()).toBeDisabled());
+      await user.click(register());
+      run.answer(answeredBy);
+      await waitFor(() => expect(register()).toBeEnabled());
+      expect(registrations(requests)).toHaveLength(1);
+    },
+  );
+
+  // /ui/page-association/confirm
+  test("Confirm is disabled while a run of Register waits", async () => {
+    const run = held();
+    const { requests, user } = await submit(
+      { name: "marie tremblay" },
+      inTurn(refusal(409, "namesake"), run.handler),
+    );
+    await expectNamesake();
+    await waitFor(() => expect(confirm()).toBeEnabled());
+
+    await user.click(register());
+
+    await waitFor(() => expect(confirm()).toBeDisabled());
+    await user.click(confirm());
+    run.answer(networkFailure);
+    await waitFor(() => expect(confirm()).toBeEnabled());
+    expect(registrations(requests)).toHaveLength(2);
+  });
+
+  // /ui/page-association/register
+  // /ui/page-association/confirm
+  test("Register and Confirm are disabled while a run of Confirm waits", async () => {
+    const run = held();
+    const { requests, user } = await confirmWith(run.handler);
+
+    await waitFor(() => expect(confirm()).toBeDisabled());
+    expect(register()).toBeDisabled();
+    await user.click(confirm());
+    await user.click(register());
+    run.answer(networkFailure);
+    await waitFor(() => expect(confirm()).toBeEnabled());
+    expect(register()).toBeEnabled();
+    expect(registrations(requests)).toHaveLength(2);
+  });
+
+  // /ui/page-association/register
+  test.each([
+    ["a registration", registered()],
+    ["an invalid name", refusal(422, "invalid-name")],
+    ["an invalid phone", refusal(422, "invalid-phone")],
+    ["an invalid email", refusal(422, "invalid-email")],
+  ])(
+    "Register is disabled until the answer to Confirm, %s",
+    async (_label, answeredBy) => {
+      const run = held();
+      await confirmWith(run.handler);
+      await waitFor(() => expect(register()).toBeDisabled());
+
+      run.answer(answeredBy);
+
+      await waitFor(() => expect(register()).toBeEnabled());
+    },
+  );
+
+  // /ui/page-association/waiting-enter
+  test.each([
+    [
+      "Register",
+      1,
+      (handler: Handler) => submit({ name: "marie tremblay" }, handler),
+    ],
+    ["Confirm", 2, (handler: Handler) => confirmWith(handler)],
+  ])(
+    "while a run of %s waits, Enter in a field does nothing",
+    async (_label, sent, start) => {
+      const run = held();
+      const { requests, user } = await start(run.handler);
+      await waitFor(() => expect(register()).toBeDisabled());
+
+      for (const name of ["name", "phone", "email"] as const) {
+        await user.type(field(name), "{Enter}");
+      }
+
+      run.answer(networkFailure);
+      await waitFor(() => expect(register()).toBeEnabled());
+      expect(registrations(requests)).toHaveLength(sent);
+      // Once answered, Enter runs Register member again.
+      await user.type(field("name"), "{Enter}");
+      await waitFor(() =>
+        expect(registrations(requests)).toHaveLength(sent + 1),
+      );
+    },
+  );
+});
+
 describe("Association page: remove", () => {
   const JEAN: Member = {
     id: 7,
@@ -848,12 +948,28 @@ describe("Association page: remove", () => {
   const removal = (member: Member) =>
     `DELETE /api/associations/${SLUG}/members/${member.id}`;
 
+  /** An answer for each outcome of the removal. */
+  const REMOVAL_ANSWERS: [string, Handler][] = [
+    ["removed", noContent],
+    ["signed-out", refusal(401, "signed-out")],
+    ["not-managed", notFound],
+    ["unknown-member", refusal(404, "unknown-member")],
+    ["no-answer", networkFailure],
+  ];
+
   function removals(requests: ApiRequest[]) {
     return requests.filter((request) => request.method === "DELETE");
   }
 
   function dialog() {
     return within(screen.getByRole("dialog"));
+  }
+
+  /** The association was only shown at arrival. */
+  async function expectNotShownAgain(requests: ApiRequest[]) {
+    // Leaves a wrong request the time to be made.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(count(requests, "GET", `/api/associations/${SLUG}`)).toBe(1);
   }
 
   /** The row of the member named `name`. */
@@ -922,15 +1038,13 @@ describe("Association page: remove", () => {
 
   // /ui/dialog-member-removal/cancel-click
   // /ui/page-association/show
-  test("Cancel closes the dialog without removing, and shows the association again", async () => {
+  test("Cancel closes the dialog, without removing nor showing the association again", async () => {
     const { requests, user } = await openRemoval(MARIE);
 
     await user.click(dialog().getByRole("button", { name: "Annuler" }));
 
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    await waitFor(() =>
-      expect(count(requests, "GET", `/api/associations/${SLUG}`)).toBe(2),
-    );
+    await expectNotShownAgain(requests);
     expect(removals(requests)).toHaveLength(0);
     expect(rows()).toHaveLength(2);
   });
@@ -1004,13 +1118,16 @@ describe("Association page: remove", () => {
 
   // /ui/dialog-member-removal/remove-click/no-answer
   // /ui/dialog-member-removal/message
+  // /ui/page-association/show
   test.each([
     ["an error answer", () => json({}, 500)],
     ["a network failure", networkFailure],
   ])(
-    "%s shows a message in the dialog, which stays open",
+    "%s shows a message in the dialog, which stays open, and shows the association again",
     async (_label, handler) => {
+      // The member was removed, though no answer said so.
       const { requests, user } = await openRemoval(MARIE, {
+        [SHOW]: inTurn(association(JEAN, MARIE), association(JEAN)),
         [removal(MARIE)]: handler,
       });
 
@@ -1025,16 +1142,83 @@ describe("Association page: remove", () => {
         { timeout: 15_000 },
       );
       expect(shown.textContent?.trim()).not.toBe("");
+      await waitFor(() =>
+        expect(rows()).toEqual([["Jean Gagnon", "", "jean@exemple.ca"]]),
+      );
+      expect(count(requests, "GET", `/api/associations/${SLUG}`)).toBe(2);
       expectInOrder([
         dialog().getByText(/Marie Tremblay/),
-        shown,
+        dialog().getByRole("alert"),
         dialog().getByRole("button", { name: "Annuler" }),
         dialog().getByRole("button", { name: "Retirer" }),
       ]);
-      expect(count(requests, "GET", `/api/associations/${SLUG}`)).toBe(1);
-      expect(rows()).toHaveLength(2);
     },
     20_000,
+  );
+
+  // /ui/page-association/show
+  // /ui/dialog-member-removal/remove-click/removed
+  // /ui/dialog-member-removal/remove-click/signed-out
+  // /ui/dialog-member-removal/remove-click/not-managed
+  // /ui/dialog-member-removal/remove-click/unknown-member
+  // /ui/dialog-member-removal/remove-click/no-answer
+  test.each(REMOVAL_ANSWERS)(
+    "a %s answer after Cancel shows the association again",
+    async (_label, answeredBy) => {
+      const run = held();
+      const { requests, user } = await openRemoval(MARIE, {
+        [SHOW]: inTurn(association(JEAN, MARIE), association(JEAN)),
+        [removal(MARIE)]: run.handler,
+      });
+      await user.click(dialog().getByRole("button", { name: "Retirer" }));
+      await waitFor(() => expect(removals(requests)).toHaveLength(1));
+      await user.click(dialog().getByRole("button", { name: "Annuler" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      await expectNotShownAgain(requests);
+
+      run.answer(answeredBy);
+
+      await waitFor(() =>
+        expect(rows()).toEqual([["Jean Gagnon", "", "jean@exemple.ca"]]),
+      );
+      expect(count(requests, "GET", `/api/associations/${SLUG}`)).toBe(2);
+      expect(screen.queryByRole("dialog")).toBeNull();
+    },
+  );
+
+  // /ui/page-association/show
+  // /ui/dialog-member-removal/remove-click/removed
+  // /ui/dialog-member-removal/remove-click/signed-out
+  // /ui/dialog-member-removal/remove-click/not-managed
+  // /ui/dialog-member-removal/remove-click/unknown-member
+  // /ui/dialog-member-removal/remove-click/no-answer
+  test.each(REMOVAL_ANSWERS)(
+    "a %s answer of a dialog closed before it leaves the one opened since",
+    async (_label, answeredBy) => {
+      const run = held();
+      const { requests, user } = await openRemoval(MARIE, {
+        [SHOW]: inTurn(association(JEAN, MARIE), association(JEAN)),
+        [removal(MARIE)]: run.handler,
+      });
+      await user.click(dialog().getByRole("button", { name: "Retirer" }));
+      await waitFor(() => expect(removals(requests)).toHaveLength(1));
+      await user.click(dialog().getByRole("button", { name: "Annuler" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      await expectNotShownAgain(requests);
+      await user.click(
+        within(rowOf(JEAN.name)).getByRole("button", { name: "Retirer" }),
+      );
+      await screen.findByRole("dialog");
+
+      run.answer(answeredBy);
+
+      await waitFor(() =>
+        expect(rows()).toEqual([["Jean Gagnon", "", "jean@exemple.ca"]]),
+      );
+      expect(count(requests, "GET", `/api/associations/${SLUG}`)).toBe(2);
+      expect(dialog().getByText(/Jean Gagnon/)).toBeInTheDocument();
+      expect(dialog().queryByRole("alert")).toBeNull();
+    },
   );
 
   // /ui/page-association/remove

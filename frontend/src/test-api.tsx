@@ -36,6 +36,15 @@ export function networkFailure(): Promise<Response> {
   return Promise.reject(new TypeError("Failed to fetch"));
 }
 
+/** A route whose requests wait until `answer` gives them their handler. */
+export function held(): { handler: Handler; answer: (by: Handler) => void } {
+  let answer: (by: Handler) => void = () => {};
+  const answered = new Promise<Handler>((resolve) => {
+    answer = resolve;
+  });
+  return { handler: async (request) => (await answered)(request), answer };
+}
+
 async function readRequest(
   input: RequestInfo | URL,
   init?: RequestInit,
