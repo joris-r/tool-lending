@@ -31,6 +31,8 @@ export function AssociationPage() {
   const [email, setEmail] = useState("");
   const [namesake, setNamesake] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
+  // Whether a run of Register or of Confirm waits for its answer.
+  const [waiting, setWaiting] = useState(false);
   const [removing, setRemoving] = useState<Member | null>(null);
   // Under the list's key, so that signing out shows it again.
   const queryKey = [...ASSOCIATIONS_QUERY, slug];
@@ -59,12 +61,14 @@ export function AssociationPage() {
   }, [signedOut, queryClient]);
 
   async function register(confirmed: boolean) {
+    setWaiting(true);
     const outcome = await registerMember(slug, {
       name,
       phone,
       email,
       confirmed,
     });
+    setWaiting(false);
     if ("registered" in outcome) {
       setName("");
       setPhone("");
@@ -181,12 +185,18 @@ export function AssociationPage() {
             value={email}
             onChange={(event) => setEmail(event.target.value)}
           />
-          <button type="submit">{t("registerMember")}</button>
+          <button type="submit" disabled={waiting}>
+            {t("registerMember")}
+          </button>
         </form>
         {namesake && (
           <div className="namesake">
             <p>{t("namesake")}</p>
-            <button type="button" onClick={() => void register(true)}>
+            <button
+              type="button"
+              disabled={waiting}
+              onClick={() => void register(true)}
+            >
               {t("registerAnyway")}
             </button>
           </div>
@@ -200,11 +210,6 @@ export function AssociationPage() {
     );
   }
 
-  function closeRemoval() {
-    setRemoving(null);
-    void queryClient.invalidateQueries({ queryKey });
-  }
-
   return (
     <>
       <main className="form-page">
@@ -216,7 +221,8 @@ export function AssociationPage() {
           key={removing.id}
           slug={slug}
           member={removing}
-          onClose={closeRemoval}
+          onAnswer={() => void queryClient.invalidateQueries({ queryKey })}
+          onClose={() => setRemoving(null)}
         />
       )}
     </>

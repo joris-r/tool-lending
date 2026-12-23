@@ -214,6 +214,13 @@ main {
   cursor: pointer;
 }
 
+.credentials button:disabled,
+.association-form button:disabled,
+.namesake button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .member-table .row-action {
   text-align: right;
 }

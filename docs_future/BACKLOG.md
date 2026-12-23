@@ -15,6 +15,12 @@
 - List the page texts of the associations pages in contents.md.
 - Keyboard accessibility of dialogs: Escape closes, focus stays
   inside, and returns to its element on close.
+- A late answer changes nothing once its page is left: today a sign-in
+  or a sign-up still goes to Home, and a "signed out" or "not found"
+  replaces the content of a page opened again. A hook shared by
+  the four pages could hold this and their `waiting` state.
+- Registering a member without an answer refreshes the list, so that a
+  retry does not add them twice.
 
 ## Performance
 
@@ -27,6 +33,8 @@
   CI).
 - `./check` reports the slowest tests of each suite (pytest
   `--durations`).
+- Run the API tests in parallel (pytest-xdist) before they reach their
+  30 s budget: 21 s for 257 tests in December 2026.
 
 ## Dependencies
 

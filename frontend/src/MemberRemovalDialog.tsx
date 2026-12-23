@@ -3,20 +3,23 @@ import { useTranslation } from "react-i18next";
 import { removeMember, type Member } from "./api/associations";
 
 /** Asks whether to remove `member` from the association of `slug`, and
- * removes it on confirmation; `onClose` once it is closed. */
+ * removes it on confirmation; `onAnswer` on each outcome of the removal,
+ * even once closed, `onClose` when it closes. */
 export function MemberRemovalDialog({
   slug,
   member,
+  onAnswer,
   onClose,
 }: {
   slug: string;
   member: Member;
+  onAnswer: () => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const questionId = useId();
   const [failed, setFailed] = useState(false);
-  // An answer that comes once this dialog is closed changes nothing.
+  // An answer that comes once this dialog is closed changes nothing in it.
   const open = useRef(true);
 
   useEffect(() => {
@@ -28,6 +31,7 @@ export function MemberRemovalDialog({
 
   async function remove() {
     const outcome = await removeMember(slug, member.id);
+    onAnswer();
     if (!open.current) {
       return;
     }

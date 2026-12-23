@@ -3,10 +3,11 @@ import { useTranslation } from "react-i18next";
 
 interface Props {
   button: string;
+  busy: boolean;
   onSubmit: (login: string, password: string) => void;
 }
 
-export function CredentialsForm({ button, onSubmit }: Props) {
+export function CredentialsForm({ button, busy, onSubmit }: Props) {
   const { t } = useTranslation();
   const id = useId();
   const [login, setLogin] = useState("");
@@ -36,7 +37,9 @@ export function CredentialsForm({ button, onSubmit }: Props) {
         value={password}
         onChange={(event) => setPassword(event.target.value)}
       />
-      <button type="submit">{button}</button>
+      <button type="submit" disabled={busy}>
+        {button}
+      </button>
     </form>
   );
 }

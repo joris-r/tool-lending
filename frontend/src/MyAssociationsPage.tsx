@@ -14,6 +14,7 @@ export function MyAssociationsPage() {
   const id = useId();
   const [name, setName] = useState("");
   const [message, setMessage] = useState<Message | null>(null);
+  const [waiting, setWaiting] = useState(false);
   useDocumentTitle(t("myAssociations"));
   // Not kept once the page is left: each arrival starts empty.
   const list = useQuery({
@@ -31,7 +32,9 @@ export function MyAssociationsPage() {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    setWaiting(true);
     const outcome = await createAssociation(name);
+    setWaiting(false);
     if ("created" in outcome) {
       setName("");
       setMessage(null);
@@ -96,7 +99,9 @@ export function MyAssociationsPage() {
             value={name}
             onChange={(event) => setName(event.target.value)}
           />
-          <button type="submit">{t("createAssociation")}</button>
+          <button type="submit" disabled={waiting}>
+            {t("createAssociation")}
+          </button>
         </form>
         {message && (
           <p className="form-message" role="alert">

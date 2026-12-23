@@ -23,6 +23,7 @@ export function SignUpPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [message, setMessage] = useState<Message | null>(null);
+  const [waiting, setWaiting] = useState(false);
   useDocumentTitle(t("signUp"));
 
   async function submit(login: string, password: string) {
@@ -34,7 +35,9 @@ export function SignUpPage() {
       setMessage("invalidPassword");
       return;
     }
+    setWaiting(true);
     const outcome = await signUp(login, password);
+    setWaiting(false);
     if ("signedIn" in outcome) {
       void queryClient.invalidateQueries({ queryKey: ACCOUNT_QUERY });
       await navigate("/");
@@ -48,6 +51,7 @@ export function SignUpPage() {
       <h1>{t("signUp")}</h1>
       <CredentialsForm
         button={t("createAccount")}
+        busy={waiting}
         onSubmit={(login, password) => void submit(login, password)}
       />
       {message && (
