@@ -152,6 +152,13 @@ main {
   cursor: pointer;
 }
 
+.credentials button:disabled,
+.association-form button:disabled,
+.namesake button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .form-message {
   max-width: 20rem;
   margin: 1rem 0 0;

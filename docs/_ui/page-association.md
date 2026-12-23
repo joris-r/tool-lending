@@ -30,14 +30,20 @@ View:
    9. [email] Text field labelled `Courriel (facultatif)` in French,
       `Email (optional)` in English; initially empty.
    10. [register] Button `Inscrire le membre` in French,
-       `Register member` in English.
+       `Register member` in English; disabled while a run of
+       ./register-click or ./confirm-click waits.
    11. [namesake] Text that a member of the association already has
        this name; initially hidden.
    12. [confirm] Button `Inscrire quand même` in French,
-       `Register anyway` in English; initially hidden.
+       `Register anyway` in English; initially hidden; disabled while
+       a run of ./register-click or ./confirm-click waits.
    13. [message] Message; initially hidden; free while a run of
        ./register-click or ./confirm-click waits for its answer.
 5. [removal] Dialog Member removal, closed.
+
+Statements:
+- [waiting-enter] While ./register is disabled, enter on ./name, on
+  ./phone or on ./email does nothing.
 
 Events:
 - [show] On any of:
@@ -46,7 +52,11 @@ Events:
   - /ui/component-header/sign-out-click/no-answer
   - ./register-click/registered
   - ./confirm-click/registered
-  - close of ./removal
+  - /ui/dialog-member-removal/remove-click/signed-out
+  - /ui/dialog-member-removal/remove-click/not-managed
+  - /ui/dialog-member-removal/remove-click/unknown-member
+  - /ui/dialog-member-removal/remove-click/removed
+  - /ui/dialog-member-removal/remove-click/no-answer
 
   Does:
   - runs /operations/show-association
@@ -117,8 +127,8 @@ Events:
   - [invalid-email]
     - ./namesake and ./confirm hidden
     - ./message shows the rule of /model/email/form
-  - [namesake]
-    - ./message hidden
+  - [!namesake]
+    - nothing: `confirmed` is true
   - [registered]
     - ./name, ./phone and ./email empty
     - ./namesake, ./confirm and ./message hidden

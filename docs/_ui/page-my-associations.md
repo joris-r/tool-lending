@@ -21,9 +21,14 @@ View:
    6. [name] Text field labelled `Nom de l'association` in French,
       `Association name` in English; initially empty.
    7. [create] Button `Créer l'association` in French,
-      `Create association` in English.
+      `Create association` in English; disabled while a run of
+      ./create-click waits.
    8. [message] Message; initially hidden; free while a run of
       ./create-click waits for its answer.
+
+Statements:
+- [waiting-enter] While ./create is disabled, enter on ./name does
+  nothing.
 
 Events:
 - [show] On any of:

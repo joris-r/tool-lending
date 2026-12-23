@@ -10,7 +10,8 @@ View:
 3. [heading] Heading `Créer un compte` in French, `Sign up` in
    English.
 4. [form] Component Credentials form, given `label`: `Créer le
-   compte` in French, `Create account` in English.
+   compte` in French, `Create account` in English; `busy`: whether a
+   run of ./form-submit waits.
 5. [message] Message; initially hidden; free while a run of
    ./form-submit waits for its answer.
 6. [other] Link `Se connecter` in French, `Sign in` in English.
