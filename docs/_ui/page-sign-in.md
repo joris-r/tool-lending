@@ -20,15 +20,11 @@ Events:
   - runs /users/operations/sign-in
 
   Outcomes:
-  - [unknown]
+  - [unknown], [lock], [wrong]
     - ./message shows that the login or the password is wrong
   - [locked]
     - ./message shows that there were too many failed attempts,
       to try again later
-  - [lock]
-    - ./message shows that the login or the password is wrong
-  - [wrong]
-    - ./message shows that the login or the password is wrong
   - [signed-in]
     - goes to Page Home
 

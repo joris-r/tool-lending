@@ -17,13 +17,7 @@ Events:
   - runs /operations/remove-member with `id` from `member.id`
 
   Outcomes:
-  - [signed-out]
-    - closes the dialog
-  - [not-managed]
-    - closes the dialog
-  - [unknown-member]
-    - closes the dialog
-  - [removed]
+  - [signed-out], [not-managed], [unknown-member], [removed]
     - closes the dialog
 
   No answer:
