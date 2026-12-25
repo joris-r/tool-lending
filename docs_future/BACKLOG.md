@@ -35,6 +35,9 @@
   `--durations`).
 - Run the API tests in parallel (pytest-xdist) before they reach their
   30 s budget: 21 s for 257 tests in December 2026.
+- Component tests no longer cite the operations of the server, which
+  they cannot observe: five citations hide the loss of a backend test,
+  e.g. of a 401.
 
 ## Dependencies
 

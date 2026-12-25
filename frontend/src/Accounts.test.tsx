@@ -193,12 +193,12 @@ describe("Header", () => {
     ).toBeInTheDocument();
   });
 
-  // /ui/component-header/show/signed-out
+  // /ui/component-header/show/no-login
   // /ui/component-header/app-name
   // /ui/component-header/sign-in
   // /ui/component-header/sign-up
   // /ui/component-header/language-switch
-  // /users/operations/get-account/signed-out
+  // /users/operations/get-account/no-login
   test("signed out, it links to Sign in and Sign up", async () => {
     api({});
     await visit();
@@ -354,7 +354,7 @@ describe("Header", () => {
   // /ui/component-header/sign-out-click
   // /ui/component-header/sign-out-click/ended
   // /ui/component-header/show
-  // /ui/component-header/show/signed-out
+  // /ui/component-header/show/no-login
   test("Sign out runs Sign out, stays on the page, and reads the account again", async () => {
     const requests = api({
       "GET /api/account": accountAnswers(signedInAs("alice"), signedOut),

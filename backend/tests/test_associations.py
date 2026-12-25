@@ -51,7 +51,7 @@ def test_a_fresh_installation_has_no_association(browser: Browser) -> None:
 
 
 # /operations/list-associations/signed-out
-# /api/list-associations/signed-out
+# /api/general/signed-out
 # /api/general/refused
 def test_listing_when_signed_out_is_refused(browser: Browser) -> None:
     assert_signed_out_refusal(browser().get("/api/associations"))
@@ -63,9 +63,8 @@ def test_listing_when_signed_out_is_refused(browser: Browser) -> None:
 
 
 # /operations/list-associations/signed-out
-# /api/list-associations/signed-out
+# /api/general/signed-out
 # /operations/create-association/signed-out
-# /api/create-association/signed-out
 # /users/model/visitor/signed-in-account
 def test_an_expired_session_is_signed_out(browser: Browser, clock: Clock) -> None:
     alice = signed_up(browser, "alice")
@@ -251,7 +250,7 @@ def test_names_that_differ_by_an_accent_are_distinct(browser: Browser) -> None:
 
 
 # /operations/create-association/signed-out
-# /api/create-association/signed-out
+# /api/general/signed-out
 # /api/general/refused
 def test_create_when_signed_out_is_refused(browser: Browser) -> None:
     anonymous = browser()
@@ -267,7 +266,7 @@ def test_create_when_signed_out_is_refused(browser: Browser) -> None:
 
 
 # /operations/create-association/signed-out
-# /api/create-association/signed-out
+# /api/general/signed-out
 def test_signed_out_comes_before_an_invalid_or_taken_name(browser: Browser) -> None:
     alice = signed_up(browser, "alice")
     assert create(alice, "Outils partagés").status_code == 201

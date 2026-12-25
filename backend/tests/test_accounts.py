@@ -51,8 +51,8 @@ def fail(client: TestClient, login: str, times: int) -> None:
 
 # /users/operations/general/no-accounts
 # /users/operations/general/new-visitor
-# /users/operations/get-account/signed-out
-# /api/get-account/signed-out
+# /users/operations/get-account/no-login
+# /api/get-account/no-login
 def test_a_fresh_installation_has_no_account(client: TestClient) -> None:
     assert signed_in_login(client) is None
     answer = sign_in(client, "alice")

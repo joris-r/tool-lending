@@ -260,7 +260,7 @@ def test_a_new_association_has_no_member(browser: Browser) -> None:
 
 
 # /operations/show-association/signed-out
-# /api/show-association/signed-out
+# /api/general/signed-out
 # /api/general/refused
 # /model/association/managed-association
 def test_show_when_signed_out_is_refused(browser: Browser, clock: Clock) -> None:
@@ -415,7 +415,7 @@ def test_register_with_valid_values(
 
 
 # /operations/register-member/signed-out
-# /api/register-member/signed-out
+# /api/general/signed-out
 # /api/general/refused
 def test_register_when_signed_out_is_refused(browser: Browser, clock: Clock) -> None:
     alice, slug = alice_with_association(browser)
@@ -704,7 +704,7 @@ def test_remove_the_last_member(browser: Browser) -> None:
 
 
 # /operations/remove-member/signed-out
-# /api/remove-member/signed-out
+# /api/general/signed-out
 # /api/general/refused
 def test_remove_when_signed_out_is_refused(browser: Browser, clock: Clock) -> None:
     alice, slug = alice_with_members(browser)
