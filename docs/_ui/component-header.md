@@ -26,8 +26,6 @@ Events:
   - /ui/page-my-associations/show/signed-out
   - /ui/page-my-associations/create-click/signed-out
   - /ui/page-association/show/signed-out
-  - /ui/page-association/register-click/signed-out
-  - /ui/page-association/confirm-click/signed-out
 
   Does:
   - ./account empty

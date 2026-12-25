@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Member registration — mockup</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <section class="frame" lang="fr">
+    <div class="frame-label">Empty</div>
+    <main class="form-page">
+      <form class="association-form">
+        <label>Nom <input type="text" value=""></label>
+        <label>Téléphone (facultatif) <input type="text" value=""></label>
+        <label>Courriel (facultatif) <input type="text" value=""></label>
+        <button type="button">Inscrire le membre</button>
+      </form>
+    </main>
+  </section>
+
+  <section class="frame" lang="fr">
+    <div class="frame-label">Waiting for the answer</div>
+    <main class="form-page">
+      <form class="association-form">
+        <label>Nom <input type="text" value="Jean Gagnon"></label>
+        <label>Téléphone (facultatif) <input type="text" value=""></label>
+        <label>Courriel (facultatif) <input type="text" value="jean.gagnon@example.org"></label>
+        <button type="button" disabled>Inscrire le membre</button>
+      </form>
+    </main>
+  </section>
+
+  <section class="frame" lang="fr">
+    <div class="frame-label">Invalid email</div>
+    <main class="form-page">
+      <form class="association-form">
+        <label>Nom <input type="text" value="Jean Gagnon"></label>
+        <label>Téléphone (facultatif) <input type="text" value=""></label>
+        <label>Courriel (facultatif) <input type="text" value="jean.gagnon"></label>
+        <button type="button">Inscrire le membre</button>
+      </form>
+      <p class="form-message">Le courriel doit contenir un seul @, avec du texte avant et après, et aucune espace.</p>
+    </main>
+  </section>
+
+  <section class="frame" lang="fr">
+    <div class="frame-label">Register failed</div>
+    <main class="form-page">
+      <form class="association-form">
+        <label>Nom <input type="text" value="Jean Gagnon"></label>
+        <label>Téléphone (facultatif) <input type="text" value=""></label>
+        <label>Courriel (facultatif) <input type="text" value="jean.gagnon@example.org"></label>
+        <button type="button">Inscrire le membre</button>
+      </form>
+      <p class="form-message">Le membre ne peut pas être inscrit pour le moment. Réessayez plus tard.</p>
+    </main>
+  </section>
+
+</body>
+</html>

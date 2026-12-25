@@ -79,11 +79,11 @@ Steps:
 4. The page lists `Marie Tremblay` with `514 555-0123`, and the fields
    are empty.
 5. They type `marie tremblay` as name and click `Inscrire le membre`.
-6. A text shows that a member already has this name, with a button
-   `Inscrire quand même`; the page still lists one member.
-7. They click `Inscrire quand même`.
-8. The page lists two members, `Marie Tremblay` and `marie tremblay`,
-   in either order.
+6. A dialog shows that a member already has this name; the page still
+   lists one member.
+7. They click `Inscrire quand même` in the dialog.
+8. The dialog closes, and the page lists two members, `Marie Tremblay`
+   and `marie tremblay`, in either order.
 
 ## Removing a member
 

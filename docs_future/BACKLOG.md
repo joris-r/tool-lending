@@ -21,6 +21,10 @@
   the four pages could hold this and their `waiting` state.
 - Registering a member without an answer refreshes the list, so that a
   retry does not add them twice.
+- A dialog waits for the answer to its action: its buttons, `Annuler`
+  included, are disabled until then. Today a removal can be cancelled
+  after it was sent, and still happens. State it as a rule in
+  `_ui/general.md`.
 
 ## Performance
 

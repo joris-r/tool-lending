@@ -11,3 +11,6 @@ Sections:
 - [Component Header](component-header.md), on every page.
 - [Component Credentials form](component-credentials-form.md), on Page
   Sign-up and Page Sign-in.
+- [Component Member registration](component-member-registration.md),
+  on Page Association.
+  - [Dialog Namesake](dialog-namesake.md)
