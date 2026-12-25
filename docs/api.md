@@ -19,6 +19,9 @@ Statements:
 - [session-cookie] The browser keeps its session in a cookie, set and
   cleared with `HttpOnly`, `Secure` and `SameSite=Strict`.
 
+Answers:
+- [signed-out] 401, error `signed-out`.
+
 ## Get account
 
 Call:
@@ -29,7 +32,7 @@ Runs:
 
 Answers:
 - [signed-in] 200 with `{"login": "<login>"}`.
-- [signed-out] 200 with `{"login": null}`.
+- [no-login] 200 with `{"login": null}`.
 
 ## Sign up
 
@@ -80,7 +83,6 @@ Runs:
 - /operations/list-associations
 
 Answers:
-- [signed-out] 401, error `signed-out`.
 - [result] 200 with
   `{"associations": [{"name": "<name>", "slug": "<slug>"}]}`, one
   object per association, in its order.
@@ -94,7 +96,6 @@ Runs:
 - /operations/create-association
 
 Answers:
-- [signed-out] 401, error `signed-out`.
 - [invalid-name] 422, error `invalid-name`.
 - [taken] 409, error `name-taken`.
 - [created] 201 with `{"name": "<name>", "slug": "<slug>"}`, of
@@ -109,7 +110,6 @@ Runs:
 - /operations/show-association
 
 Answers:
-- [signed-out] 401, error `signed-out`.
 - [not-managed] 404, error `not-found`.
 - [result] 200 with `{"name": "<name>", "slug": "<slug>", "members":
   [{"id": <id>, "name": "<name>", "phone": "<phone>", "email":
@@ -127,7 +127,6 @@ Runs:
 - /operations/register-member
 
 Answers:
-- [signed-out] 401, error `signed-out`.
 - [not-managed] 404, error `not-found`.
 - [invalid-name] 422, error `invalid-name`.
 - [invalid-phone] 422, error `invalid-phone`.
@@ -146,7 +145,6 @@ Runs:
 - /operations/remove-member
 
 Answers:
-- [signed-out] 401, error `signed-out`.
 - [not-managed] 404, error `not-found`.
 - [unknown-member] 404, error `unknown-member`.
 - [removed] 204.

@@ -36,7 +36,7 @@ Events:
   Outcomes:
   - [signed-in]
     - ./account shows ./associations, ./login, then ./sign-out
-  - [signed-out]
+  - [no-login]
     - ./account shows ./sign-in, then ./sign-up
 
   No answer:

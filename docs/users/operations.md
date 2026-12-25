@@ -23,7 +23,7 @@ Inputs:
 Cases:
 1. [signed-in] When `signed-in-account(visitor, now)` is an account:
    - Result: `login: optional /users/model/login`, its login.
-2. [signed-out] Otherwise:
+2. [no-login] Otherwise:
    - Result: `login: optional /users/model/login`, none.
 
 ## Start session
