@@ -192,31 +192,9 @@ main {
   font-weight: 600;
 }
 
-.namesake {
-  max-width: 20rem;
-  margin: 1rem 0 0;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-}
-
-.namesake p {
-  margin: 0 0 0.75rem;
-}
-
-.namesake button {
-  padding: 0.5rem 1.1rem;
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--accent);
-  font: inherit;
-  cursor: pointer;
-}
-
 .credentials button:disabled,
 .association-form button:disabled,
-.namesake button:disabled {
+.dialog .actions button:disabled {
   opacity: 0.5;
   cursor: default;
 }
@@ -278,6 +256,12 @@ main {
 .dialog .confirm-remove {
   border: none;
   background: var(--error-text);
+  color: var(--accent-text);
+}
+
+.dialog .confirm-namesake {
+  border: none;
+  background: var(--accent);
   color: var(--accent-text);
 }
 

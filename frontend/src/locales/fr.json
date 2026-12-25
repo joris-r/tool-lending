@@ -35,7 +35,7 @@
   "associationSignInNeeded": "Connectez-vous pour voir cette association.",
   "associationNotFound": "Aucune de vos associations n'est à cette adresse.",
   "associationUnavailable": "L'association ne peut pas être affichée pour le moment. Réessayez plus tard.",
-  "namesake": "Un membre de l'association porte déjà ce nom.",
+  "namesakeQuestion": "Un membre de l'association porte déjà le nom « {{name}} ». Inscrire celui-ci quand même ?",
   "invalidMemberName": "Le nom doit avoir de 1 à 100 caractères.",
   "invalidPhone": "Le téléphone doit avoir au plus 30 caractères.",
   "invalidEmail": "Le courriel doit avoir au plus 254 caractères et contenir un seul @, avec du texte avant et après, et aucune espace.",

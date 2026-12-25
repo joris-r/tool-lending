@@ -13,18 +13,24 @@
 ## Maintenance
 
 - List the page texts of the associations pages in contents.md.
-- Keyboard accessibility of dialogs: Escape closes, focus stays
-  inside, and returns to its element on close.
+- Keyboard accessibility of dialogs: Escape closes, except while the
+  dialog's action waits; focus stays inside, and returns to its
+  element on close. Today the form behind an open dialog can still be
+  submitted from the keyboard. The native `<dialog>` element does most
+  of it, but the component tests need a stand-in for its
+  `showModal()`.
 - A late answer changes nothing once its page is left: today a sign-in
-  or a sign-up still goes to Home, and a "signed out" or "not found"
-  replaces the content of a page opened again. A hook shared by
-  the four pages could hold this and their `waiting` state.
+  or a sign-up still goes to Home, and a "signed out" answer to a
+  creation replaces the content of Page My associations opened again.
+  A hook shared by the three pages could hold this and their
+  `waiting` state.
 - Registering a member without an answer refreshes the list, so that a
   retry does not add them twice.
 - A dialog waits for the answer to its action: its buttons, `Annuler`
   included, are disabled until then. Today a removal can be cancelled
   after it was sent, and still happens. State it as a rule in
-  `_ui/general.md`.
+  `_ui/general.md`. One component shared by the two dialogs could hold
+  it, and the keyboard accessibility of dialogs.
 
 ## Performance
 
