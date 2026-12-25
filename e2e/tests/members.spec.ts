@@ -58,28 +58,14 @@ test("Registering members", async ({ page }) => {
   await name.fill("marie tremblay");
   await main.getByRole("button", { name: "Inscrire le membre" }).click();
 
-  const confirm = main.getByRole("button", { name: "Inscrire quand même" });
-  await expect(confirm).toBeVisible();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("marie tremblay");
   await expect(rows).toHaveCount(1);
-  // A text says that a member already has this name: <main> holds text
-  // outside its heading, labels, buttons, table and message.
-  const freeText = await main.evaluate((root) => {
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    let text = "";
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const quoted = node.parentElement?.closest(
-        "h1, label, button, a, table, [role=alert]",
-      );
-      if (!quoted) {
-        text += node.textContent ?? "";
-      }
-    }
-    return text.trim();
-  });
-  expect(freeText).not.toBe("");
 
-  await confirm.click();
+  await dialog.getByRole("button", { name: "Inscrire quand même" }).click();
 
+  await expect(dialog).toHaveCount(0);
   await expect(rows).toHaveCount(2);
   const names = await rows.evaluateAll((found) =>
     found.map((row) => row.querySelector("td")?.textContent?.trim()),
