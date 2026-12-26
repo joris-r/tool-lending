@@ -36,6 +36,10 @@
   A hook shared by the three pages could hold this and their
   `waiting` state.
 - List the page texts of the associations pages in contents.md.
+- Bring the older text to the current Dev43 form: in api.md, `Invalid:`
+  and `Format:` in place of `Statements:`; the exact texts of
+  contents.md in the UI; the unused tags of technical.md; `Purpose:` in
+  users/README.md; `closes` in the two dialogs.
 
 ## Performance
 
