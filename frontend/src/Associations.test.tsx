@@ -268,6 +268,7 @@ describe("My associations page", () => {
   // /ui/page-my-associations/show
   // /ui/page-my-associations/show/result
   // /ui/page-my-associations/list
+  // /ui/page-my-associations/creation
   // /ui/page-my-associations/name
   // /ui/page-my-associations/create
   // /ui/page-my-associations/message
@@ -322,6 +323,7 @@ describe("My associations page", () => {
 
   // /ui/page-my-associations/show/result
   // /ui/page-my-associations/none
+  // /ui/page-my-associations/creation
   test("with no association, it says so, then shows the form", async () => {
     api({ "GET /api/associations": names() });
     await visit("/associations");
@@ -605,5 +607,36 @@ describe("My associations page", () => {
     });
 
     await expectSignInNeeded();
+  });
+
+  // The visitor signed in again in another tab, then a Sign out here
+  // without an answer lists the associations again.
+  // /ui/page-my-associations/create-click/signed-out
+  // /ui/page-my-associations/creation
+  // /ui/page-my-associations/show/result
+  test("shown again after a signed-out creation, the form keeps its name and has no message", async () => {
+    const { requests, user } = await submit(
+      "Outils partagés",
+      inTurn(
+        () => json({ error: "name-taken" }, 409),
+        () => json({ error: "signed-out" }, 401),
+      ),
+      { "POST /api/signout": networkFailure },
+    );
+    await messageText();
+    await user.click(main().getByRole("button", { name: CREATE }));
+    await expectSignInNeeded();
+    expect(message()).toBeNull();
+
+    // The Header may be reading the account again: clicks once it is there.
+    await waitFor(async () => {
+      await user.click(
+        banner().getByRole("button", { name: "Se déconnecter" }),
+      );
+      expect(count(requests, "POST", "/api/signout")).toBeGreaterThan(0);
+    });
+
+    expect(await form()).toHaveValue("Outils partagés");
+    expect(message()).toBeNull();
   });
 });

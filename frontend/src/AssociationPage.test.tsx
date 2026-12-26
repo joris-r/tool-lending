@@ -169,14 +169,15 @@ function field(name: keyof typeof LABELS) {
   return main().getByLabelText(LABELS[name]);
 }
 
-/** The form is shown: waits for its name field. */
+/** The form is shown: waits for its name field to be visible. */
 async function form() {
-  return main().findByLabelText(LABELS.name);
+  return main().findByRole("textbox", { name: LABELS.name });
 }
 
+/** The form is not visible; whether it stays in the document is free. */
 function expectNoForm() {
   for (const label of Object.values(LABELS)) {
-    expect(main().queryByLabelText(label)).toBeNull();
+    expect(main().queryByRole("textbox", { name: label })).toBeNull();
   }
   expect(main().queryByRole("button", { name: REGISTER_BUTTON })).toBeNull();
 }
@@ -297,20 +298,25 @@ describe("Association page: show", () => {
   // /ui/page-association/heading
   // /ui/page-association/content
   // /ui/page-association/show
+  // /ui/page-association/removal
   test("while the association is not answered, the page is empty", async () => {
     const requests = api({ [SHOW]: never });
     await visit(PATH);
 
-    const main = await screen.findByRole("main");
-    expectInOrder([screen.getByRole("banner"), main]);
+    expectInOrder([
+      screen.getByRole("banner"),
+      await screen.findByRole("main"),
+    ]);
     await waitFor(() =>
       expect(count(requests, "GET", `/api/associations/${SLUG}`)).toBe(1),
     );
     await waitFor(() => expect(document.title).toBe("Prêt d'outils"));
-    expect(main.textContent?.trim()).toBe("");
-    expect(
-      within(main).queryByRole("heading", { level: 1, name: /./ }),
-    ).toBeNull();
+    expect(freeText()).toBe("");
+    expect(main().queryByRole("heading", { level: 1, name: /./ })).toBeNull();
+    expect(main().queryByRole("table")).toBeNull();
+    expect(main().queryByRole("link")).toBeNull();
+    expect(message()).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
     expectNoForm();
   });
 
@@ -476,7 +482,7 @@ describe("Association page: show", () => {
     const user = userEvent.setup();
     await visit(PATH);
 
-    await main().findByLabelText("Name");
+    await main().findByRole("textbox", { name: "Name" });
     expect(headings()).toEqual(["Name", "Phone", "Email"]);
     expect(main().getByLabelText("Phone (optional)")).toBeInTheDocument();
     expect(main().getByLabelText("Email (optional)")).toBeInTheDocument();
@@ -1030,6 +1036,116 @@ describe("Member registration: while a run waits", () => {
   );
 });
 
+describe("Member registration: hidden, then shown again", () => {
+  /** Clicks Sign out, which gets no answer: the visitor stays signed in,
+   * and the association is shown again. */
+  async function signOutUnanswered(
+    requests: ApiRequest[],
+    user: ReturnType<typeof userEvent.setup>,
+  ) {
+    const before = count(requests, "POST", "/api/signout");
+    // The Header may be reading the account again: clicks once it is there.
+    await waitFor(async () => {
+      await user.click(
+        banner().getByRole("button", { name: "Se déconnecter" }),
+      );
+      expect(count(requests, "POST", "/api/signout")).toBeGreaterThan(before);
+    });
+  }
+
+  // /ui/page-association/registration
+  // /ui/page-association/show/result
+  // /ui/page-association/show/signed-out
+  // /ui/page-association/show/not-managed
+  // /ui/page-association/show/no-answer
+  // /ui/component-member-registration/message
+  test.each<[string, Handler]>([
+    ["signed-out", showSignedOut],
+    ["not-managed", notFound],
+    ["no-answer", networkFailure],
+  ])(
+    "after a %s show, the form keeps its values and its message",
+    async (_label, hiding) => {
+      let show: Handler = association(MARIE);
+      const { requests, user } = await submit(
+        { name: "Jean Roy", phone: "x", email: "jean@exemple.ca" },
+        refusal(422, "invalid-phone"),
+        {
+          [SHOW]: (request) => show(request),
+          "POST /api/signout": networkFailure,
+        },
+      );
+      const text = await messageText();
+
+      show = hiding;
+      await signOutUnanswered(requests, user);
+      await waitFor(() => expectNoForm(), { timeout: 15_000 });
+      expect(message()).toBeNull();
+      expect(main().queryByRole("table")).toBeNull();
+      expect(freeText()).not.toBe("");
+
+      show = association(MARIE);
+      await signOutUnanswered(requests, user);
+      expect(await form()).toHaveValue("Jean Roy");
+      expect(field("phone")).toHaveValue("x");
+      expect(field("email")).toHaveValue("jean@exemple.ca");
+      expect(message()?.textContent).toBe(text);
+      expect(rows()).toEqual([["Marie Tremblay", "514 555-0123", ""]]);
+      expect(freeText()).toBe("");
+      expect(registrations(requests)).toHaveLength(1);
+    },
+    20_000,
+  );
+
+  // /ui/page-association/registration
+  // /ui/page-association/show/result
+  // /ui/page-association/show/not-managed
+  // /ui/component-member-registration/namesake
+  // /ui/dialog-namesake/message
+  test("the open dialog is hidden with the form, then shown again with its values and its message", async () => {
+    let show: Handler = association(MARIE);
+    const signOut = held();
+    const requests = api({
+      [SHOW]: (request) => show(request),
+      [REGISTER]: inTurn(
+        refusal(409, "namesake"),
+        networkFailure,
+        registered(),
+      ),
+      "POST /api/signout": inTurn(signOut.handler, networkFailure),
+    });
+    await visit(PATH);
+    const user = userEvent.setup();
+    await user.type(await form(), "marie tremblay");
+    await user.type(field("phone"), "514 555-9999");
+    // Still waiting for its answer when the dialog opens.
+    await signOutUnanswered(requests, user);
+    await user.click(registerButton());
+    await expectNamesake("marie tremblay");
+    await user.click(dialog().getByRole("button", { name: CONFIRM }));
+    const text = (await dialog().findByRole("alert")).textContent;
+
+    show = notFound;
+    signOut.answer(networkFailure);
+    await expectNoDialog();
+    expectNoForm();
+    expect(main().queryByRole("table")).toBeNull();
+
+    show = association(MARIE);
+    await signOutUnanswered(requests, user);
+    await expectNamesake("marie tremblay");
+    expect(dialog().getByRole("alert").textContent).toBe(text);
+    await user.click(dialog().getByRole("button", { name: CONFIRM }));
+    await expectNoDialog();
+    expect(registrations(requests)[2]?.body).toEqual({
+      name: "marie tremblay",
+      phone: "514 555-9999",
+      email: "",
+      confirmed: true,
+    });
+  });
+});
+
 describe("Association page: remove", () => {
   const JEAN: Member = {
     id: 7,
@@ -1310,7 +1426,7 @@ describe("Association page: remove", () => {
     api({ [SHOW]: association(MARIE) });
     const user = userEvent.setup();
     await visit(PATH);
-    await main().findByLabelText("Name");
+    await main().findByRole("textbox", { name: "Name" });
 
     await user.click(
       within(rowOf(MARIE.name)).getByRole("button", { name: "Remove" }),
