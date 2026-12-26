@@ -8,3 +8,4 @@ Documents:
 - [model.md](model.md): visitors, accounts and sessions.
 - [operations.md](operations.md): choosing a language, signing up, in
   and out.
+- [technical.md](technical.md): where the operations run.

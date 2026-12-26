@@ -35,7 +35,7 @@ Threats:
 - [!injection] An anonymous client gets its input rendered as markup
   in a page.
   - Mitigated: React's escaping, no raw HTML.
-    - /technical/general/escaping
+    - /technical/frontend/escaping
 - [!dependency] A known vulnerability in a dependency is exploited
   through the HTTP interface.
   - Mitigated: dependency audit before every commit.
@@ -47,7 +47,7 @@ Threats:
   acts as their account.
   - Mitigated: an unguessable token, in a cookie that scripts cannot
     read and that travels only over HTTPS.
-    - /technical/general/session-token
+    - /technical/backend/session-token
     - /api/general/session-cookie
 - [!cross-site] A foreign page has a visitor's browser sign up, sign
   in, sign out, create an association, register or remove a member,
@@ -126,8 +126,8 @@ Threats:
   sessions.
   - Mitigated: passwords and session tokens are stored only as
     hashes.
-    - /technical/general/password-hash
-    - /technical/general/session-token
+    - /technical/backend/password-hash
+    - /technical/backend/session-token
   - Accepted: the logins, the associations and their managers, and
     offline guesses at weak passwords.
 - [!member-leak] A database reader reads the members' names, phones

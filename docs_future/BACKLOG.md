@@ -25,6 +25,11 @@
   `showModal()`.
 - Registering a member without an answer refreshes the list, so that a
   retry does not add them twice.
+- When a sign-out and the account read after it both get no answer, the
+  Header says so: today it looks signed out while the session may still
+  be open, which matters on a shared computer.
+- The failure messages say that the action may have happened: today they
+  say it cannot be done for now, even when only its answer was lost.
 - A late answer changes nothing once its page is left: today a sign-in
   or a sign-up still goes to Home, and a "signed out" answer to a
   creation replaces the content of Page My associations opened again.

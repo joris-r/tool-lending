@@ -1,5 +1,8 @@
 # Tool lending: general
 
+Part:
+- /technical/frontend
+
 Inputs:
 - `visitor`: the visitor of this browser.
 - `now`: the server's clock, as /api/general gives it.
