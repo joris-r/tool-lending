@@ -35,6 +35,4 @@ Documents:
   reaches the model.
 - [api.md](api.md): the HTTP interface the frontend calls.
 - [_ui/](_ui/README.md): the pages, their components, and their events.
-- [contents.md](contents.md): the authored texts, in French and
-  English.
 - [scenarios.md](scenarios.md): typical use.

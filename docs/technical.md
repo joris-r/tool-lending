@@ -18,11 +18,12 @@ Runs on:
 Conventions:
 - Code, identifiers and documentation in English; every displayed
   text exists in French and English.
-- The specification states the exact texts only in
-  [contents.md](contents.md) and as quoted in `_ui/`; other messages
-  are free, in `display-language(visitor)`.
+- The specification states the exact texts only as quoted in `_ui/`;
+  other messages are free, in `display-language(visitor)`.
 - Dependencies of the browser tests managed by npm, with
   `package-lock.json` committed.
+- [!every-commit] GitHub Actions runs `./check`, dependency audits
+  included, on every push.
 
 Test levels:
 - API: pytest and FastAPI's test client, on a fresh database per
@@ -41,15 +42,14 @@ Test budget:
 - Browser: at most 1 min on 8 cores (i7-4790K).
 
 Checks:
-- Full: `./check` at the root, running:
+- Full: `./check` at the root, which must pass before every commit,
+  running:
   - backend: Ruff (lint and format check), mypy in strict mode, pytest,
     and `pip-audit` as the dependency audit;
   - frontend: `tsc --noEmit`, ESLint, Prettier in check mode, Vitest,
     the API types check, which fails when they are out of date, and
     `npm audit --audit-level=high` as the dependency audit;
   - the browser tests.
-- [!every-commit] `./check` must pass before every commit; GitHub
-  Actions runs it on every push.
 
 ## Backend
 
@@ -64,15 +64,15 @@ Stack:
   `DATABASE_PATH` and `FAST_PASSWORD_HASH`.
 
 Conventions:
-- [!single-process] The backend runs in a single process; the
-  operations that read then write rely on it to run one at a time.
+- The backend runs in a single process; the operations that read then
+  write rely on it to run one at a time.
 - [!password-hash] Passwords are stored only as Argon2id hashes, by
   argon2-cffi with its default parameters; with `FAST_PASSWORD_HASH`
   set to `1`, with its cheapest parameters, for the tests only.
 - [!session-token] A session cookie holds a random token of 256 bits;
   the database stores only the token's SHA-256 hash.
-- [!member-id] The database never gives a member the `id` of a
-  removed one (SQLite `AUTOINCREMENT`).
+- The database never gives a member the `id` of a removed one (SQLite
+  `AUTOINCREMENT`).
 - Dependencies managed by uv, with `uv.lock` committed.
 
 ## Frontend

@@ -7,7 +7,7 @@ Inputs:
 - `visitor`: the visitor of this browser.
 - `now`: the server's clock, as /api/general gives it.
 
-Statements:
+Rules:
 - [display-language] Every page is in `display-language(visitor)`,
   and its `html` element carries it in its `lang` attribute.
 - [navigation] Moving between pages does not reload the frontend.

@@ -38,7 +38,8 @@ Cases:
   - a new session `<session>` of `account` is stored, started at
     `now`, and `visitor`'s `session` is `<session>`;
   - every session `<old>` without `active(<old>, now)` is no longer
-    stored.
+    stored, and each other visitor whose `session` is `<old>` has no
+    `session`.
 
 ## Sign up
 
@@ -92,4 +93,4 @@ Inputs:
 
 Cases:
 - [ended] Effect: `visitor`'s `session`, if any, is no longer stored,
-  and `visitor` has no `session`.
+  and no visitor has it as `session`.

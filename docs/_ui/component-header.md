@@ -1,9 +1,8 @@
 # Tool lending: Component Header
 
 View:
-1. [app-name] Link: the app name of /contents/home-page.
-2. [account] Account area: what the last ./show shows in it, across
-   pages.
+1. [app-name] Link `Prêt d'outils` in French, `Tool Lending` in English.
+2. [account] Account area, across pages; initially empty.
    1. [sign-in] Link `Se connecter` in French, `Sign in` in English.
    2. [sign-up] Link `Créer un compte` in French, `Sign up` in
       English.
@@ -33,13 +32,13 @@ Events:
 
   Outcomes:
   - [signed-in]
-    - ./account shows ./associations, ./login, then ./sign-out
+    - ./account shows only ./associations, ./login, ./sign-out
   - [no-login]
-    - ./account shows ./sign-in, then ./sign-up
+    - ./account shows only ./sign-in, ./sign-up
 
   No answer:
   - [no-answer]
-    - ./account shows ./sign-in, then ./sign-up
+    - ./account shows only ./sign-in, ./sign-up
 
 - [app-name-click] On click on ./app-name:
   - goes to Page Home

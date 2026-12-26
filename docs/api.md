@@ -7,20 +7,19 @@ Inputs:
 - `visitor`: the visitor of the request's browser.
 - `now`: the server's clock when the request arrives.
 
-Statements:
-- The frontend runs in the visitor's browser and calls the API on the
-  server: JSON in answer.
+Format:
 - [framing] Every answer forbids browsers to show it inside a frame.
 - [nosniff] Every answer forbids browsers to read it as another type
   than the one it declares.
-- [json] A `POST` request to the API whose body is not declared as
-  JSON (`Content-Type: application/json`): refused, 415; no operation
-  runs.
-- [malformed] Any other request to the API with an input missing or
-  not of its type: refused, 422; no operation runs.
 - [refused] An answer naming an error reads `{"error": "<error>"}`.
 - [session-cookie] The browser keeps its session in a cookie, set and
   cleared with `HttpOnly`, `Secure` and `SameSite=Strict`.
+
+Invalid:
+1. [json] When the body of a `POST` request to the API is not declared
+   as JSON (`Content-Type: application/json`): 415.
+2. [malformed] When an input of a request to the API is missing or not
+   of its type: 422.
 
 Answers:
 - [signed-out] 401, error `signed-out`.

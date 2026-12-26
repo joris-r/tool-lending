@@ -17,7 +17,7 @@ View:
    ./register-click waits for its answer.
 6. [namesake] Dialog Namesake, closed.
 
-Statements:
+Rules:
 - [waiting-enter] While ./register is disabled, enter on ./name, on
   ./phone or on ./email does nothing.
 

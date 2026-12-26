@@ -1,6 +1,6 @@
 # Users: index
 
-Statements:
+Purpose:
 - The people using the app: their browsers, the language each chose,
   their accounts and the sessions that sign them in.
 

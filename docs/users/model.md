@@ -31,8 +31,8 @@ Entity:
 - `language: optional /users/model/language`, the language the
   visitor chose; absent until they choose one.
 - `session: optional /users/model/session`, the session its
-  browser keeps; absent until a sign-up or a sign-in, and after a
-  sign-out.
+  browser keeps; absent until a sign-up or a sign-in, after a
+  sign-out, and once that session is no longer stored.
 
 Definitions:
 - [display-language] `display-language(visitor: /users/model/visitor): /users/model/language`:

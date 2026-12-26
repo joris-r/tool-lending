@@ -13,20 +13,21 @@ View:
    1. [sign-in-needed] Text that signing in is needed to see one's
       associations.
    2. [sign-in] Link `Se connecter` in French, `Sign in` in English.
-   3. [list] The names of the associations, one per line, in their
-      order, each a link.
+   3. [list] The names of the associations of the last ./show/result,
+      one per line, in their order, each a link.
    4. [none] Text that the account manages no association yet.
    5. [unavailable] Text that the associations cannot be shown for
       now.
-   6. [name] Text field labelled `Nom de l'association` in French,
-      `Association name` in English; initially empty.
-   7. [create] Button `Créer l'association` in French,
-      `Create association` in English; disabled while a run of
-      ./create-click waits.
-   8. [message] Message; initially hidden; free while a run of
-      ./create-click waits for its answer.
+   6. [creation] Creation form.
+      1. [name] Text field labelled `Nom de l'association` in French,
+         `Association name` in English; initially empty.
+      2. [create] Button `Créer l'association` in French,
+         `Create association` in English; disabled while a run of
+         ./create-click waits.
+      3. [message] Message; initially hidden; free while a run of
+         ./create-click waits for its answer.
 
-Statements:
+Rules:
 - [waiting-enter] While ./create is disabled, enter on ./name does
   nothing.
 
@@ -42,14 +43,14 @@ Events:
 
   Outcomes:
   - [signed-out]
-    - ./content shows ./sign-in-needed, then ./sign-in
+    - ./content shows only ./sign-in-needed, ./sign-in
   - [result]
-    - ./content shows ./list when it holds an association, ./none
-      otherwise, then ./name, ./create and ./message
+    - ./content shows only ./list if it holds an association, ./none
+      otherwise, ./creation
 
   No answer:
   - [no-answer]
-    - ./content shows ./unavailable
+    - ./content shows only ./unavailable
 
 - [create-click] On any of:
   - click on ./create
@@ -60,7 +61,8 @@ Events:
 
   Outcomes:
   - [signed-out]
-    - ./content shows ./sign-in-needed, then ./sign-in
+    - ./content shows only ./sign-in-needed, ./sign-in
+    - ./message hidden
   - [invalid-name]
     - ./message shows the rule of /model/association-name/form
   - [taken]

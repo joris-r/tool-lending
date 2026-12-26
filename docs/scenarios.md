@@ -112,7 +112,9 @@ Plays:
 - /security/the-http-interface/password-guessing
 
 Start:
-- An account `alice` is stored, with the password `correct horse`.
+- An account `alice` is stored, with the password `correct horse` and
+  no failed sign-in.
+- An anonymous client.
 
 Steps:
 1. An anonymous client sends `POST /api/signin` with login `alice` and

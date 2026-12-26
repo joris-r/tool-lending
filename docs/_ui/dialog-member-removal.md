@@ -2,10 +2,11 @@
 
 Given:
 - `slug: string`, the slug of the association.
-- `member: /model/member`, the member to remove.
+- `id: integer`, the `id` of the member to remove.
+- `name: /model/member-name`, their name.
 
 View:
-1. [question] Text asking whether to remove `member.name` from the
+1. [question] Text asking whether to remove `name` from the
    association.
 2. [message] Message; initially hidden; free while a run of
    ./remove-click waits for its answer.
@@ -14,15 +15,15 @@ View:
 
 Events:
 - [remove-click] On click on ./remove:
-  - runs /operations/remove-member with `id` from `member.id`
+  - runs /operations/remove-member
 
   Outcomes:
   - [signed-out], [not-managed], [unknown-member], [removed]
-    - closes the dialog
+    - closes
 
   No answer:
   - [no-answer]
     - ./message shows that the member cannot be removed for now
 
 - [cancel-click] On click on ./cancel:
-  - closes the dialog
+  - closes

@@ -11,7 +11,7 @@ View:
    `Password` in English; initially empty.
 3. [button] Button: `label`; disabled while `busy`.
 
-Statements:
+Rules:
 - [busy-enter] While ./button is disabled, enter on ./login or on
   ./password does nothing.
 

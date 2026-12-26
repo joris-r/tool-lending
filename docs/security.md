@@ -1,11 +1,11 @@
 # Tool lending: security
 
 Assets:
-- The integrity of the pages and answers the app serves.
-- The accounts: their passwords, and the sessions that act as them.
-- The associations, and who manages them.
-- The members of each association: their names, phones and emails,
-  personal data under Law 25.
+- Pages: the integrity of the pages and answers the app serves.
+- Accounts: their passwords, and the sessions that act as them.
+- Associations: their names and slugs, and who manages them.
+- Members: the names, phones and emails of the members of each
+  association, personal data under Law 25.
 
 Actors:
 - An anonymous client: anyone on the internet, sending any request.
@@ -13,15 +13,19 @@ Actors:
   browser.
 - A database reader: anyone who gets a copy of the database, such as
   a backup.
+- A manager: an anonymous client signed in to an account that manages
+  an association.
 
 Trust:
-- The managers of an association trust each other.
+- A manager: the associations they manage, and the members of those.
 
 ## The HTTP interface
 
 Exposes:
-- The app's pages and API, open to the internet, for visitors,
-  anonymous clients and foreign pages.
+- Pages, Accounts, for an anonymous client and a foreign page: through
+  the app's pages and API, open to the internet.
+- Associations, Members, for an anonymous client, a foreign page and a
+  manager: through the API.
 
 Threats:
 - [!framing] A foreign page shows the app's pages in a frame, to make a
@@ -36,10 +40,12 @@ Threats:
   in a page.
   - Mitigated: React's escaping, no raw HTML.
     - /technical/frontend/escaping
-- [!dependency] A known vulnerability in a dependency is exploited
-  through the HTTP interface.
-  - Mitigated: dependency audit before every commit.
+- [!dependency] An anonymous client exploits a known vulnerability in
+  a dependency.
+  - Mitigated: dependency audit on every push.
     - /technical/general/every-commit
+  - Accepted: a vulnerability below high severity in a frontend
+    dependency; any other, until a corrected version is deployed.
 - [!flood] An anonymous client floods the server with requests.
   - Accepted: the server's availability, password hashing included,
     left to the host's reverse proxy.
@@ -65,7 +71,8 @@ Threats:
     - /users/operations/sign-in/wrong
     - /users/operations/sign-in/locked
   - Accepted: anyone can lock an account's sign-in, 15 minutes at a
-    time; a few common passwords tried on many logins.
+    time; a few common passwords tried on many logins; about 960
+    guesses a day on one account, without end.
 - [!enumeration] An anonymous client learns whether a login exists.
   - Accepted: every login, through sign-up.
 - [!unsigned] An anonymous client lists an account's associations,
@@ -77,29 +84,26 @@ Threats:
     - /operations/show-association/signed-out
     - /operations/register-member/signed-out
     - /operations/remove-member/signed-out
-- [!foreign-list] An anonymous client, signed in as its own account,
-  lists the associations another account manages.
+- [!foreign-list] An anonymous client, signed in as its own account, or
+  a manager lists the associations another account manages.
   - Mitigated: the list holds only the associations of the signed-in
     account.
     - /operations/list-associations/result
 - [!foreign-members] An anonymous client, signed in as its own
-  account, reads, registers or removes the members of an association
-  it does not manage.
+  account, or a manager reads, registers or removes the members of an
+  association it does not manage, also by giving a member's id with
+  the slug of its own association.
   - Mitigated: each is refused, with the same answer as for an
-    unknown slug.
+    unknown slug; only a member of the association of the slug is
+    removed.
     - /operations/show-association/not-managed
     - /operations/register-member/not-managed
     - /operations/remove-member/not-managed
+    - /operations/remove-member/unknown-member
     - /api/show-association/not-managed
     - /api/register-member/not-managed
     - /api/remove-member/not-managed
-- [!foreign-member-id] An anonymous client, signed in as the manager
-  of an association, removes a member of another association by
-  giving its id with the slug of its own.
-  - Mitigated: only a member of the association of the slug is
-    removed.
-    - /operations/remove-member/unknown-member
-- [!member-count] An anonymous client learns how many members the
+- [!member-count] A manager learns how many members the
   installation holds.
   - Accepted: roughly how many members were ever registered in all
     the associations, and how many between two times, from the ids of
@@ -119,7 +123,8 @@ Threats:
 ## The database file
 
 Exposes:
-- The stored data, for database readers.
+- Accounts, Associations, Members, for a database reader: through a
+  copy of the file.
 
 Threats:
 - [!password-leak] A database reader recovers passwords, or uses

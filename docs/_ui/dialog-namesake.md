@@ -23,7 +23,7 @@ Events:
 
   Outcomes:
   - [signed-out], [not-managed], [registered]
-    - closes the dialog
+    - closes
   - [!invalid-name], [!invalid-phone], [!invalid-email]
     - nothing: the dialog opens only with values found valid
   - [!namesake]
@@ -35,4 +35,4 @@ Events:
       now
 
 - [cancel-click] On click on ./cancel:
-  - closes the dialog
+  - closes
