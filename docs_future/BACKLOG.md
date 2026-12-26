@@ -35,11 +35,17 @@
   creation replaces the content of Page My associations opened again.
   A hook shared by the three pages could hold this and their
   `waiting` state.
-- List the page texts of the associations pages in contents.md.
-- Bring the older text to the current Dev43 form: in api.md, `Invalid:`
-  and `Format:` in place of `Statements:`; the exact texts of
-  contents.md in the UI; the unused tags of technical.md; `Purpose:` in
-  users/README.md; `closes` in the two dialogs.
+- When an association could not be shown at first, the "cannot be
+  shown" message stays until the next answer: today a click on Sign out
+  blanks the page meanwhile.
+- When the browser is offline, the page of an association says that it
+  cannot be shown: today it waits for the connection, without a message.
+- The page of an association is not read again by itself when the
+  network comes back, or the specification says so. This entry and the
+  two above come from the defaults of TanStack Query (`App.tsx`).
+- In the member registration form, each label sits close to its own
+  field, as in the mockup: today it is as far from it as from the field
+  above.
 
 ## Performance
 
@@ -51,6 +57,8 @@
 - Component tests no longer cite the operations of the server, which
   they cannot observe: five citations hide the loss of a backend test,
   e.g. of a 401.
+- An API test sends a POST both not declared as JSON and malformed:
+  nothing checks that the 415 answer wins over the 422.
 - Threat model: the CI supply chain (actions and packages run in
   CI).
 - `./check` reports the slowest tests of each suite (pytest

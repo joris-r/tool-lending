@@ -25,6 +25,7 @@ export function AssociationPage() {
   const signedOut = data === "signed-out";
   const [lastName, setLastName] = useState<string | null>(null);
   const resultName = typeof data === "object" ? data.name : null;
+  const formShown = !shown.isError && typeof data === "object";
 
   // The name of the last result, kept when a later show has none.
   if (resultName !== null && resultName !== lastName) {
@@ -63,42 +64,38 @@ export function AssociationPage() {
     if (data === "not-found") {
       return <p className="content-note">{t("associationNotFound")}</p>;
     }
+    if (data.members.length === 0) {
+      return <p className="content-note">{t("noMember")}</p>;
+    }
     return (
-      <>
-        {data.members.length > 0 ? (
-          <table className="member-table">
-            <thead>
-              <tr>
-                <th>{t("memberName")}</th>
-                <th>{t("memberPhone")}</th>
-                <th>{t("memberEmail")}</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {data.members.map((member) => (
-                <tr key={member.id}>
-                  <td>{member.name}</td>
-                  <td>{member.phone ?? ""}</td>
-                  <td>{member.email ?? ""}</td>
-                  <td className="row-action">
-                    <button
-                      type="button"
-                      className="remove"
-                      onClick={() => setRemoving(member)}
-                    >
-                      {t("remove")}
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        ) : (
-          <p className="content-note">{t("noMember")}</p>
-        )}
-        <MemberRegistration slug={slug} onAnswer={showAgain} />
-      </>
+      <table className="member-table">
+        <thead>
+          <tr>
+            <th>{t("memberName")}</th>
+            <th>{t("memberPhone")}</th>
+            <th>{t("memberEmail")}</th>
+            <th />
+          </tr>
+        </thead>
+        <tbody>
+          {data.members.map((member) => (
+            <tr key={member.id}>
+              <td>{member.name}</td>
+              <td>{member.phone ?? ""}</td>
+              <td>{member.email ?? ""}</td>
+              <td className="row-action">
+                <button
+                  type="button"
+                  className="remove"
+                  onClick={() => setRemoving(member)}
+                >
+                  {t("remove")}
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     );
   }
 
@@ -107,6 +104,10 @@ export function AssociationPage() {
       <main className="form-page">
         <h1>{lastName ?? ""}</h1>
         {content()}
+        {/* Hidden rather than removed, so that it keeps its values. */}
+        <div hidden={!formShown}>
+          <MemberRegistration key={slug} slug={slug} onAnswer={showAgain} />
+        </div>
       </main>
       {removing && (
         <MemberRemovalDialog
