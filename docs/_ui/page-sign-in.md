@@ -15,22 +15,31 @@ View:
    ./form-submit waits for its answer.
 6. [other] Link `Créer un compte` in French, `Sign up` in English.
 
-Events:
-- [form-submit] On submit from ./form:
-  - runs /users/operations/sign-in
+## form-submit
 
-  Outcomes:
-  - [unknown], [lock], [wrong]
-    - ./message shows that the login or the password is wrong
-  - [locked]
-    - ./message shows that there were too many failed attempts,
-      to try again later
-  - [signed-in]
-    - goes to Page Home
+On:
+- submit from ./form
 
-  No answer:
-  - [no-answer]
-    - ./message shows that signing in is not possible for now
+Does:
+- runs /users/operations/sign-in
 
-- [other-click] On click on ./other:
-  - goes to Page Sign-up
+Outcomes:
+- [unknown], [lock], [wrong]
+  - ./message shows that the login or the password is wrong
+- [locked]
+  - ./message shows that there were too many failed attempts,
+    to try again later
+- [signed-in]
+  - goes to Page Home
+
+No answer:
+- [no-answer]
+  - ./message shows that signing in is not possible for now
+
+## other-click
+
+On:
+- click on ./other
+
+Does:
+- goes to Page Sign-up

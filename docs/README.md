@@ -1,18 +1,15 @@
 # Tool lending: index
 
-Purpose:
-- A web application for neighbourhood associations in Quebec that lend
-  tools to their members. One hosted installation serves several
-  associations, each with its own data. Anyone signs up for an account;
-  managers register members and keep a catalogue of tools; anyone on the
-  internet browses the catalogue. A demo mode with sample data shows the
-  features.
-- The interface is in French by default, and in English at the
-  visitor's choice. Member records will hold personal data under
-  Quebec's Law 25.
-- This version holds the home page, the accounts (sign-up, sign-in and
-  sign-out), the creation of associations by their first manager, and
-  the registration and removal of members by the managers.
+A web application for neighbourhood associations in Quebec that lend
+tools to their members. One hosted installation serves several
+associations, each with its own data. Anyone signs up for an account;
+managers register members and keep a catalogue of tools; anyone on the
+internet browses the catalogue. A demo mode with sample data shows the
+features. The interface is in French by default, and in English at the
+visitor's choice. Member records will hold personal data under Quebec's
+Law 25. This version holds the home page, the accounts (sign-up, sign-in
+and sign-out), the creation of associations by their first manager, and
+the registration and removal of members by the managers.
 
 Non-goals:
 - No loan tracking: who borrowed a tool, or when it is due.
@@ -22,11 +19,12 @@ Non-goals:
 - No password change or recovery.
 
 Depends on:
+- [/common](common/README.md): how the software is built and tested.
 - [/users](users/README.md): visitors, accounts and sessions.
 
 Documents:
-- [technical.md](technical.md): stack, architecture, conventions,
-  tests.
+- [technical.md](technical.md): where its operations run, and its
+  conventions.
 - [security.md](security.md): what is defended, from whom.
 - [_design/](_design/): mockups of the look, checked by eye.
 - [model.md](model.md): what is stored, sets the vocabulary.

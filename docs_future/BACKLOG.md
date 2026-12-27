@@ -25,6 +25,11 @@
   `showModal()`.
 - Registering a member without an answer refreshes the list, so that a
   retry does not add them twice.
+- Creating an association without an answer refreshes the list: today a
+  retry says that the name is taken, and the list still does not show
+  it.
+- Signing in or up without an answer refreshes the Header: today it can
+  look signed out while the session is open.
 - When a sign-out and the account read after it both get no answer, the
   Header says so: today it looks signed out while the session may still
   be open, which matters on a shared computer.

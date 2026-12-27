@@ -29,42 +29,43 @@ View:
       the route.
 5. [removal] Dialog Member removal, closed.
 
-Events:
-- [show] On any of:
-  - arrival
-  - /ui/component-header/sign-out-click/ended
-  - /ui/component-header/sign-out-click/no-answer
-  - /ui/component-member-registration/register-click/signed-out
-  - /ui/component-member-registration/register-click/not-managed
-  - /ui/component-member-registration/register-click/registered
-  - /ui/dialog-namesake/confirm-click/signed-out
-  - /ui/dialog-namesake/confirm-click/not-managed
-  - /ui/dialog-namesake/confirm-click/registered
-  - /ui/dialog-member-removal/remove-click/signed-out
-  - /ui/dialog-member-removal/remove-click/not-managed
-  - /ui/dialog-member-removal/remove-click/unknown-member
-  - /ui/dialog-member-removal/remove-click/removed
-  - /ui/dialog-member-removal/remove-click/no-answer
+## show
 
-  Does:
-  - runs /operations/show-association
+On:
+- arrival
+- /users/operations/sign-out: any answer or none
+- /operations/register-member: signed-out, not-managed, registered
+- /operations/remove-member: any answer or none
 
-  Outcomes:
-  - [signed-out]
-    - ./content shows only ./sign-in-needed, ./sign-in
-  - [not-managed]
-    - ./content shows only ./not-found
-  - [result]
-    - ./content shows only ./members if it holds a member, ./none
-      otherwise, ./registration
+Does:
+- runs /operations/show-association
 
-  No answer:
-  - [no-answer]
-    - ./content shows only ./unavailable
+Outcomes:
+- [signed-out]
+  - ./content shows only ./sign-in-needed, ./sign-in
+- [not-managed]
+  - ./content shows only ./not-found
+- [result]
+  - ./content shows only ./members if it holds a member, ./none
+    otherwise, ./registration
 
-- [remove-click] On click on ./remove:
-  - opens ./removal with `slug` from the route, `id` and `name` from
-    the member of its row
+No answer:
+- [no-answer]
+  - ./content shows only ./unavailable
 
-- [sign-in-click] On click on ./sign-in:
-  - goes to Page Sign-in
+## remove-click
+
+On:
+- click on ./remove
+
+Does:
+- opens ./removal with `slug` from the route, `id` and `name` from
+  the member of its row
+
+## sign-in-click
+
+On:
+- click on ./sign-in
+
+Does:
+- goes to Page Sign-in

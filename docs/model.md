@@ -2,8 +2,7 @@
 
 ## State
 
-Meaning:
-- The state: everything the app stores outside its domains.
+The state: everything the app stores outside its domains.
 
 Fields:
 - `associations: set of /model/association`, in the database.
@@ -25,8 +24,7 @@ Invariants:
 
 ## Association slug
 
-Meaning:
-- The part of an association's address that names it.
+The part of an association's address that names it.
 
 Subset of:
 - `string`
@@ -37,8 +35,7 @@ Invariants:
 
 ## Association
 
-Meaning:
-- A neighbourhood association that lends tools to its members.
+A neighbourhood association that lends tools to its members.
 
 Entity:
 - `name: /model/association-name`
@@ -74,8 +71,7 @@ Invariants:
 
 ## Phone
 
-Meaning:
-- A phone number, as the manager writes it.
+A phone number, as the manager writes it.
 
 Subset of:
 - `string`
@@ -95,9 +91,8 @@ Invariants:
 
 ## Member
 
-Meaning:
-- Someone who borrows the tools of an association; a record, not an
-  account.
+Someone who borrows the tools of an association; a record, not an
+account.
 
 Entity:
 - `id: integer`, the number that names it in the addresses of the

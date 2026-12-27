@@ -1,9 +1,9 @@
 # Tool lending: general
 
 Part:
-- /technical/frontend
+- /common/technical/frontend
 
-Inputs:
+Default inputs:
 - `visitor`: the visitor of this browser.
 - `now`: the server's clock, as /api/general gives it.
 

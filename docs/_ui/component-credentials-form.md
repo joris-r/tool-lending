@@ -15,11 +15,12 @@ Rules:
 - [busy-enter] While ./button is disabled, enter on ./login or on
   ./password does nothing.
 
-Events:
-- [submit] On any of:
-  - click on ./button
-  - enter on ./login
-  - enter on ./password
+## submit
 
-  Does:
-  - raises submit with ./login, ./password
+On:
+- click on ./button
+- enter on ./login
+- enter on ./password
+
+Does:
+- raises submit with ./login, ./password

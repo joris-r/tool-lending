@@ -1,9 +1,9 @@
 # Tool lending: api
 
 Part:
-- /technical/backend
+- /common/technical/backend
 
-Inputs:
+Default inputs:
 - `visitor`: the visitor of the request's browser.
 - `now`: the server's clock when the request arrives.
 
@@ -21,7 +21,7 @@ Invalid:
 2. [malformed] When an input of a request to the API is missing or not
    of its type: 422.
 
-Answers:
+Default answers:
 - [signed-out] 401, error `signed-out`.
 
 ## Get account

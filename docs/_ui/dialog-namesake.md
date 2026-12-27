@@ -17,22 +17,31 @@ View:
    `Register anyway` in English; disabled while a run of
    ./confirm-click waits.
 
-Events:
-- [confirm-click] On click on ./confirm:
-  - runs /operations/register-member with `confirmed` from true
+## confirm-click
 
-  Outcomes:
-  - [signed-out], [not-managed], [registered]
-    - closes
-  - [!invalid-name], [!invalid-phone], [!invalid-email]
-    - nothing: the dialog opens only with values found valid
-  - [!namesake]
-    - nothing: `confirmed` is true
+On:
+- click on ./confirm
 
-  No answer:
-  - [no-answer]
-    - ./message shows that the member cannot be registered for
-      now
+Does:
+- runs /operations/register-member with `confirmed` from true
 
-- [cancel-click] On click on ./cancel:
+Outcomes:
+- [signed-out], [not-managed], [registered]
   - closes
+- [!invalid-name], [!invalid-phone], [!invalid-email]
+  - nothing: the dialog opens only with values found valid
+- [!namesake]
+  - nothing: `confirmed` is true
+
+No answer:
+- [no-answer]
+  - ./message shows that the member cannot be registered for
+    now
+
+## cancel-click
+
+On:
+- click on ./cancel
+
+Does:
+- closes

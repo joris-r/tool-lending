@@ -15,58 +15,88 @@ View:
    `display-language(visitor)`: `English` for `en`, `Français` for
    `fr`.
 
-Events:
-- [show] On any of:
-  - start
-  - /ui/page-sign-up/form-submit/created
-  - /ui/page-sign-in/form-submit/signed-in
-  - ./sign-out-click/ended
-  - ./sign-out-click/no-answer
-  - /ui/page-my-associations/show/signed-out
-  - /ui/page-my-associations/create-click/signed-out
-  - /ui/page-association/show/signed-out
+## show
 
-  Does:
-  - ./account empty
-  - runs /users/operations/get-account
+On:
+- start
+- /users/operations/sign-up: created
+- /users/operations/sign-in: signed-in
+- /users/operations/sign-out: any answer or none
+- /operations/list-associations: signed-out
+- /operations/create-association: signed-out
+- /operations/show-association: signed-out
 
-  Outcomes:
-  - [signed-in]
-    - ./account shows only ./associations, ./login, ./sign-out
-  - [no-login]
-    - ./account shows only ./sign-in, ./sign-up
+Does:
+- ./account empty
+- runs /users/operations/get-account
 
-  No answer:
-  - [no-answer]
-    - ./account shows only ./sign-in, ./sign-up
+Outcomes:
+- [signed-in]
+  - ./account shows only ./associations, ./login, ./sign-out
+- [no-login]
+  - ./account shows only ./sign-in, ./sign-up
 
-- [app-name-click] On click on ./app-name:
-  - goes to Page Home
+No answer:
+- [no-answer]
+  - ./account shows only ./sign-in, ./sign-up
 
-- [sign-in-click] On click on ./sign-in:
-  - goes to Page Sign-in
+## app-name-click
 
-- [sign-up-click] On click on ./sign-up:
-  - goes to Page Sign-up
+On:
+- click on ./app-name
 
-- [associations-click] On click on ./associations:
-  - goes to Page My associations
+Does:
+- goes to Page Home
 
-- [sign-out-click] On click on ./sign-out:
-  - runs /users/operations/sign-out
+## sign-in-click
 
-  Outcomes:
-  - [ended]
-    - the page stays open
+On:
+- click on ./sign-in
 
-  No answer:
-  - [no-answer]
-    - the page stays open
+Does:
+- goes to Page Sign-in
 
-- [language-switch-click] On click on ./language-switch:
-  - runs /users/operations/choose-language with `language` from the
-    language ./language-switch is for
+## sign-up-click
 
-  Outcomes:
-  - [chosen]
-    - the page shows in `display-language(visitor)`, without reloading
+On:
+- click on ./sign-up
+
+Does:
+- goes to Page Sign-up
+
+## associations-click
+
+On:
+- click on ./associations
+
+Does:
+- goes to Page My associations
+
+## sign-out-click
+
+On:
+- click on ./sign-out
+
+Does:
+- runs /users/operations/sign-out
+
+Outcomes:
+- [ended]
+  - the page stays open
+
+No answer:
+- [no-answer]
+  - the page stays open
+
+## language-switch-click
+
+On:
+- click on ./language-switch
+
+Does:
+- runs /users/operations/choose-language with `language` from the
+  language ./language-switch is for
+
+Outcomes:
+- [chosen]
+  - the page shows in `display-language(visitor)`, without reloading

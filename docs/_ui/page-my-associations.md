@@ -31,53 +31,65 @@ Rules:
 - [waiting-enter] While ./create is disabled, enter on ./name does
   nothing.
 
-Events:
-- [show] On any of:
-  - arrival
-  - /ui/component-header/sign-out-click/ended
-  - /ui/component-header/sign-out-click/no-answer
-  - ./create-click/created
+## show
 
-  Does:
-  - runs /operations/list-associations
+On:
+- arrival
+- /users/operations/sign-out: any answer or none
+- ./create-click/created
 
-  Outcomes:
-  - [signed-out]
-    - ./content shows only ./sign-in-needed, ./sign-in
-  - [result]
-    - ./content shows only ./list if it holds an association, ./none
-      otherwise, ./creation
+Does:
+- runs /operations/list-associations
 
-  No answer:
-  - [no-answer]
-    - ./content shows only ./unavailable
+Outcomes:
+- [signed-out]
+  - ./content shows only ./sign-in-needed, ./sign-in
+- [result]
+  - ./content shows only ./list if it holds an association, ./none
+    otherwise, ./creation
 
-- [create-click] On any of:
-  - click on ./create
-  - enter on ./name
+No answer:
+- [no-answer]
+  - ./content shows only ./unavailable
 
-  Does:
-  - runs /operations/create-association with `name` from ./name
+## create-click
 
-  Outcomes:
-  - [signed-out]
-    - ./content shows only ./sign-in-needed, ./sign-in
-    - ./message hidden
-  - [invalid-name]
-    - ./message shows the rule of /model/association-name/form
-  - [taken]
-    - ./message shows that the name is taken
-  - [created]
-    - ./name empty
-    - ./message hidden
+On:
+- click on ./create
+- enter on ./name
 
-  No answer:
-  - [no-answer]
-    - ./message shows that the association cannot be created for
-      now
+Does:
+- runs /operations/create-association with `name` from ./name
 
-- [sign-in-click] On click on ./sign-in:
-  - goes to Page Sign-in
+Outcomes:
+- [signed-out]
+  - ./content shows only ./sign-in-needed, ./sign-in
+  - ./message hidden
+- [invalid-name]
+  - ./message shows the rule of /model/association-name/form
+- [taken]
+  - ./message shows that the name is taken
+- [created]
+  - ./name empty
+  - ./message hidden
 
-- [open] On click on a name of ./list:
-  - goes to Page Association of that association's slug
+No answer:
+- [no-answer]
+  - ./message shows that the association cannot be created for
+    now
+
+## sign-in-click
+
+On:
+- click on ./sign-in
+
+Does:
+- goes to Page Sign-in
+
+## open
+
+On:
+- click on a name of ./list
+
+Does:
+- goes to Page Association of that association's slug

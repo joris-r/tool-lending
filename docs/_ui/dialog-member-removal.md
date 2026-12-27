@@ -13,17 +13,26 @@ View:
 3. [cancel] Button `Annuler` in French, `Cancel` in English.
 4. [remove] Button `Retirer` in French, `Remove` in English.
 
-Events:
-- [remove-click] On click on ./remove:
-  - runs /operations/remove-member
+## remove-click
 
-  Outcomes:
-  - [signed-out], [not-managed], [unknown-member], [removed]
-    - closes
+On:
+- click on ./remove
 
-  No answer:
-  - [no-answer]
-    - ./message shows that the member cannot be removed for now
+Does:
+- runs /operations/remove-member
 
-- [cancel-click] On click on ./cancel:
+Outcomes:
+- [signed-out], [not-managed], [unknown-member], [removed]
   - closes
+
+No answer:
+- [no-answer]
+  - ./message shows that the member cannot be removed for now
+
+## cancel-click
+
+On:
+- click on ./cancel
+
+Does:
+- closes

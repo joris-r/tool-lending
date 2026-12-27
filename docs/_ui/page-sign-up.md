@@ -16,25 +16,34 @@ View:
    ./form-submit waits for its answer.
 6. [other] Link `Se connecter` in French, `Sign in` in English.
 
-Events:
-- [form-submit] On submit from ./form:
-  - runs /users/operations/sign-up
+## form-submit
 
-  Invalid:
-  - [login]
-    - ./message shows the rule of /users/model/login/form
-  - [password]
-    - ./message shows the rule of /users/model/password/length
+On:
+- submit from ./form
 
-  Outcomes:
-  - [taken]
-    - ./message shows that the login is taken
-  - [created]
-    - goes to Page Home
+Does:
+- runs /users/operations/sign-up
 
-  No answer:
-  - [no-answer]
-    - ./message shows that the account cannot be created for now
+Invalid:
+- [login]
+  - ./message shows the rule of /users/model/login/form
+- [password]
+  - ./message shows the rule of /users/model/password/length
 
-- [other-click] On click on ./other:
-  - goes to Page Sign-in
+Outcomes:
+- [taken]
+  - ./message shows that the login is taken
+- [created]
+  - goes to Page Home
+
+No answer:
+- [no-answer]
+  - ./message shows that the account cannot be created for now
+
+## other-click
+
+On:
+- click on ./other
+
+Does:
+- goes to Page Sign-in

@@ -2,8 +2,7 @@
 
 ## Users
 
-Meaning:
-- Everything the domain stores.
+Everything the domain stores.
 
 Fields:
 - `accounts: set of /users/model/account`, in the database.
@@ -13,8 +12,7 @@ Fields:
 
 ## Language
 
-Meaning:
-- A language the app's texts exist in.
+A language the app's texts exist in.
 
 Subset of:
 - `string`
@@ -24,8 +22,7 @@ Invariants:
 
 ## Visitor
 
-Meaning:
-- A browser using the app.
+A browser using the app.
 
 Entity:
 - `language: optional /users/model/language`, the language the
@@ -43,8 +40,7 @@ Definitions:
 
 ## Login
 
-Meaning:
-- The name an account signs in with.
+The name an account signs in with.
 
 Subset of:
 - `string`
@@ -63,8 +59,7 @@ Invariants:
 
 ## Account
 
-Meaning:
-- Someone who signed up.
+Someone who signed up.
 
 Entity:
 - `login: /users/model/login`
@@ -84,8 +79,7 @@ Definitions:
 
 ## Session
 
-Meaning:
-- A sign-in, held by one browser.
+A sign-in, held by one browser.
 
 Entity:
 - `account: /users/model/account`, the account it acts as.

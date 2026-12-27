@@ -21,37 +21,43 @@ Rules:
 - [waiting-enter] While ./register is disabled, enter on ./name, on
   ./phone or on ./email does nothing.
 
-Events:
-- [register-click] On any of:
-  - click on ./register
-  - enter on ./name
-  - enter on ./phone
-  - enter on ./email
+## register-click
 
-  Does:
-  - runs /operations/register-member with `confirmed` from false
+On:
+- click on ./register
+- enter on ./name
+- enter on ./phone
+- enter on ./email
 
-  Outcomes:
-  - [signed-out], [not-managed]
-    - ./message hidden
-  - [invalid-name]
-    - ./message shows the rule of /model/member-name/form
-  - [invalid-phone]
-    - ./message shows the rule of /model/phone/form
-  - [invalid-email]
-    - ./message shows the rule of /model/email/form
-  - [namesake]
-    - ./message hidden
-    - opens ./namesake with `slug`, and the `name`, `phone` and
-      `email` this run sent
-  - [registered]
-    - ./name, ./phone and ./email empty
-    - ./message hidden
+Does:
+- runs /operations/register-member with `confirmed` from false
 
-  No answer:
-  - [no-answer]
-    - ./message shows that the member cannot be registered for
-      now
-
-- [confirmed] On /ui/dialog-namesake/confirm-click/registered:
+Outcomes:
+- [signed-out], [not-managed]
+  - ./message hidden
+- [invalid-name]
+  - ./message shows the rule of /model/member-name/form
+- [invalid-phone]
+  - ./message shows the rule of /model/phone/form
+- [invalid-email]
+  - ./message shows the rule of /model/email/form
+- [namesake]
+  - ./message hidden
+  - opens ./namesake with `slug`, and the `name`, `phone` and
+    `email` this run sent
+- [registered]
   - ./name, ./phone and ./email empty
+  - ./message hidden
+
+No answer:
+- [no-answer]
+  - ./message shows that the member cannot be registered for
+    now
+
+## confirmed
+
+On:
+- /ui/dialog-namesake/confirm-click/registered
+
+Does:
+- ./name, ./phone and ./email empty

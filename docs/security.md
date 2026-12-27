@@ -39,11 +39,11 @@ Threats:
 - [!injection] An anonymous client gets its input rendered as markup
   in a page.
   - Mitigated: React's escaping, no raw HTML.
-    - /technical/frontend/escaping
+    - /common/technical/frontend/escaping
 - [!dependency] An anonymous client exploits a known vulnerability in
   a dependency.
   - Mitigated: dependency audit on every push.
-    - /technical/general/every-commit
+    - /common/technical/general/every-commit
   - Accepted: a vulnerability below high severity in a frontend
     dependency; any other, until a corrected version is deployed.
 - [!flood] An anonymous client floods the server with requests.
@@ -53,7 +53,7 @@ Threats:
   acts as their account.
   - Mitigated: an unguessable token, in a cookie that scripts cannot
     read and that travels only over HTTPS.
-    - /technical/backend/session-token
+    - /common/technical/backend/session-token
     - /api/general/session-cookie
 - [!cross-site] A foreign page has a visitor's browser sign up, sign
   in, sign out, create an association, register or remove a member,
@@ -131,8 +131,8 @@ Threats:
   sessions.
   - Mitigated: passwords and session tokens are stored only as
     hashes.
-    - /technical/backend/password-hash
-    - /technical/backend/session-token
+    - /common/technical/backend/password-hash
+    - /common/technical/backend/session-token
   - Accepted: the logins, the associations and their managers, and
     offline guesses at weak passwords.
 - [!member-leak] A database reader reads the members' names, phones

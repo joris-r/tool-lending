@@ -1,8 +1,10 @@
 # Users: index
 
-Purpose:
-- The people using the app: their browsers, the language each chose,
-  their accounts and the sessions that sign them in.
+The people using the app: their browsers, the language each chose,
+their accounts and the sessions that sign them in.
+
+Depends on:
+- [/common](../common/README.md): how the software is built and tested.
 
 Documents:
 - [model.md](model.md): visitors, accounts and sessions.
