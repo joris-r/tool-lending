@@ -38,8 +38,6 @@
 - When a sign-out and the account read after it both get no answer, the
   Header says so: today it looks signed out while the session may still
   be open, which matters on a shared computer.
-- The failure messages say that the action may have happened: today they
-  say it cannot be done for now, even when only its answer was lost.
 - A late answer changes nothing once its page is left: today a sign-in
   or a sign-up still goes to Home, and a "signed out" answer to a
   creation replaces the content of Page My associations opened again.
@@ -53,9 +51,13 @@
 - The page of an association is not read again by itself when the
   network comes back, or the specification says so. This entry and the
   two above come from the defaults of TanStack Query (`App.tsx`).
-- In the member registration form, each label sits close to its own
-  field, as in the mockup: today it is as far from it as from the field
-  above.
+- In the forms of member registration, sign-up, sign-in and association
+  creation, each label sits close to its own field, as in the mockups:
+  today it is too far from it.
+- At 360 px wide, signed in and in English, the Header fits: today it
+  overflows and cuts off the language button.
+- Registering a member with `"confirmed": "yes"` answers 422, as
+  specified: today the API accepts it.
 
 ## Performance
 

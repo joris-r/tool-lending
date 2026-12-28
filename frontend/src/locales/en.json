@@ -11,10 +11,10 @@
   "invalidLogin": "The login must have 3 to 32 characters: unaccented letters, digits, \".\", \"_\" or \"-\".",
   "invalidPassword": "The password must have 8 to 256 characters.",
   "loginTaken": "This login is already taken.",
-  "signUpFailed": "The account cannot be created for now. Please try again later.",
+  "signUpFailed": "No valid answer from the server. The account may have been created: try signing in.",
   "wrongCredentials": "Wrong login or password.",
   "locked": "Too many failed attempts. Please try again in a few minutes.",
-  "signInFailed": "Signing in is not possible for now. Please try again later.",
+  "signInFailed": "No valid answer from the server. The sign-in may have succeeded: please try again.",
   "myAssociations": "My associations",
   "associationName": "Association name",
   "createAssociation": "Create association",
@@ -23,7 +23,7 @@
   "associationsUnavailable": "Your associations cannot be shown for now. Please try again later.",
   "invalidName": "The name must have 1 to 100 characters.",
   "nameTaken": "This association name is already taken.",
-  "createFailed": "The association cannot be created for now. Please try again later.",
+  "createFailed": "No valid answer from the server. The association may have been created: reload the page before trying again.",
   "memberName": "Name",
   "memberPhone": "Phone",
   "memberEmail": "Email",
@@ -39,9 +39,9 @@
   "invalidMemberName": "The name must have 1 to 100 characters.",
   "invalidPhone": "The phone must have at most 30 characters.",
   "invalidEmail": "The email must have at most 254 characters and hold a single @, with text before and after it, and no space.",
-  "registerFailed": "The member cannot be registered for now. Please try again later.",
+  "registerFailed": "No valid answer from the server. The member may have been registered: reload the page before trying again.",
   "remove": "Remove",
   "cancel": "Cancel",
   "removeQuestion": "Remove {{name}} from the association?",
-  "removeFailed": "The member cannot be removed for now. Please try again later."
+  "removeFailed": "No valid answer from the server. The member may have been removed: reload the page to check."
 }
