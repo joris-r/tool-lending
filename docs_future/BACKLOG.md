@@ -56,6 +56,8 @@
   today it is too far from it.
 - At 360 px wide, signed in and in English, the Header fits: today it
   overflows and cuts off the language button.
+- A page loading in English never shows the French tab title or `lang`:
+  today both are French until the script runs.
 - Registering a member with `"confirmed": "yes"` answers 422, as
   specified: today the API accepts it.
 

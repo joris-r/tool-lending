@@ -22,6 +22,9 @@ Channels:
 - [!frontend-browser] Frontend to Browser, by the storage of the browser:
   its later changes do not reach a page already loaded; the browser may
   refuse to store.
+- [!browser-frontend] Browser to Frontend, as a page loads: the language
+  the browser keeps, or none when it refuses the read, read at once,
+  before the frontend shows anything.
 
 Conventions:
 - Code, identifiers and documentation in English; every displayed
