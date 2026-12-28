@@ -1,6 +1,7 @@
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
+  expectNoAnswer,
   expectNoUnexpectedRequest,
   held,
   json,
@@ -356,6 +357,7 @@ describe("My associations page", () => {
 
   // /ui/page-my-associations/show/no-answer
   // /ui/page-my-associations/unavailable
+  // /ui/general/undefined-answer
   test.each([
     ["an error answer", () => json({}, 500)],
     ["a network failure", networkFailure],
@@ -596,6 +598,28 @@ describe("My associations page", () => {
       expect(failed).not.toBe(taken);
     }
   });
+
+  // /ui/page-my-associations/create-click/no-answer
+  test.each([
+    ["fr", FIELD, CREATE],
+    ["en", "Association name", "Create association"],
+  ] as const)(
+    "without an answer, the message says so, in %s",
+    async (language, label, button) => {
+      localStorage.setItem("language", language);
+      api({
+        "GET /api/associations": names("Outils partagés"),
+        "POST /api/associations": networkFailure,
+      });
+      await visit("/associations");
+      const user = userEvent.setup();
+      await user.type(await screen.findByLabelText(label), "Atelier Villeray");
+
+      await user.click(main().getByRole("button", { name: button }));
+
+      expectNoAnswer(await messageText(), language);
+    },
+  );
 
   // /ui/page-my-associations/create-click/signed-out
   // /ui/page-my-associations/sign-in-needed

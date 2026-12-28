@@ -38,8 +38,8 @@ Outcomes:
 
 No answer:
 - [no-answer]
-  - ./message shows that no answer came, and that the account may have
-    been created
+  - ./message shows that no valid answer came, and that
+    the account may have been created
 
 ## other-click
 

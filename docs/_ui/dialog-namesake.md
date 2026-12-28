@@ -35,8 +35,8 @@ Outcomes:
 
 No answer:
 - [no-answer]
-  - ./message shows that no answer came, and that the member may have
-    been registered
+  - ./message shows that no valid answer came, and that
+    the member may have been registered
 
 ## cancel-click
 

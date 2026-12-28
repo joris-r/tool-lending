@@ -2,6 +2,7 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   WELCOME,
+  expectNoAnswer,
   expectNoUnexpectedRequest,
   held,
   json,
@@ -664,6 +665,47 @@ describe("Sign-up page", () => {
     }
   });
 
+  // /ui/page-sign-up/form-submit/no-answer
+  test.each([
+    ["fr", "Identifiant", "Mot de passe", "Créer le compte"],
+    ["en", "Login", "Password", "Create account"],
+  ] as const)(
+    "without an answer, the message says so, in %s",
+    async (language, loginLabel, passwordLabel, button) => {
+      localStorage.setItem("language", language);
+      api({ "POST /api/signup": networkFailure });
+      await visit("/signup");
+      const user = userEvent.setup();
+      await user.type(await screen.findByLabelText(loginLabel), "alice");
+      await user.type(screen.getByLabelText(passwordLabel), "correct horse");
+
+      await user.click(main().getByRole("button", { name: button }));
+
+      expectNoAnswer(await messageText(), language);
+      expect(window.location.pathname).toBe("/signup");
+    },
+  );
+
+  // /ui/general/undefined-answer
+  test.each([
+    ["fr", "Identifiant", "Mot de passe", "Créer le compte"],
+    ["en", "Login", "Password", "Create account"],
+  ] as const)(
+    "an error answer shows the message of no answer, in %s",
+    async (language, loginLabel, passwordLabel, button) => {
+      localStorage.setItem("language", language);
+      api({ "POST /api/signup": () => json({}, 500) });
+      await visit("/signup");
+      const user = userEvent.setup();
+      await user.type(await screen.findByLabelText(loginLabel), "alice");
+      await user.type(screen.getByLabelText(passwordLabel), "correct horse");
+
+      await user.click(main().getByRole("button", { name: button }));
+
+      expectNoAnswer(await messageText(), language);
+    },
+  );
+
   // /ui/page-sign-up/form
   // /ui/component-credentials-form/button
   // /ui/component-credentials-form/busy-enter
@@ -844,6 +886,27 @@ describe("Sign-in page", () => {
     expect(failed).not.toBe(wrong);
     expect(failed).not.toBe(locked);
   });
+
+  // /ui/page-sign-in/form-submit/no-answer
+  test.each([
+    ["fr", "Identifiant", "Mot de passe", "Se connecter"],
+    ["en", "Login", "Password", "Sign in"],
+  ] as const)(
+    "without an answer, the message says so, in %s",
+    async (language, loginLabel, passwordLabel, button) => {
+      localStorage.setItem("language", language);
+      api({ "POST /api/signin": networkFailure });
+      await visit("/signin");
+      const user = userEvent.setup();
+      await user.type(await screen.findByLabelText(loginLabel), "alice");
+      await user.type(screen.getByLabelText(passwordLabel), "correct horse");
+
+      await user.click(main().getByRole("button", { name: button }));
+
+      expectNoAnswer(await messageText(), language);
+      expect(window.location.pathname).toBe("/signin");
+    },
+  );
 
   // /ui/page-sign-in/form
   // /ui/component-credentials-form/button

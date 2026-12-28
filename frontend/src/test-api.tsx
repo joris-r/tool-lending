@@ -108,6 +108,24 @@ export const signedInAs =
   () =>
     json({ login });
 
+/** Checks that `text`, whose wording is free, says in `language` that no
+ * valid answer came and that the action may have been done. */
+export function expectNoAnswer(text: string, language: "fr" | "en"): void {
+  const said = {
+    fr: {
+      noAnswer: /réponse|répond/i,
+      maybe: /peut-être|pourrait|(?<!n['’])a pu |il est possible|il se peut/i,
+    },
+    en: {
+      noAnswer: /answer|response|respond|reply|replied/i,
+      maybe:
+        /\b(may|might|could)( \w+)? have\b|perhaps|maybe|possibly|it is possible/i,
+    },
+  }[language];
+  expect(text).toMatch(said.noAnswer);
+  expect(text).toMatch(said.maybe);
+}
+
 /** A visit of `path`: the app loaded afresh, as on a new page load of the
  * same browser; only the browser's storage carries over. */
 export async function visit(path = "/") {

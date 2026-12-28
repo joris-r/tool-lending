@@ -79,6 +79,65 @@ test("Signing up and in", async ({ browser }) => {
   await expect(banner).toContainText("alice");
 });
 
+// What the pages cannot show: the session cookie the browser keeps.
+// /users/api/keep-token/given
+// /users/api/keep-token/kept
+// /users/operations/keep-token/kept
+// /users/api/forget-token/cleared
+// /users/api/forget-token/forgotten
+// /users/operations/forget-token/forgotten
+test("The browser keeps the last session token, for 30 days or until the sign-out", async ({
+  page,
+  context,
+}) => {
+  const DAY = 24 * 60 * 60;
+  const main = page.getByRole("main");
+  const signOut = page
+    .getByRole("banner")
+    .getByRole("button", { name: "Se déconnecter" });
+
+  /** Submits the form, and returns the cookie its answer sets, as
+   * `<name>=<value>`. */
+  async function submit(path: string, button: string): Promise<string> {
+    await fillCredentials(page, "gina", "correct horse");
+    const answered = page.waitForResponse((response) =>
+      response.url().endsWith(path),
+    );
+    await main.getByRole("button", { name: button }).click();
+    const set = await (await answered).headerValue("set-cookie");
+    await expect(signOut).toBeVisible();
+    return set?.split(";")[0] ?? "";
+  }
+
+  /** Checks that the browser keeps the cookie `given`, and no other, for
+   * 30 days. */
+  async function expectKept(given: string) {
+    const cookies = await context.cookies();
+    expect(cookies.map(({ name, value }) => `${name}=${value}`)).toEqual([
+      given,
+    ]);
+    const left = (cookies[0]?.expires ?? 0) - Date.now() / 1000;
+    expect(Math.abs(left - 30 * DAY)).toBeLessThan(60);
+  }
+
+  await page.goto("/signup");
+  expect(await context.cookies()).toEqual([]);
+  const first = await submit("/api/signup", "Créer le compte");
+  await expectKept(first);
+
+  // Signed in again, the browser keeps the new token only.
+  await page.goto("/signin");
+  const second = await submit("/api/signin", "Se connecter");
+  expect(second).not.toBe(first);
+  await expectKept(second);
+
+  await signOut.click();
+  await expect(
+    page.getByRole("banner").getByRole("link", { name: "Se connecter" }),
+  ).toBeVisible();
+  expect(await context.cookies()).toEqual([]);
+});
+
 // /scenarios/taken-login
 test("Taken login", async ({ page, request }) => {
   const stored = await request.post("/api/signup", {

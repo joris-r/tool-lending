@@ -1,6 +1,7 @@
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
+  expectNoAnswer,
   expectNoUnexpectedRequest,
   held,
   json,
@@ -660,6 +661,28 @@ describe("Member registration: register", () => {
     expect(texts.slice(0, 3)).not.toContain(texts[4]);
   });
 
+  // /ui/component-member-registration/register-click/no-answer
+  test.each([
+    ["fr", LABELS.name, REGISTER_BUTTON],
+    ["en", "Name", "Register member"],
+  ] as const)(
+    "without an answer to Register, the message says so, in %s",
+    async (language, label, button) => {
+      localStorage.setItem("language", language);
+      api({ [SHOW]: association(MARIE), [REGISTER]: networkFailure });
+      await visit(PATH);
+      const user = userEvent.setup();
+      await user.type(
+        await screen.findByRole("textbox", { name: label }),
+        "Jean Roy",
+      );
+
+      await user.click(main().getByRole("button", { name: button }));
+
+      expectNoAnswer(await messageText(), language);
+    },
+  );
+
   // /ui/page-association/registration
   // /ui/component-member-registration/register-click
   // /ui/component-member-registration/register-click/namesake
@@ -894,6 +917,34 @@ describe("Member registration: Dialog Namesake", () => {
       expect(field("name")).toHaveValue("marie tremblay");
       expect(field("phone")).toHaveValue("514 555-9999");
       await expectNotShownAgain(requests);
+    },
+  );
+
+  // /ui/dialog-namesake/confirm-click/no-answer
+  test.each([
+    ["fr", LABELS.name, REGISTER_BUTTON, CONFIRM],
+    ["en", "Name", "Register member", "Register anyway"],
+  ] as const)(
+    "without an answer to Confirm, the message says so, in %s",
+    async (language, label, register, confirm) => {
+      localStorage.setItem("language", language);
+      api({
+        [SHOW]: association(MARIE),
+        [REGISTER]: inTurn(refusal(409, "namesake"), networkFailure),
+      });
+      await visit(PATH);
+      const user = userEvent.setup();
+      await user.type(
+        await screen.findByRole("textbox", { name: label }),
+        "marie tremblay",
+      );
+      await user.click(main().getByRole("button", { name: register }));
+      await screen.findByRole("dialog");
+
+      await user.click(dialog().getByRole("button", { name: confirm }));
+
+      const shown = await waitFor(() => dialog().getByRole("alert"));
+      expectNoAnswer(shown.textContent ?? "", language);
     },
   );
 
@@ -1351,6 +1402,27 @@ describe("Association page: remove", () => {
       ]);
     },
     20_000,
+  );
+
+  // /ui/dialog-member-removal/remove-click/no-answer
+  test.each([
+    ["fr", "Retirer"],
+    ["en", "Remove"],
+  ] as const)(
+    "without an answer to Remove, the message says so, in %s",
+    async (language, remove) => {
+      localStorage.setItem("language", language);
+      api({ [SHOW]: association(MARIE), [removal(MARIE)]: networkFailure });
+      await visit(PATH);
+      const user = userEvent.setup();
+      await user.click(await main().findByRole("button", { name: remove }));
+      await screen.findByRole("dialog");
+
+      await user.click(dialog().getByRole("button", { name: remove }));
+
+      const shown = await waitFor(() => dialog().getByRole("alert"));
+      expectNoAnswer(shown.textContent ?? "", language);
+    },
   );
 
   // /ui/page-association/show

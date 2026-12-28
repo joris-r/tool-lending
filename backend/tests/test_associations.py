@@ -65,7 +65,7 @@ def test_listing_when_signed_out_is_refused(browser: Browser) -> None:
 # /operations/list-associations/signed-out
 # /api/general/signed-out
 # /operations/create-association/signed-out
-# /users/model/visitor/signed-in-account
+# /users/model/session/signed-in-account
 def test_an_expired_session_is_signed_out(browser: Browser, clock: Clock) -> None:
     alice = signed_up(browser, "alice")
     assert create(alice, "Outils partagés").status_code == 201

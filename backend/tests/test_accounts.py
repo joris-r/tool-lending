@@ -68,7 +68,7 @@ def test_a_fresh_installation_has_no_account(client: TestClient) -> None:
 # /users/operations/start-session/started
 # /users/operations/get-account/signed-in
 # /api/get-account/signed-in
-# /users/model/visitor/signed-in-account
+# /users/model/session/signed-in-account
 # /users/model/account/lower-case
 def test_sign_up_creates_an_account_and_signs_in(browser: Browser) -> None:
     client = browser()
@@ -216,7 +216,7 @@ def test_a_post_not_declared_as_json_is_refused(
 # /users/operations/sign-in/signed-in
 # /api/sign-in/signed-in
 # /users/operations/start-session/started
-# /users/model/visitor/signed-in-account
+# /users/model/session/signed-in-account
 @pytest.mark.parametrize("login", ["alice", "ALICE", "Alice"])
 def test_sign_in_ignores_the_case_of_the_login(browser: Browser, login: str) -> None:
     stored(browser, "alice")
@@ -242,6 +242,23 @@ def test_sign_in_on_several_browsers(browser: Browser) -> None:
     assert signed_in_login(first) == "alice"
     assert signed_in_login(second) == "alice"
     assert signed_in_login(third) == "bob"
+
+
+# /users/model/users/unique-token
+def test_each_new_session_has_a_token_of_its_own(browser: Browser) -> None:
+    stored(browser, "alice")
+    answers = [
+        sign_in(browser(), "alice"),
+        sign_in(browser(), "alice"),
+        sign_up(browser(), "bob"),
+    ]
+    # Again in a browser that already holds a session.
+    client = browser()
+    answers += [sign_in(client, "alice"), sign_in(client, "alice")]
+
+    tokens = [token for answer in answers for token in answer.cookies.values()]
+    assert len(tokens) == len(answers)
+    assert len(set(tokens)) == len(tokens)
 
 
 # /users/operations/sign-in/unknown
@@ -398,7 +415,7 @@ def test_sign_out_when_signed_out(client: TestClient) -> None:
 
 # /users/operations/sign-out/ended
 # /api/sign-out/ended
-# /users/model/visitor/signed-in-account
+# /users/model/session/signed-in-account
 def test_a_session_signed_out_is_no_longer_stored(browser: Browser) -> None:
     stored(browser, "alice")
     client = browser()
@@ -415,7 +432,7 @@ def test_a_session_signed_out_is_no_longer_stored(browser: Browser) -> None:
 # --- Sessions
 
 
-# /users/model/visitor/signed-in-account
+# /users/model/session/signed-in-account
 def test_an_unknown_session_is_read_as_none(browser: Browser) -> None:
     stored(browser, "alice")
     client = browser()
@@ -429,7 +446,7 @@ def test_an_unknown_session_is_read_as_none(browser: Browser) -> None:
 
 
 # /users/model/session/active
-# /users/model/visitor/signed-in-account
+# /users/model/session/signed-in-account
 @pytest.mark.parametrize("start", ["sign-up", "sign-in"])
 def test_a_session_lasts_30_days(browser: Browser, clock: Clock, start: str) -> None:
     client = browser()
@@ -550,6 +567,19 @@ def test_attempts_while_locked_are_not_failures(browser: Browser, clock: Clock) 
     assert sign_in(client, "alice").status_code == 200
 
 
+def lifetime(attributes: set[str]) -> timedelta | None:
+    """How long a cookie with these attributes is kept; none when it only
+    lasts as long as its browser runs."""
+    for attribute in attributes:
+        if attribute.startswith("max-age="):
+            return timedelta(seconds=int(attribute.removeprefix("max-age=")))
+    for attribute in attributes:
+        if attribute.startswith("expires="):
+            expires = parsedate_to_datetime(attribute.removeprefix("expires="))
+            return expires - datetime.now(UTC)
+    return None
+
+
 def cookie_attributes(response: Any) -> list[set[str]]:
     """The attributes of each cookie the response sets, in lower case."""
     return [
@@ -560,7 +590,7 @@ def cookie_attributes(response: Any) -> list[set[str]]:
 
 # /api/general/session-cookie
 @pytest.mark.parametrize("start", ["sign-up", "sign-in"])
-def test_the_session_cookie_is_http_only_secure_and_same_site_strict(
+def test_the_session_cookie_lasts_30_days_out_of_reach_of_scripts_and_sites(
     browser: Browser, start: str
 ) -> None:
     client = browser()
@@ -571,21 +601,21 @@ def test_the_session_cookie_is_http_only_secure_and_same_site_strict(
         stored(browser, "alice")
         response = sign_in(client, "alice")
         assert response.status_code == 200
-    assert any(
-        {"httponly", "secure", "samesite=strict"} <= attributes
-        for attributes in cookie_attributes(response)
-    )
+    [attributes] = cookie_attributes(response)
+    assert {"httponly", "secure", "samesite=strict"} <= attributes
+    kept_for = lifetime(attributes)
+    assert kept_for is not None
+    assert abs(kept_for - timedelta(days=30)) < timedelta(minutes=1)
+    # The token is in the cookie only.
+    [token] = response.cookies.values()
+    assert token
+    assert token not in response.text
 
 
 def clears(attributes: set[str]) -> bool:
     """Whether a cookie with these attributes is removed at once."""
-    if "max-age=0" in attributes:
-        return True
-    return any(
-        parsedate_to_datetime(attribute.removeprefix("expires=")) <= datetime.now(UTC)
-        for attribute in attributes
-        if attribute.startswith("expires=")
-    )
+    kept_for = lifetime(attributes)
+    return kept_for is not None and kept_for <= timedelta(0)
 
 
 # /api/general/session-cookie
