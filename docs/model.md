@@ -2,11 +2,14 @@
 
 ## State
 
-The state: everything the app stores outside its domains.
+Everything the app stores outside its domains.
 
-Fields:
-- `associations: set of /model/association`, in the database.
-- `members: set of /model/member`, in the database.
+Part:
+- /common/technical/backend
+
+State:
+- `associations: set of /model/association`
+- `members: set of /model/member`
 
 Definitions:
 - [alphabetical] `alphabetical(a: string, b: string): boolean`: `a`
@@ -55,9 +58,9 @@ Definitions:
   letter, is ASCII letters and digits separated by single spaces, at
   most 60 characters, that text with `-` for each space; none
   otherwise.
-- [managed-association] `managed-association(slug: string, visitor: /users/model/visitor, t: time, associations: set of /model/association): optional /model/association`:
+- [managed-association] `managed-association(slug: string, session: optional /users/model/session, t: time, associations: set of /model/association): optional /model/association`:
   the association of `associations` with `slug` as its `slug`, when
-  its `managers` hold `signed-in-account(visitor, t)`; none
+  its `managers` hold `signed-in-account(session, t)`; none
   otherwise.
 
 ## Member name

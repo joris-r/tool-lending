@@ -30,6 +30,11 @@
   it.
 - Signing in or up without an answer refreshes the Header: today it can
   look signed out while the session is open.
+- Signing up again after a lost answer says something true: today it
+  says that the login is taken, as if by someone else.
+- A late answer to a first read never replaces a newer one: today the
+  Header could look signed out just after a sign-in. Found by reading
+  the code, not reproduced.
 - When a sign-out and the account read after it both get no answer, the
   Header says so: today it looks signed out while the session may still
   be open, which matters on a shared computer.

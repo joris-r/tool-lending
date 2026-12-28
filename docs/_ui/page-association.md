@@ -33,12 +33,12 @@ View:
 
 On:
 - arrival
-- /users/operations/sign-out: any answer or none
-- /operations/register-member: signed-out, not-managed, registered
-- /operations/remove-member: any answer or none
+- /api/sign-out: any answer or none
+- /api/register-member: signed-out, not-managed, registered
+- /api/remove-member: any answer or none
 
 Does:
-- runs /operations/show-association
+- calls /api/show-association
 
 Outcomes:
 - [signed-out]

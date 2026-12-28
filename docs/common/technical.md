@@ -12,6 +12,17 @@ Architecture:
   `backend/tests/`), `frontend/` (sources in `frontend/src/`, texts in
   `frontend/src/locales/`), `e2e/` for the browser tests.
 
+Channels:
+- [!frontend-backend] Frontend to Backend, over HTTP, through Browser,
+  which adds the session cookie: a request or its answer may be lost, or
+  late without limit; two requests may arrive in another order; a read may
+  be sent more than once.
+- [!backend-browser] Backend to Browser, by the cookies of its answers:
+  lost or late as they are.
+- [!frontend-browser] Frontend to Browser, by the storage of the browser:
+  its later changes do not reach a page already loaded; the browser may
+  refuse to store.
+
 Conventions:
 - Code, identifiers and documentation in English; every displayed
   text exists in French and English.
@@ -22,14 +33,16 @@ Conventions:
 
 Test levels:
 - API: pytest and FastAPI's test client, on a fresh database per
-  test; it observes the operations, their results and the state, and
-  cannot observe the browser.
+  test; it observes the operations of the Backend, their results and
+  its state, and cannot observe the browser.
 - Component: Vitest and Testing Library, the API mocked; it observes
-  the display and the triggers of each element of `_ui/`, and cannot
+  the display and the triggers of each element of `_ui/`, and the
+  language given to and read from the storage of the browser, and cannot
   observe the server.
 - Browser: Playwright on Chromium, through the built image's server;
-  it observes the scenarios and the display, and cannot observe the
-  state but through the pages.
+  it observes the scenarios, the display and the cookies the browser
+  keeps, and cannot observe the state of the Backend but through the
+  pages.
 
 Test budget:
 - API: at most 30 s on 8 cores (i7-4790K).
@@ -48,7 +61,10 @@ Checks:
 
 ## Backend
 
-Holds the stored data and answers the API.
+Carries the stored data.
+
+Instances:
+- one
 
 Stack:
 - Python 3.14, FastAPI, served by Uvicorn.
@@ -67,9 +83,19 @@ Conventions:
   the database stores only the token's SHA-256 hash.
 - Dependencies managed by uv, with `uv.lock` committed.
 
+## Browser
+
+Carries what its pages share: the session cookie and the chosen language.
+
+Instances:
+- one per browser
+
 ## Frontend
 
-Shows the pages, and keeps the language the visitor chose.
+Carries what a page shows, what is typed in it, and its language.
+
+Instances:
+- one per page open
 
 Stack:
 - React, TypeScript in strict mode, built by Vite.

@@ -1,31 +1,34 @@
 # Tool lending: operations
 
+Part:
+- /common/technical/backend
+
 Initial state:
 - [no-associations] No association and no member are stored.
 
 ## List associations
 
 Inputs:
-- `visitor: /users/model/visitor`
+- `session: optional /users/model/session`
 - `now: time`
 
 Cases:
-1. [signed-out] When `signed-in-account(visitor, now)` is none.
+1. [signed-out] When `signed-in-account(session, now)` is none.
 2. [result] Otherwise:
    - Result: `associations: list of /model/association`, the
      associations whose managers hold
-     `signed-in-account(visitor, now)`, each `<a>` before each `<b>`
+     `signed-in-account(session, now)`, each `<a>` before each `<b>`
      only when `alphabetical(<a>.name, <b>.name)`.
 
 ## Create association
 
 Inputs:
-- `visitor: /users/model/visitor`
+- `session: optional /users/model/session`
 - `name: string`
 - `now: time`
 
 Cases:
-1. [signed-out] When `signed-in-account(visitor, now)` is none.
+1. [signed-out] When `signed-in-account(session, now)` is none.
 2. [invalid-name] When `name`, trimmed of Unicode whitespace, is not
    an /model/association-name.
 3. [taken] When an association has `name` trimmed as its name,
@@ -35,20 +38,20 @@ Cases:
      `name` trimmed, as its name,
      `readable-slug(<name>)` as its slug when that is a slug no
      association has, otherwise any slug no association has, and
-     `signed-in-account(visitor, now)` as its only manager.
+     `signed-in-account(session, now)` as its only manager.
    - Result: `association: /model/association`, `<association>`.
 
 ## Show association
 
 Inputs:
-- `visitor: /users/model/visitor`
+- `session: optional /users/model/session`
 - `slug: string`
 - `now: time`
 
 Cases:
-1. [signed-out] When `signed-in-account(visitor, now)` is none.
+1. [signed-out] When `signed-in-account(session, now)` is none.
 2. [not-managed] When
-   `managed-association(slug, visitor, now, state.associations)` is
+   `managed-association(slug, session, now, state.associations)` is
    none.
 3. [result] Otherwise:
    - Result:
@@ -59,7 +62,7 @@ Cases:
 ## Register member
 
 Inputs:
-- `visitor: /users/model/visitor`
+- `session: optional /users/model/session`
 - `slug: string`
 - `name: string`
 - `phone: string`, empty for none.
@@ -69,9 +72,9 @@ Inputs:
 - `now: time`
 
 Cases:
-1. [signed-out] When `signed-in-account(visitor, now)` is none.
+1. [signed-out] When `signed-in-account(session, now)` is none.
 2. [not-managed] When
-   `managed-association(slug, visitor, now, state.associations)` is
+   `managed-association(slug, session, now, state.associations)` is
    none.
 3. [invalid-name] When `name`, trimmed of Unicode whitespace, is not
    a /model/member-name.
@@ -95,15 +98,15 @@ Cases:
 ## Remove member
 
 Inputs:
-- `visitor: /users/model/visitor`
+- `session: optional /users/model/session`
 - `slug: string`
 - `id: integer`
 - `now: time`
 
 Cases:
-1. [signed-out] When `signed-in-account(visitor, now)` is none.
+1. [signed-out] When `signed-in-account(session, now)` is none.
 2. [not-managed] When
-   `managed-association(slug, visitor, now, state.associations)` is
+   `managed-association(slug, session, now, state.associations)` is
    none.
 3. [unknown-member] When no member of that association has `id` as
    its `id`.

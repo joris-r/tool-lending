@@ -11,9 +11,9 @@ View:
 3. [email] Text field labelled `Courriel (facultatif)` in French,
    `Email (optional)` in English; initially empty.
 4. [register] Button `Inscrire le membre` in French,
-   `Register member` in English; disabled while a run of
+   `Register member` in English; disabled while a call of
    ./register-click or /ui/dialog-namesake/confirm-click waits.
-5. [message] Message; initially hidden; free while a run of
+5. [message] Message; initially hidden; free while a call of
    ./register-click waits for its answer.
 6. [namesake] Dialog Namesake, closed.
 
@@ -30,7 +30,7 @@ On:
 - enter on ./email
 
 Does:
-- runs /operations/register-member with `confirmed` from false
+- calls /api/register-member with `confirmed` from false
 
 Outcomes:
 - [signed-out], [not-managed]
@@ -44,15 +44,15 @@ Outcomes:
 - [namesake]
   - ./message hidden
   - opens ./namesake with `slug`, and the `name`, `phone` and
-    `email` this run sent
+    `email` this call sent
 - [registered]
   - ./name, ./phone and ./email empty
   - ./message hidden
 
 No answer:
 - [no-answer]
-  - ./message shows that the member cannot be registered for
-    now
+  - ./message shows that no answer came, and that the member may have
+    been registered
 
 ## confirmed
 

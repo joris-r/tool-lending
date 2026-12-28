@@ -22,9 +22,9 @@ View:
       1. [name] Text field labelled `Nom de l'association` in French,
          `Association name` in English; initially empty.
       2. [create] Button `Créer l'association` in French,
-         `Create association` in English; disabled while a run of
+         `Create association` in English; disabled while a call of
          ./create-click waits.
-      3. [message] Message; initially hidden; free while a run of
+      3. [message] Message; initially hidden; free while a call of
          ./create-click waits for its answer.
 
 Rules:
@@ -35,11 +35,11 @@ Rules:
 
 On:
 - arrival
-- /users/operations/sign-out: any answer or none
+- /api/sign-out: any answer or none
 - ./create-click/created
 
 Does:
-- runs /operations/list-associations
+- calls /api/list-associations
 
 Outcomes:
 - [signed-out]
@@ -59,7 +59,7 @@ On:
 - enter on ./name
 
 Does:
-- runs /operations/create-association with `name` from ./name
+- calls /api/create-association with `name` from ./name
 
 Outcomes:
 - [signed-out]
@@ -75,8 +75,8 @@ Outcomes:
 
 No answer:
 - [no-answer]
-  - ./message shows that the association cannot be created for
-    now
+  - ./message shows that no answer came, and that the association may
+    have been created
 
 ## sign-in-click
 

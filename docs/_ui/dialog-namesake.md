@@ -9,12 +9,12 @@ Given:
 View:
 1. [question] Text that a member of the association already has the
    name `name`, asking whether to register this one anyway.
-2. [message] Message; initially hidden; free while a run of
+2. [message] Message; initially hidden; free while a call of
    ./confirm-click waits for its answer.
 3. [cancel] Button `Annuler` in French, `Cancel` in English; disabled
-   while a run of ./confirm-click waits.
+   while a call of ./confirm-click waits.
 4. [confirm] Button `Inscrire quand même` in French,
-   `Register anyway` in English; disabled while a run of
+   `Register anyway` in English; disabled while a call of
    ./confirm-click waits.
 
 ## confirm-click
@@ -23,7 +23,7 @@ On:
 - click on ./confirm
 
 Does:
-- runs /operations/register-member with `confirmed` from true
+- calls /api/register-member with `confirmed` from true
 
 Outcomes:
 - [signed-out], [not-managed], [registered]
@@ -35,8 +35,8 @@ Outcomes:
 
 No answer:
 - [no-answer]
-  - ./message shows that the member cannot be registered for
-    now
+  - ./message shows that no answer came, and that the member may have
+    been registered
 
 ## cancel-click
 

@@ -4,7 +4,8 @@ Part:
 - /common/technical/backend
 
 Default inputs:
-- `visitor`: the visitor of the request's browser.
+- `session`: the one whose `token` is in the session cookie of the
+  request; none otherwise.
 - `now`: the server's clock when the request arrives.
 
 Format:
@@ -12,8 +13,10 @@ Format:
 - [nosniff] Every answer forbids browsers to read it as another type
   than the one it declares.
 - [refused] An answer naming an error reads `{"error": "<error>"}`.
-- [session-cookie] The browser keeps its session in a cookie, set and
-  cleared with `HttpOnly`, `Secure` and `SameSite=Strict`.
+- [session-cookie] An answer whose result has a `token` sets the session
+  cookie to it, for 30 days, and its body does not hold it; that of
+  /api/sign-out/ended clears the cookie. Both with `HttpOnly`, `Secure`
+  and `SameSite=Strict`.
 
 Invalid:
 1. [json] When the body of a `POST` request to the API is not declared

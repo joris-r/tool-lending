@@ -8,7 +8,7 @@ Given:
 View:
 1. [question] Text asking whether to remove `name` from the
    association.
-2. [message] Message; initially hidden; free while a run of
+2. [message] Message; initially hidden; free while a call of
    ./remove-click waits for its answer.
 3. [cancel] Button `Annuler` in French, `Cancel` in English.
 4. [remove] Button `Retirer` in French, `Remove` in English.
@@ -19,7 +19,7 @@ On:
 - click on ./remove
 
 Does:
-- runs /operations/remove-member
+- calls /api/remove-member
 
 Outcomes:
 - [signed-out], [not-managed], [unknown-member], [removed]
@@ -27,7 +27,8 @@ Outcomes:
 
 No answer:
 - [no-answer]
-  - ./message shows that the member cannot be removed for now
+  - ./message shows that no answer came, and that the member may have
+    been removed
 
 ## cancel-click
 

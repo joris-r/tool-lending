@@ -20,11 +20,11 @@ Non-goals:
 
 Depends on:
 - [/common](common/README.md): how the software is built and tested.
-- [/users](users/README.md): visitors, accounts and sessions.
+- [/users](users/README.md): accounts, sessions, and the language of the
+  pages.
 
 Documents:
-- [technical.md](technical.md): where its operations run, and its
-  conventions.
+- [technical.md](technical.md): its conventions.
 - [security.md](security.md): what is defended, from whom.
 - [_design/](_design/): mockups of the look, checked by eye.
 - [model.md](model.md): what is stored, sets the vocabulary.

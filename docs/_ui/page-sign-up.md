@@ -11,8 +11,8 @@ View:
    English.
 4. [form] Component Credentials form, given `label`: `Créer le
    compte` in French, `Create account` in English; `busy`: whether a
-   run of ./form-submit waits.
-5. [message] Message; initially hidden; free while a run of
+   call of ./form-submit waits.
+5. [message] Message; initially hidden; free while a call of
    ./form-submit waits for its answer.
 6. [other] Link `Se connecter` in French, `Sign in` in English.
 
@@ -22,7 +22,7 @@ On:
 - submit from ./form
 
 Does:
-- runs /users/operations/sign-up
+- calls /api/sign-up
 
 Invalid:
 - [login]
@@ -38,7 +38,8 @@ Outcomes:
 
 No answer:
 - [no-answer]
-  - ./message shows that the account cannot be created for now
+  - ./message shows that no answer came, and that the account may have
+    been created
 
 ## other-click
 

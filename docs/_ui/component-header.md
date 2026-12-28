@@ -12,23 +12,23 @@ View:
    5. [sign-out] Button `Se déconnecter` in French, `Sign out` in
       English.
 3. [language-switch] Button for the language that is not
-   `display-language(visitor)`: `English` for `en`, `Français` for
+   `display.language`: `English` for `en`, `Français` for
    `fr`.
 
 ## show
 
 On:
 - start
-- /users/operations/sign-up: created
-- /users/operations/sign-in: signed-in
-- /users/operations/sign-out: any answer or none
-- /operations/list-associations: signed-out
-- /operations/create-association: signed-out
-- /operations/show-association: signed-out
+- /api/sign-up: created
+- /api/sign-in: signed-in
+- /api/sign-out: any answer or none
+- /api/list-associations: signed-out
+- /api/create-association: signed-out
+- /api/show-association: signed-out
 
 Does:
 - ./account empty
-- runs /users/operations/get-account
+- calls /api/get-account
 
 Outcomes:
 - [signed-in]
@@ -78,7 +78,7 @@ On:
 - click on ./sign-out
 
 Does:
-- runs /users/operations/sign-out
+- calls /api/sign-out
 
 Outcomes:
 - [ended]
@@ -99,4 +99,21 @@ Does:
 
 Outcomes:
 - [chosen]
-  - the page shows in `display-language(visitor)`, without reloading
+  - the page shows in `display.language`, without reloading
+
+## keep-language
+
+On:
+- ./language-switch-click/chosen
+
+Does:
+- calls /users/api/keep-language with `language` from the run it
+  follows
+
+Outcomes:
+- [kept]
+  - the page stays open
+
+No answer:
+- [no-answer]
+  - the page stays open

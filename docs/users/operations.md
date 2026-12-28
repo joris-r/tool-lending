@@ -1,27 +1,65 @@
 # Users: operations
 
+Default part:
+- /common/technical/backend
+
 Initial state:
 - [no-accounts] No account and no session are stored.
-- [new-visitor] A browser that keeps nothing for the app is a visitor
-  with no `language` and no `session`.
+- [new-visitor] A browser that keeps nothing for the app, or no longer
+  does, has no `token` and no `language`.
+- [page-language] A page starts with
+  `display-language(<language>)` as its `display.language`, `<language>`
+  being the one its browser keeps when it loads.
 
 ## Choose language
 
+Part:
+- /common/technical/frontend
+
 Inputs:
-- `visitor: /users/model/visitor`
 - `language: /users/model/language`
 
 Cases:
-- [chosen] Effect: `visitor`'s `language` is `language`.
+- [chosen] Effect: `display.language` is `language`.
+
+## Keep language
+
+Part:
+- /common/technical/browser
+
+Inputs:
+- `language: /users/model/language`
+
+Cases:
+- [kept] Effect: `kept.language` is `language`.
+
+## Keep token
+
+Part:
+- /common/technical/browser
+
+Inputs:
+- `token: string`
+
+Cases:
+- [kept] Effect: `kept.token` is `token`.
+
+## Forget token
+
+Part:
+- /common/technical/browser
+
+Cases:
+- [forgotten] Effect: `kept.token` is none.
 
 ## Get account
 
 Inputs:
-- `visitor: /users/model/visitor`
+- `session: optional /users/model/session`
 - `now: time`
 
 Cases:
-1. [signed-in] When `signed-in-account(visitor, now)` is an account:
+1. [signed-in] When `signed-in-account(session, now)` is an account:
    - Result: `login: optional /users/model/login`, its login.
 2. [no-login] Otherwise:
    - Result: `login: optional /users/model/login`, none.
@@ -29,22 +67,20 @@ Cases:
 ## Start session
 
 Inputs:
-- `visitor: /users/model/visitor`
+- `token: string`
 - `account: /users/model/account`
 - `now: time`
 
 Cases:
-- [started] Effect:
-  - a new session `<session>` of `account` is stored, started at
-    `now`, and `visitor`'s `session` is `<session>`;
-  - every session `<old>` without `active(<old>, now)` is no longer
-    stored, and each other visitor whose `session` is `<old>` has no
-    `session`.
+- [started] When no session has `token`:
+  - Effect:
+    - a new session of `account` is stored, with `token`, started at
+      `now`;
+    - every session `<old>` without `active(<old>, now)` is deleted.
 
 ## Sign up
 
 Inputs:
-- `visitor: /users/model/visitor`
 - `login: /users/model/login`
 - `password: /users/model/password`
 - `now: time`
@@ -55,14 +91,16 @@ Cases:
    - Effect:
      - a new account `<account>` is stored: `login` in lower case,
        `password`, no failures, no `locked_until`;
-     - runs /users/operations/start-session with `visitor`,
-       `<account>`, `now`.
-   - Result: `login: /users/model/login`, the login of `<account>`.
+     - runs /users/operations/start-session with `<token>`,
+       `<account>`, `now`, `<token>` being any string that no session
+       has as its `token`.
+   - Result:
+     - `login: /users/model/login`, the login of `<account>`;
+     - `token: string`, `<token>`.
 
 ## Sign in
 
 Inputs:
-- `visitor: /users/model/visitor`
 - `login: string`
 - `password: string`
 - `now: time`
@@ -82,15 +120,17 @@ Cases:
 5. [signed-in] Otherwise:
    - Effect:
      - that account's `failures` is 0;
-     - runs /users/operations/start-session with `visitor`, that
-       account, `now`.
-   - Result: `login: /users/model/login`, the account's login.
+     - runs /users/operations/start-session with `<token>`, that
+       account, `now`, `<token>` being any string that no session has as
+       its `token`.
+   - Result:
+     - `login: /users/model/login`, the account's login;
+     - `token: string`, `<token>`.
 
 ## Sign out
 
 Inputs:
-- `visitor: /users/model/visitor`
+- `session: optional /users/model/session`
 
 Cases:
-- [ended] Effect: `visitor`'s `session`, if any, is no longer stored,
-  and no visitor has it as `session`.
+- [ended] Effect: `session`, if any, is deleted.

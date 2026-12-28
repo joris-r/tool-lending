@@ -2,13 +2,36 @@
 
 ## Users
 
-Everything the domain stores.
+Part:
+- /common/technical/backend
 
-Fields:
-- `accounts: set of /users/model/account`, in the database.
-- `sessions: set of /users/model/session`, in the database.
-- `visitors: set of /users/model/visitor`, each kept by its own
-  browser.
+State:
+- `accounts: set of /users/model/account`
+- `sessions: set of /users/model/session`
+
+Invariants:
+- [unique-token] No two sessions have the same `token`.
+
+## Kept
+
+What a browser keeps, shared by its pages.
+
+Part:
+- /common/technical/browser
+
+State:
+- `token: optional string`, the last one it was given, whose session may
+  have ended since; none before the first, and once forgotten.
+- `language: optional /users/model/language`, the last one it was
+  given.
+
+## Display
+
+Part:
+- /common/technical/frontend
+
+State:
+- `language: /users/model/language`, the one the page is shown in.
 
 ## Language
 
@@ -20,23 +43,9 @@ Subset of:
 Invariants:
 - [languages] `fr` or `en`.
 
-## Visitor
-
-A browser using the app.
-
-Entity:
-- `language: optional /users/model/language`, the language the
-  visitor chose; absent until they choose one.
-- `session: optional /users/model/session`, the session its
-  browser keeps; absent until a sign-up or a sign-in, after a
-  sign-out, and once that session is no longer stored.
-
 Definitions:
-- [display-language] `display-language(visitor: /users/model/visitor): /users/model/language`:
-  `visitor.language`, or `fr` when absent.
-- [signed-in-account] `signed-in-account(visitor: /users/model/visitor, t: time): optional /users/model/account`:
-  `visitor.session.account`, when `visitor` has a `session` and
-  `active(visitor.session, t)`; none otherwise.
+- [display-language] `display-language(kept: optional /users/model/language): /users/model/language`:
+  `kept`, or `fr` when none.
 
 ## Login
 
@@ -82,9 +91,13 @@ Definitions:
 A sign-in, held by one browser.
 
 Entity:
+- `token: string`, the secret its browser keeps.
 - `account: /users/model/account`, the account it acts as.
 - `started: time`, when it was created.
 
 Definitions:
 - [active] `active(session: /users/model/session, t: time): boolean`:
   `session.started` is less than 30 days before `t`.
+- [signed-in-account] `signed-in-account(session: optional /users/model/session, t: time): optional /users/model/account`:
+  `session.account`, when `session` is not none and
+  `active(session, t)`; none otherwise.

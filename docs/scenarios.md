@@ -38,6 +38,7 @@ Steps:
 
 Start:
 - An account `alice` is stored.
+- A browser that never used the app.
 
 Steps:
 1. The visitor opens `/signup`, types `ALICE` and `another password`,
@@ -48,7 +49,8 @@ Steps:
 ## Creating an association
 
 Start:
-- An account `alice` is stored, signed in in the visitor's browser.
+- An account `alice` is stored, signed in in the visitor's browser,
+  which keeps no language.
 - No association is stored.
 
 Steps:
@@ -66,7 +68,8 @@ Steps:
 ## Registering members
 
 Start:
-- An account `alice` is stored, signed in in the visitor's browser.
+- An account `alice` is stored, signed in in the visitor's browser,
+  which keeps no language.
 - An association `Outils partagés` is stored, with slug
   `outils-partages`, managed by alice, with no member.
 
@@ -88,7 +91,8 @@ Steps:
 ## Removing a member
 
 Start:
-- An account `alice` is stored, signed in in the visitor's browser.
+- An account `alice` is stored, signed in in the visitor's browser,
+  which keeps no language.
 - An association `Outils partagés` is stored, with slug
   `outils-partages`, managed by alice, with two members,
   `Jean Gagnon` and `Marie Tremblay`.
