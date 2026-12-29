@@ -23,7 +23,9 @@
   `[not-managed]`, written in three calls, as a default answer, and three
   cases of Sign in on one line.
 - Registering a member without an answer refreshes the list, so that a
-  retry does not add them twice.
+  retry does not add them twice. To decide: is it enough, or does the
+  server also recognize the retry? The refresh can get no answer either,
+  and two members may really have the same name.
 - Creating an association without an answer refreshes the list: today a
   retry says that the name is taken, and the list still does not show
   it.
@@ -31,6 +33,8 @@
   look signed out while the session is open.
 - Signing up again after a lost answer says something true: today it
   says that the login is taken, as if by someone else.
+- Consider a protocol in `docs/protocols.md` for the lost answers of
+  registering a member (first), creating an association and signing up.
 - A late answer to a first read never replaces a newer one: today the
   Header could look signed out just after a sign-in. Found by reading
   the code, not reproduced.
