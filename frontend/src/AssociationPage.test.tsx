@@ -1025,8 +1025,7 @@ describe("Member registration: while a run waits", () => {
   );
 
   // /ui/component-member-registration/register
-  // /ui/dialog-namesake/cancel
-  // /ui/dialog-namesake/confirm
+  // /ui/general/dialog-waits
   test("Register, Cancel and Confirm are disabled while a run of Confirm waits", async () => {
     const confirm = () => dialog().getByRole("button", { name: CONFIRM });
     const cancel = () => dialog().getByRole("button", { name: "Annuler" });
@@ -1425,6 +1424,37 @@ describe("Association page: remove", () => {
     },
   );
 
+  // /ui/general/dialog-waits
+  test("Cancel and Remove are disabled while a removal waits", async () => {
+    const buttons = () => dialog().getAllByRole("button");
+    const run = held();
+    const { requests, user } = await openRemoval(MARIE, {
+      [removal(MARIE)]: run.handler,
+    });
+    expect(buttons()).toHaveLength(2);
+    for (const button of buttons()) {
+      expect(button).toBeEnabled();
+    }
+
+    await user.click(dialog().getByRole("button", { name: "Retirer" }));
+
+    await waitFor(() => {
+      for (const button of buttons()) {
+        expect(button).toBeDisabled();
+      }
+    });
+    await user.click(dialog().getByRole("button", { name: "Retirer" }));
+    await user.click(dialog().getByRole("button", { name: "Annuler" }));
+    expect(dialog().getByText(/Marie Tremblay/)).toBeInTheDocument();
+    run.answer(networkFailure);
+    await waitFor(() => {
+      for (const button of buttons()) {
+        expect(button).toBeEnabled();
+      }
+    });
+    expect(removals(requests)).toHaveLength(1);
+  });
+
   // /ui/page-association/show
   // /ui/dialog-member-removal/remove-click/removed
   // /ui/dialog-member-removal/remove-click/signed-out
@@ -1432,7 +1462,7 @@ describe("Association page: remove", () => {
   // /ui/dialog-member-removal/remove-click/unknown-member
   // /ui/dialog-member-removal/remove-click/no-answer
   test.each(REMOVAL_ANSWERS)(
-    "a %s answer after Cancel shows the association again",
+    "a %s answer to a dialog replaced before it leaves the one opened since",
     async (_label, answeredBy) => {
       const run = held();
       const { requests, user } = await openRemoval(MARIE, {
@@ -1441,43 +1471,14 @@ describe("Association page: remove", () => {
       });
       await user.click(dialog().getByRole("button", { name: "Retirer" }));
       await waitFor(() => expect(removals(requests)).toHaveLength(1));
-      await user.click(dialog().getByRole("button", { name: "Annuler" }));
-      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-      await expectNotShownAgain(requests);
-
-      run.answer(answeredBy);
-
-      await waitFor(() =>
-        expect(rows()).toEqual([["Jean Gagnon", "", "jean@exemple.ca"]]),
-      );
-      expect(count(requests, "GET", `/api/associations/${SLUG}`)).toBe(2);
-      expect(screen.queryByRole("dialog")).toBeNull();
-    },
-  );
-
-  // /ui/page-association/show
-  // /ui/dialog-member-removal/remove-click/removed
-  // /ui/dialog-member-removal/remove-click/signed-out
-  // /ui/dialog-member-removal/remove-click/not-managed
-  // /ui/dialog-member-removal/remove-click/unknown-member
-  // /ui/dialog-member-removal/remove-click/no-answer
-  test.each(REMOVAL_ANSWERS)(
-    "a %s answer of a dialog closed before it leaves the one opened since",
-    async (_label, answeredBy) => {
-      const run = held();
-      const { requests, user } = await openRemoval(MARIE, {
-        [SHOW]: inTurn(association(JEAN, MARIE), association(JEAN)),
-        [removal(MARIE)]: run.handler,
-      });
-      await user.click(dialog().getByRole("button", { name: "Retirer" }));
-      await waitFor(() => expect(removals(requests)).toHaveLength(1));
-      await user.click(dialog().getByRole("button", { name: "Annuler" }));
-      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-      await expectNotShownAgain(requests);
+      // The rows stay within reach behind the dialog, e.g. by the keyboard.
       await user.click(
         within(rowOf(JEAN.name)).getByRole("button", { name: "Retirer" }),
       );
-      await screen.findByRole("dialog");
+      await waitFor(() =>
+        expect(dialog().getByText(/Jean Gagnon/)).toBeInTheDocument(),
+      );
+      await expectNotShownAgain(requests);
 
       run.answer(answeredBy);
 
