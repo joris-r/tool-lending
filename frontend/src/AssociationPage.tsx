@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { fetchAssociation, type Member } from "./api/associations";
@@ -12,7 +12,13 @@ export function AssociationPage() {
   const { slug = "" } = useParams();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const [removing, setRemoving] = useState<Member | null>(null);
+  // How many times the removal dialog was opened.
+  const openings = useRef(0);
+  // While it is open, the member to remove and the number of this opening.
+  const [removal, setRemoval] = useState<{
+    opening: number;
+    member: Member;
+  } | null>(null);
   // Under the list's key, so that signing out shows it again.
   const queryKey = [...ASSOCIATIONS_QUERY, slug];
   // Not kept once the page is left: each arrival starts empty.
@@ -42,6 +48,11 @@ export function AssociationPage() {
 
   function showAgain() {
     void queryClient.invalidateQueries({ queryKey });
+  }
+
+  function openRemoval(member: Member) {
+    openings.current += 1;
+    setRemoval({ opening: openings.current, member });
   }
 
   function content() {
@@ -87,7 +98,7 @@ export function AssociationPage() {
                 <button
                   type="button"
                   className="remove"
-                  onClick={() => setRemoving(member)}
+                  onClick={() => openRemoval(member)}
                 >
                   {t("remove")}
                 </button>
@@ -109,13 +120,14 @@ export function AssociationPage() {
           <MemberRegistration key={slug} slug={slug} onAnswer={showAgain} />
         </div>
       </main>
-      {removing && (
+      {removal && (
         <MemberRemovalDialog
-          key={removing.id}
+          // Each opening starts afresh, even for the same member.
+          key={removal.opening}
           slug={slug}
-          member={removing}
+          member={removal.member}
           onAnswer={showAgain}
-          onClose={() => setRemoving(null)}
+          onClose={() => setRemoval(null)}
         />
       )}
     </>

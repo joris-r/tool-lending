@@ -35,10 +35,9 @@ export function MemberRegistration({
   const [message, setMessage] = useState<
     (typeof MESSAGES)[keyof typeof MESSAGES] | null
   >(null);
-  // Whether a run of Register, and one of Confirm, waits for its answer:
-  // both can at once, as the dialog leaves the form within reach.
-  const [registering, setRegistering] = useState(false);
-  const [confirming, setConfirming] = useState(false);
+  // How many runs of Register and Confirm wait for their answer: several
+  // can at once, as the dialog leaves the form within reach.
+  const [waiting, setWaiting] = useState(0);
   // How many times the dialog was opened.
   const openings = useRef(0);
   // While the dialog is open, the values to confirm, those the refused run
@@ -49,10 +48,9 @@ export function MemberRegistration({
   } | null>(null);
 
   async function run(member: MemberInput): Promise<RegisterOutcome> {
-    const setWaiting = member.confirmed ? setConfirming : setRegistering;
-    setWaiting(true);
+    setWaiting((runs) => runs + 1);
     const outcome = await registerMember(slug, member);
-    setWaiting(false);
+    setWaiting((runs) => runs - 1);
     if ("registered" in outcome) {
       setValues(EMPTY);
       onAnswer();
@@ -114,7 +112,7 @@ export function MemberRegistration({
         {field("name", t("memberName"))}
         {field("phone", t("memberPhoneOptional"))}
         {field("email", t("memberEmailOptional"))}
-        <button type="submit" disabled={registering || confirming}>
+        <button type="submit" disabled={waiting > 0}>
           {t("registerMember")}
         </button>
       </form>
@@ -128,7 +126,6 @@ export function MemberRegistration({
           // Each opening starts afresh, and closes only itself.
           key={namesake.opening}
           name={namesake.values.name}
-          waiting={confirming}
           onConfirm={() => run({ ...namesake.values, confirmed: true })}
           onClose={() =>
             setNamesake((open) => (open === namesake ? null : open))

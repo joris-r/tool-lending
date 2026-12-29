@@ -3,25 +3,25 @@ import { useTranslation } from "react-i18next";
 import type { RegisterOutcome } from "./api/associations";
 
 /** Asks whether to register a member whose `name` is already taken;
- * `onConfirm` registers them, `waiting` until its answer, and `onClose`
- * closes the dialog. */
+ * `onConfirm` registers them, and `onClose` closes the dialog. */
 export function NamesakeDialog({
   name,
-  waiting,
   onConfirm,
   onClose,
 }: {
   name: string;
-  waiting: boolean;
   onConfirm: () => Promise<RegisterOutcome>;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const questionId = useId();
+  const [waiting, setWaiting] = useState(false);
   const [failed, setFailed] = useState(false);
 
   async function confirm() {
+    setWaiting(true);
     const outcome = await onConfirm();
+    setWaiting(false);
     if ("registered" in outcome) {
       onClose();
       return;

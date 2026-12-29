@@ -18,6 +18,7 @@ export function MemberRemovalDialog({
 }) {
   const { t } = useTranslation();
   const questionId = useId();
+  const [waiting, setWaiting] = useState(false);
   const [failed, setFailed] = useState(false);
   // An answer that comes once this dialog is closed changes nothing in it.
   const open = useRef(true);
@@ -30,7 +31,9 @@ export function MemberRemovalDialog({
   }, []);
 
   async function remove() {
+    setWaiting(true);
     const outcome = await removeMember(slug, member.id);
+    setWaiting(false);
     onAnswer();
     if (!open.current) {
       return;
@@ -57,12 +60,18 @@ export function MemberRemovalDialog({
           </p>
         )}
         <div className="actions">
-          <button type="button" className="cancel" onClick={onClose}>
+          <button
+            type="button"
+            className="cancel"
+            disabled={waiting}
+            onClick={onClose}
+          >
             {t("cancel")}
           </button>
           <button
             type="button"
             className="confirm-remove"
+            disabled={waiting}
             onClick={() => void remove()}
           >
             {t("remove")}

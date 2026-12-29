@@ -12,17 +12,16 @@
 
 ## Maintenance
 
-- A dialog waits for the answer to its action: its buttons, `Annuler`
-  included, are disabled until then. Today a removal can be cancelled
-  after it was sent, and still happens. State it as a rule in
-  `_ui/general.md`. One component shared by the two dialogs could hold
-  it, and the keyboard accessibility of dialogs.
 - Keyboard accessibility of dialogs: Escape closes, except while the
   dialog's action waits; focus stays inside, and returns to its
   element on close. Today the form behind an open dialog can still be
   submitted from the keyboard. The native `<dialog>` element does most
   of it, but the component tests need a stand-in for its
-  `showModal()`.
+  `showModal()`. One component shared by the two dialogs could hold it,
+  and the disabled buttons while the action waits.
+- `docs/api.md` is shorter, when an increment next changes it: the 404 of
+  `[not-managed]`, written in three calls, as a default answer, and three
+  cases of Sign in on one line.
 - Registering a member without an answer refreshes the list, so that a
   retry does not add them twice.
 - Creating an association without an answer refreshes the list: today a
@@ -68,6 +67,10 @@
 
 ## Tooling
 
+- Component tests cover the removal dialog opened again on the same
+  member while its removal waits, and two confirmations of a namesake
+  waiting at once; pointless if the keyboard accessibility of dialogs
+  makes both impossible.
 - Component tests no longer cite the operations of the server, which
   they cannot observe: five citations hide the loss of a backend test,
   e.g. of a 401.
