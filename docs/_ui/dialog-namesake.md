@@ -11,11 +11,9 @@ View:
    name `name`, asking whether to register this one anyway.
 2. [message] Message; initially hidden; free while a call of
    ./confirm-click waits for its answer.
-3. [cancel] Button `Annuler` in French, `Cancel` in English; disabled
-   while a call of ./confirm-click waits.
+3. [cancel] Button `Annuler` in French, `Cancel` in English.
 4. [confirm] Button `Inscrire quand même` in French,
-   `Register anyway` in English; disabled while a call of
-   ./confirm-click waits.
+   `Register anyway` in English.
 
 ## confirm-click
 
